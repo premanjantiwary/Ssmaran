@@ -1,0 +1,317 @@
+const API=location.origin,$=id=>document.getElementById(id),gt=key=>Smaran.t(key),status=message=>$("msg").textContent=message;
+async function request(path,options={}){const response=await fetch(API+path,options),data=await response.json().catch(()=>({}));if(response.status===401){logout();throw Error(gt("sessionExpired"))}if(!response.ok)throw Error(data.error||gt("somethingWrong"));return data}
+async function post(path,payload,auth=false){const headers={"Content-Type":"application/json"};if(auth)headers.Authorization=`Bearer ${localStorage.getItem("guardian_token")}`;return request(path,{method:"POST",headers,body:JSON.stringify(payload)})}
+async function authGet(path){return request(path,{headers:{Authorization:`Bearer ${localStorage.getItem("guardian_token")}`}})}
+async function sendCode(buttonId,action){const button=$(buttonId),label=button.textContent;button.disabled=true;button.textContent="Sending…";status("Contacting Gmail…");try{return await action()}finally{button.disabled=false;button.textContent=label}}
+document.querySelectorAll(".tab").forEach(tab=>tab.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".panel").forEach(x=>x.classList.add("hidden"));tab.classList.add("active");$(tab.dataset.panel).classList.remove("hidden");status("")});
+async function startRegistration(){try{const data=await sendCode("registerSendButton",()=>post("/guardian/register/start",{name:$("regName").value.trim(),email:$("regEmail").value.trim()}));$("registerOtp").classList.remove("hidden");status(data.message)}catch(error){status(error.message)}}
+async function verifyRegistration(){try{saveGuardian(await post("/guardian/register/verify",{email:$("regEmail").value.trim(),code:$("regCode").value.trim()}));showDashboard()}catch(error){status(error.message)}}
+async function startLogin(){try{const data=await sendCode("loginSendButton",()=>post("/guardian/login/start",{email:$("loginEmail").value.trim()}));$("loginOtp").classList.remove("hidden");status(data.message)}catch(error){status(error.message)}}
+async function verifyLogin(){try{saveGuardian(await post("/guardian/login/verify",{email:$("loginEmail").value.trim(),code:$("loginCode").value.trim()}));showDashboard()}catch(error){status(error.message)}}
+function saveGuardian(data){localStorage.setItem("guardian_id",data.guardian_id);localStorage.setItem("guardian_name",data.name);localStorage.setItem("guardian_token",data.token)}
+async function createPlayer(){try{const region=$("playerRegion")?$("playerRegion").value:"Assam",data=await post("/guardian/player",{guardian_id:localStorage.getItem("guardian_id"),name:$("playerName").value.trim(),age:$("playerAge").value,region},true);$("playerMsg").textContent=`${data.message} ${gt("loginName")} ${data.name} (${region})`;$("playerName").value=$("playerAge").value="";loadProgress()}catch(error){$("playerMsg").textContent=error.message}}
+async function updatePlayerRegion(userId,region){try{await post(`/users/${userId}/region`,{region});loadProgress()}catch(e){console.warn(e)}}
+const esc=value=>{const e=document.createElement("span");e.textContent=value||"";return e.innerHTML},date=offset=>{const d=new Date();d.setDate(d.getDate()+offset);return d.toISOString().slice(0,10)},query=id=>`?start=${encodeURIComponent($(`summaryStart-${id}`).value)}&end=${encodeURIComponent($(`summaryEnd-${id}`).value)}`;
+async function loadProgress(){let players;try{players=await authGet(`/guardian/${localStorage.getItem("guardian_id")}/progress`)}catch(error){$("progress").textContent=error.message||gt("couldNotLoad");return}const games=players.reduce((sum,p)=>sum+p.total_games,0),weighted=games?players.reduce((sum,p)=>sum+p.average_accuracy*p.total_games,0)/games:0;$("totalPlayers").textContent=players.length;$("totalGames").textContent=games;$("totalAccuracy").textContent=`${Math.round(weighted)}%`;$("progress").innerHTML=players.length?players.map(p=>{const insight=p.insight||{level:"learning",message:gt("activityInsight"),recommended_level:1},activity=p.recent_sessions.length?`${gt("recentActivity")}: ${p.recent_sessions.map(s=>`${esc(s.game_name)} · ${s.score}`).join(" | ")}`:gt("noActivitiesYet");return `<article class="record"><div class="record-top"><h3>${esc(p.name)} ${p.age?`<small>${gt("age")} ${p.age}</small>`:""}</h3><span class="login-name">${gt("loginName")} ${esc(p.name)}</span></div><div class="stats"><span class="stat"><b>${p.total_games}</b> ${gt("games")}</span><span class="stat">${gt("averageScore")} <b>${p.average_score}</b></span><span class="stat">${gt("best")} <b>${p.best_score}</b></span><span class="stat">${gt("accuracy")} <b>${p.average_accuracy}%</b></span></div><div class="ai-insight ${esc(insight.level)}"><b>${gt("aiInsight")} · ${gt("level")} ${Number(insight.recommended_level)||1}</b><span>${esc(insight.message)}</span></div><p class="activity">${activity}</p><button class="care-summary-button" onclick="showCareSummary(${Number(p.user_id)})">${gt("createSummary")}</button><div id="careSummary-${Number(p.user_id)}" class="care-summary hidden" aria-live="polite"></div></article>`}).join(""):`<p class="empty">${gt("noPlayers")}</p>`;installControls(players)}
+function installControls(players){document.querySelectorAll("[id^='careSummary-']").forEach(summary=>{const id=summary.id.replace("careSummary-",""),player=players.find(p=>String(p.user_id)===id),button=summary.previousElementSibling,controls=document.createElement("div");controls.className="care-summary-controls";controls.innerHTML=`<div><label for="summaryStart-${id}">${gt("fromDate")}</label><input id="summaryStart-${id}" type="date" value="${date(-6)}" max="${date(0)}"></div><div><label for="summaryEnd-${id}">${gt("toDate")}</label><input id="summaryEnd-${id}" type="date" value="${date(0)}" max="${date(0)}"></div>`;button.before(controls);const download=document.createElement("button");download.className="download-summary-button";download.textContent=gt("downloadSummary");download.onclick=()=>downloadCareSummary(id);button.after(download);const panel=document.createElement("section");panel.id=`observation-${id}`;panel.className="observation-panel";panel.innerHTML=`<h4>${gt("guardianObservation")}</h4><p>${gt("observationIntro")}</p><div class="observation-choices">${["goodMood","seemedTired","neededHelp","forgotRoutine","moreEngaged"].map(key=>`<button type="button" data-category="${key}">${gt(key)}</button>`).join("")}</div><label>${gt("optionalNote")}</label><textarea id="observationNote-${id}" maxlength="300" placeholder="${gt("observationExample")}"></textarea><button type="button" class="save-observation-button">${gt("saveObservation")}</button><p id="observationStatus-${id}" class="observation-status" aria-live="polite"></p>`;panel.querySelectorAll(".observation-choices button").forEach(b=>b.onclick=()=>panel.querySelectorAll(".observation-choices button").forEach(x=>x.classList.toggle("selected",x===b)));panel.querySelector(".save-observation-button").onclick=()=>saveObservation(id);summary.after(panel);if(player.care_alert){const alert=document.createElement("div");alert.className="care-alert";alert.textContent=`${gt("careAlert")} ${player.care_alert.message}`;summary.closest(".record").querySelector(".record-top").after(alert)}})}
+async function saveObservation(id){const panel=$(`observation-${id}`),selected=panel.querySelector(".selected"),box=$(`observationStatus-${id}`);if(!selected){box.textContent=gt("chooseObservation");return}try{const data=await post(`/guardian/${localStorage.getItem("guardian_id")}/players/${id}/observations`,{category:selected.dataset.category,note:$(`observationNote-${id}`).value.trim()},true);box.textContent=data.message;setTimeout(loadProgress,500)}catch(error){box.textContent=error.message||gt("couldNotSaveObservation")}}
+async function showCareSummary(id){const target=$(`careSummary-${id}`);target.classList.remove("hidden");target.textContent=gt("preparingSummary");try{const s=await authGet(`/guardian/${localStorage.getItem("guardian_id")}/players/${id}/care-summary${query(id)}`),activities=Object.entries(s.activities).map(([n,c])=>`${esc(n)} (${c})`).join(", ")||gt("noActivities"),reminders=s.reminders_total?`${s.reminders_completed} ${gt("of")} ${s.reminders_total}`:gt("noActivities"),bars=(s.progress_analytics?.daily||[]).map(d=>`<i title="${d.date}: ${d.accuracy}%" style="height:${Math.max(4,d.accuracy)}%"></i>`).join("");target.innerHTML=`<div class="care-summary-title"><h4>${esc(s.player.name)} ${gt("activitySummary")}</h4><button class="text-button" onclick="this.closest('.care-summary').classList.add('hidden')">${gt("close")}</button></div><p>${esc(s.period.start)} – ${esc(s.period.end)}</p><ul><li><b>${s.activities_completed}</b> ${gt("noActivities")}</li><li>${activities}</li><li>${gt("averageAccuracy")}: <b>${s.average_accuracy===null?gt("notAvailable"):`${s.average_accuracy}%`}</b></li><li>${gt("reminders")}: <b>${reminders}</b></li></ul><h5>Daily activity analysis</h5><div class="summary-chart">${bars}</div><p class="care-disclaimer">${esc(s.progress_analytics?.summary?.message||s.disclaimer)}</p>`}catch(error){target.textContent=error.message||gt("couldNotPrepareSummary")}}
+async function downloadCareSummary(id){try{const s=await authGet(`/guardian/${localStorage.getItem("guardian_id")}/players/${id}/care-summary${query(id)}`),a=s.progress_analytics||{daily:[],by_game:[]},lines=["SMARAN Guardian Care Summary",`Player: ${s.player.name}`,`Period: ${s.period.start} to ${s.period.end}`,"",`Activities completed: ${s.activities_completed}`,`Average accuracy: ${s.average_accuracy===null?"Not available":s.average_accuracy+"%"}`,`Reminders completed: ${s.reminders_completed} of ${s.reminders_total}`,"","Date, Sessions, Score, Accuracy",...a.daily.map(d=>`${d.date}, ${d.sessions}, ${d.score}, ${d.accuracy}%`),"","Activity, Sessions, Average score, Best score, Accuracy",...a.by_game.map(g=>`${g.game}, ${g.sessions}, ${g.average_score}, ${g.best_score}, ${g.accuracy}%`),"",s.disclaimer||"This summary records activity only. It is not a medical diagnosis."],file=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}),link=document.createElement("a");link.href=URL.createObjectURL(file);link.download=`smaran-care-summary-${s.player.name}-${s.period.start}.txt`;link.click();URL.revokeObjectURL(link.href)}catch(error){alert(error.message||gt("couldNotDownloadSummary"))}}
+async function addCustomRoutine(){const title=$("routineTitle").value.trim(),time=$("routineTime").value.trim(),msg=$("routineMsg");if(!title){msg.textContent="Please enter a routine title";return}try{const res=await post("/api/guardians/custom-routines",{title,time_slot:time||"10:00 AM"},false);msg.textContent="Routine saved!";$("routineTitle").value=$("routineTime").value="";loadCustomRoutines()}catch(e){msg.textContent=e.message||"Failed to save routine"}}
+async function loadCustomRoutines(){const container=$("customRoutinesList");if(!container)return;try{const res=await fetch(API+"/api/guardians/custom-routines"),list=await res.json();if(!Array.isArray(list)||!list.length){container.innerHTML="<p style='color:#668078;font-size:14px;margin-top:10px;'>No custom routines added yet.</p>";return}container.innerHTML="<ul style='list-style:none;padding:0;margin-top:12px;'>"+list.map(r=>`<li style='display:flex;justify-content:space-between;align-items:center;background:#f4f8f5;padding:8px 12px;border-radius:8px;margin-bottom:6px;'><span><b>${esc(r.title)}</b> (${esc(r.time_slot)})</span><button style='background:none;border:none;color:#c5221f;cursor:pointer;font-weight:bold;' onclick='deleteCustomRoutine(${r.id})'>✕</button></li>`).join("")+"</ul>"}catch(e){console.warn(e)}}
+async function deleteCustomRoutine(id){try{await fetch(API+`/api/guardians/custom-routines/${id}`,{method:"DELETE"});loadCustomRoutines()}catch(e){console.warn(e)}}
+// ── FEATURE 1: Leaflet Map ──
+let smaranMap = null, homeMarker = null, safeCircle = null, patientMarker = null, trailLine = null;
+let safePlaceCircles = [];
+
+function initSmaranMap(lat, lng, radius) {
+  if (typeof L === "undefined") return;
+  const mapEl = $("smaran-map");
+  if (!mapEl) return;
+  if (smaranMap) {
+    try { smaranMap.remove(); } catch(e){}
+    smaranMap = null;
+  }
+
+  smaranMap = L.map("smaran-map").setView([lat, lng], 15);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "© OpenStreetMap contributors",
+    maxZoom: 19
+  }).addTo(smaranMap);
+
+  homeMarker = L.marker([lat, lng], {
+    icon: L.divIcon({ html: "🏠", className: "map-home-icon", iconSize: [28, 28], iconAnchor: [14, 28] })
+  }).bindPopup("Home Base").addTo(smaranMap);
+
+  safeCircle = L.circle([lat, lng], {
+    radius: radius,
+    color: "#176c5b",
+    fillColor: "#176c5b",
+    fillOpacity: 0.1,
+    weight: 2
+  }).addTo(smaranMap);
+
+  smaranMap.on("click", function(e) {
+    const la = e.latlng.lat;
+    const ln = e.latlng.lng;
+    if ($("geoLat")) $("geoLat").value = la.toFixed(6);
+    if ($("geoLng")) $("geoLng").value = ln.toFixed(6);
+    if ($("safePlaceLat") && (!$("safePlaceLat").value || $("safePlaceLat") === document.activeElement)) $("safePlaceLat").value = la.toFixed(6);
+    if ($("safePlaceLng") && (!$("safePlaceLng").value || $("safePlaceLng") === document.activeElement)) $("safePlaceLng").value = ln.toFixed(6);
+    if (homeMarker) homeMarker.setLatLng([la, ln]);
+    if (safeCircle) safeCircle.setLatLng([la, ln]);
+    $("geoMsg").textContent = `📍 Selected: ${la.toFixed(4)}, ${ln.toFixed(4)} (Click 'Save Safe Zone' to apply)`;
+  });
+}
+
+function updateMapRadius(val) {
+  const r = parseInt(val, 10) || 250;
+  if ($("radiusLabel")) $("radiusLabel").textContent = r;
+  if (safeCircle) safeCircle.setRadius(r);
+}
+
+function updatePatientMarker(status) {
+  if (!smaranMap) return;
+  const lat = status.current_lat, lng = status.current_lng;
+  if (!lat || !lng) return;
+
+  const lvl = status.alert_level || 0;
+  const isOut = status.is_out_of_bounds;
+  const circleColor = lvl === 3 ? "#dc3545" : lvl === 2 ? "#d97706" : lvl === 1 ? "#ffc107" : "#176c5b";
+  const emoji = isOut ? (lvl === 3 ? "🔴" : lvl === 2 ? "🟠" : "🟡") : "🔵";
+
+  if (safeCircle) safeCircle.setStyle({ color: circleColor, fillColor: circleColor });
+
+  if (patientMarker) patientMarker.remove();
+  patientMarker = L.marker([lat, lng], {
+    icon: L.divIcon({ html: `<span style="font-size:22px;line-height:1;">${emoji}</span>`, className: "", iconSize: [24, 24] })
+  }).bindPopup(`${isOut ? "⚠️ Outside Safe Zone" : "✅ Inside Safe Zone"} — ${status.distance_meters}m from home`).addTo(smaranMap);
+
+  // Walk trail rendering (last 50 positions)
+  const trail = status.location_trail || [];
+  if (trail.length > 1) {
+    const pts = trail.map(p => [p.lat, p.lng]);
+    if (trailLine) trailLine.remove();
+    trailLine = L.polyline(pts, { color: "#1a73e8", weight: 3, opacity: 0.6, dashArray: "5 5" }).addTo(smaranMap);
+  }
+}
+
+// ── FEATURE 4: Multi-contact Safe Zone Saving ──
+async function saveHomeGeofence() {
+  const userId = 1;
+  const lat = parseFloat($("geoLat").value);
+  const lng = parseFloat($("geoLng").value);
+  const radius = parseFloat($("geoRadius").value) || 250;
+  const phone = $("geoPhone") ? $("geoPhone").value.trim() : "";
+  const msg = $("geoMsg");
+
+  const contacts = ["alertContact1", "alertContact2"]
+    .map(id => $(id) ? $(id).value.trim() : "")
+    .filter(Boolean);
+
+  if (isNaN(lat) || isNaN(lng)) {
+    msg.textContent = "Please select coordinates on the map or tap 'Use My GPS'.";
+    return;
+  }
+
+  try {
+    const data = await post(`/users/${userId}/home-location`, {
+      home_lat: lat,
+      home_lng: lng,
+      safe_radius_meters: radius,
+      guardian_phone: phone,
+      alert_contacts: contacts
+    });
+    msg.textContent = `✅ Safe Zone saved! Alerting: ${[phone, ...contacts].filter(Boolean).join(", ")}`;
+    if (homeMarker) homeMarker.setLatLng([lat, lng]);
+    if (safeCircle) { safeCircle.setLatLng([lat, lng]); safeCircle.setRadius(radius); }
+    loadGeofenceStatus();
+  } catch (err) {
+    msg.textContent = err.message || "Failed to save safe zone.";
+  }
+}
+
+function useCurrentLocationForHome() {
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const la = pos.coords.latitude;
+      const ln = pos.coords.longitude;
+      $("geoLat").value = la.toFixed(6);
+      $("geoLng").value = ln.toFixed(6);
+      $("geoMsg").textContent = "📍 Current GPS captured! Click 'Save Safe Zone' to apply.";
+      if (smaranMap) {
+        smaranMap.setView([la, ln], 15);
+        if (homeMarker) homeMarker.setLatLng([la, ln]);
+        if (safeCircle) safeCircle.setLatLng([la, ln]);
+      }
+    }, err => {
+      $("geoLat").value = "26.1445";
+      $("geoLng").value = "91.7362";
+      $("geoMsg").textContent = "Captured Guwahati default GPS coordinates.";
+    });
+  }
+}
+
+async function testWhatsAppNotification() {
+  const userId = 1, msg = $("geoMsg");
+  try {
+    const res = await post(`/users/${userId}/whatsapp-alert`, {});
+    if (res.wa_url) {
+      const opened = window.open(res.wa_url, "_blank");
+      if (!opened && res.sms_url) window.location.href = res.sms_url;
+    }
+    msg.textContent = "📲 WhatsApp opened with pre-filled emergency message!";
+  } catch (err) {
+    msg.textContent = "Failed to generate WhatsApp alert link.";
+  }
+}
+
+async function loadGeofenceStatus() {
+  const container = $("liveGeofenceStatus");
+  if (!container) return;
+  const userId = 1;
+  try {
+    const res = await fetch(API + `/users/${userId}/geofence`);
+    if (!res.ok) return;
+    const status = await res.json();
+
+    if ($("geoLat") && !$("geoLat").value && status.home_lat) {
+      $("geoLat").value = status.home_lat;
+      $("geoLng").value = status.home_lng;
+      const r = status.safe_radius_meters || 250;
+      $("geoRadius").value = r;
+      if ($("radiusLabel")) $("radiusLabel").textContent = r;
+    }
+    if ($("geoPhone") && !$("geoPhone").value && status.guardian_phone) {
+      $("geoPhone").value = status.guardian_phone;
+    }
+    if ($("alertContact1") && !$("alertContact1").value && status.alert_contacts && status.alert_contacts[0]) {
+      $("alertContact1").value = status.alert_contacts[0];
+    }
+    if ($("alertContact2") && !$("alertContact2").value && status.alert_contacts && status.alert_contacts[1]) {
+      $("alertContact2").value = status.alert_contacts[1];
+    }
+
+    if (!smaranMap && status.home_lat) {
+      initSmaranMap(status.home_lat, status.home_lng, status.safe_radius_meters || 250);
+    }
+    updatePatientMarker(status);
+
+    const isOut = status.is_out_of_bounds, lvl = status.alert_level || 0;
+    const isCritical = lvl === 3;
+    const isNight = !!status.night_mode_active;
+    container.style.background = isOut ? (isCritical ? '#f8d7da' : '#fff3cd') : '#e8f5e9';
+    container.style.color = isOut ? (isCritical ? '#721c24' : '#856404') : '#1b5e20';
+
+    const contactsList = [status.guardian_phone, ...(status.alert_contacts || [])].filter(Boolean);
+    container.innerHTML = `
+      <div style="font-weight:bold;">${isOut ? '⚠️ OUT OF SAFE PERIMETER' : '✅ Inside Safe Perimeter'} ${isNight ? '🌙 (Night Mode Sensitivity Active)' : ''}</div>
+      <div>Home Base: <b>${status.home_lat}, ${status.home_lng}</b> (Radius: ${status.safe_radius_meters || 250}m)</div>
+      <div>Active Alert Recipient(s): <b>${contactsList.length ? contactsList.join(', ') : 'Not Configured'}</b></div>
+      <div>Current Distance: <b>${status.distance_meters}m</b> (${status.minutes_out_of_bounds || 0} mins out)</div>
+      <div style="margin-top:6px;">
+        <a href="${status.maps_url}" target="_blank" style="color:#0d6efd;font-weight:bold;text-decoration:underline;">📍 Open Live Google Maps Location</a>
+        ${isOut ? `<button onclick="Smaran.triggerWhatsAppAlert(${userId})" style="margin-left:8px;background:#25D366;color:#fff;border:none;padding:4px 10px;border-radius:4px;font-weight:bold;cursor:pointer;">📲 Send Emergency WhatsApp</button>` : ''}
+      </div>`;
+  } catch (err) {
+    container.textContent = "Could not connect to geofence service.";
+  }
+}
+
+// ── FEATURE 5: Safe Places Management ──
+async function addSafePlace() {
+  const name = $("safePlaceName").value.trim();
+  const lat = parseFloat($("safePlaceLat").value);
+  const lng = parseFloat($("safePlaceLng").value);
+  const userId = 1;
+  if (!name || isNaN(lat) || isNaN(lng)) {
+    alert("Please enter a name and valid latitude/longitude for the safe place.");
+    return;
+  }
+  try {
+    await post(`/users/${userId}/safe-places`, { name, lat, lng, radius: 100 });
+    $("safePlaceName").value = $("safePlaceLat").value = $("safePlaceLng").value = "";
+    loadSafePlaces();
+  } catch (err) {
+    alert(err.message || "Failed to add safe place.");
+  }
+}
+
+async function loadSafePlaces() {
+  const list = $("safePlacesList");
+  if (!list) return;
+  const userId = 1;
+  try {
+    const res = await fetch(API + `/users/${userId}/safe-places`);
+    if (!res.ok) return;
+    const places = await res.json();
+
+    safePlaceCircles.forEach(c => { try { c.remove(); } catch(e){} });
+    safePlaceCircles = [];
+
+    if (!Array.isArray(places) || !places.length) {
+      list.innerHTML = "<p style='color:#668078;font-size:13px;margin-top:8px;'>No safe places added yet.</p>";
+      return;
+    }
+
+    list.innerHTML = "<ul style='list-style:none;padding:0;margin:0;'>" +
+      places.map(p => `
+        <li style="display:flex;justify-content:space-between;align-items:center;background:#f4f9f5;padding:7px 10px;border-radius:7px;margin-bottom:5px;">
+          <span>🟢 <b>${esc(p.name)}</b> <span style="color:#888;font-size:12px;">(${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}) ±${p.radius}m</span></span>
+          <button style="background:none;border:none;color:#c5221f;cursor:pointer;font-weight:bold;" onclick="deleteSafePlace(${p.id})">✕</button>
+        </li>
+      `).join("") + "</ul>";
+
+    if (smaranMap) {
+      places.forEach(p => {
+        const circle = L.circle([p.lat, p.lng], {
+          radius: p.radius || 100,
+          color: "#28a745",
+          fillColor: "#28a745",
+          fillOpacity: 0.15,
+          weight: 1.5
+        }).bindPopup(`🟢 <b>${esc(p.name)}</b><br>Safe Haven Area (±${p.radius || 100}m)`).addTo(smaranMap);
+        safePlaceCircles.push(circle);
+      });
+    }
+  } catch (e) {
+    console.warn("Could not load safe places:", e);
+  }
+}
+
+async function deleteSafePlace(id) {
+  const userId = 1;
+  try {
+    await fetch(API + `/users/${userId}/safe-places/${id}`, { method: "DELETE" });
+    loadSafePlaces();
+  } catch (e) {
+    console.warn(e);
+  }
+}
+
+function showDashboard() {
+  $("auth").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logoutButton").classList.remove("hidden");
+  $("guardianName").textContent = localStorage.getItem("guardian_name") || "Guardian";
+  loadProgress();
+  loadCustomRoutines();
+  loadGeofenceStatus();
+  loadSafePlaces();
+}
+
+function logout() {
+  ["guardian_id", "guardian_name", "guardian_token"].forEach(key => localStorage.removeItem(key));
+  location.reload();
+}
+
+if (localStorage.getItem("guardian_id") && localStorage.getItem("guardian_token")) showDashboard();
+
+window.addEventListener("smaran-language", () => {
+  if (!$("dashboard").classList.contains("hidden")) {
+    loadProgress();
+    loadCustomRoutines();
+    loadGeofenceStatus();
+    loadSafePlaces();
+  }
+});

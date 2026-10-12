@@ -1,0 +1,133 @@
+.game-container {
+  max-width: 680px;
+  margin: 32px auto 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 32px;
+  box-shadow: 0 10px 30px rgba(23, 61, 54, 0.05);
+}
+
+.audio-panel {
+  text-align: center;
+  margin-bottom: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.btn-play-tune {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #1c7560;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 16px 36px;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(28, 117, 96, 0.25);
+  transition: transform 0.15s, background-color 0.15s;
+}
+
+.btn-play-tune:hover {
+  background: #175d4d;
+  transform: translateY(-2px);
+}
+
+.sound-icon {
+  font-size: 26px;
+}
+
+.audio-hint {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.question-card h2 {
+  font: 24px Georgia, serif;
+  color: var(--ink);
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.option-btn {
+  min-height: 72px;
+  padding: 16px 20px;
+  background: #f4f8f5;
+  border: 2px solid #dce8e2;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.option-btn:hover {
+  border-color: #1c7560;
+  background: #eef6f2;
+}
+
+.option-btn.correct {
+  background: #e6f4ea;
+  border-color: #34a853;
+  color: #137333;
+}
+
+.option-btn.wrong {
+  background: #fce8e6;
+  border-color: #ea4335;
+  color: #c5221f;
+}
+
+.feedback-card {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #f0f7f4;
+  border: 1px solid #c2e0d5;
+}
+
+.feedback-card.hidden {
+  display: none;
+}
+
+.feedback-card h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.feedback-card p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.btn-next {
+  background: #173d36;
+  color: white;
+  border: none;
+  padding: 12px 28px;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+}

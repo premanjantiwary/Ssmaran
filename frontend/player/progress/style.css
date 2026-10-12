@@ -1,0 +1,102 @@
+*{box-sizing:border-box;margin:0}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f7f8fa;
+    color:#18202b;
+}
+
+header{
+    height:65px;
+    padding:18px 7%;
+    background:white;
+    display:flex;
+    justify-content:space-between;
+    border-bottom:1px solid #eee;
+}
+
+header button{
+    border:0;
+    background:#eef0f3;
+    padding:9px 15px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+main{
+    max-width:900px;
+    margin:auto;
+    padding:50px 20px;
+}
+
+.tag{
+    color:#536dfe;
+    font-size:13px;
+    letter-spacing:2px;
+}
+
+h1{
+    font-size:40px;
+    margin:8px 0;
+}
+
+.sub{
+    color:#707887;
+    margin-bottom:30px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+}
+
+.stats div{
+    background:white;
+    padding:22px;
+    border:1px solid #e5e7eb;
+    border-radius:13px;
+}
+
+.stats small{
+    display:block;
+    color:#777;
+    margin-bottom:8px;
+}
+
+.stats b{
+    font-size:25px;
+}
+
+section{
+    margin-top:45px;
+}
+
+#history{
+    margin-top:15px;
+}
+
+.breakdown{margin-top:15px}
+.analytics{padding:24px;border:1px solid #e5e7eb;border-radius:16px;background:#fff}.analytics-heading{display:flex;justify-content:space-between;gap:18px;align-items:end}.analytics h3{margin:28px 0 10px;font-size:16px}.bar-chart{height:190px;display:flex;align-items:end;gap:6px;padding:12px 4px;border-bottom:2px solid #dfe8e4}.chart-bar{position:relative;flex:1;min-width:9px;max-width:34px;border-radius:7px 7px 2px 2px;background:#4e9b85}.chart-bar span{position:absolute;bottom:-23px;left:50%;transform:translateX(-50%);font-size:10px;color:#62756f}.chart-bar b{position:absolute;top:-21px;left:50%;transform:translateX(-50%);font-size:10px}.game-chart{display:grid;gap:10px}.game-row{display:grid;grid-template-columns:minmax(110px,1fr) 3fr auto;gap:10px;align-items:center;font-size:14px}.game-meter{height:12px;border-radius:10px;background:#e7f1ed;overflow:hidden}.game-meter i{display:block;height:100%;border-radius:inherit;background:#5f9c89}.game-empty{color:#6d7c78}@media(max-width:650px){.analytics-heading{display:block}.game-row{grid-template-columns:100px 1fr auto}}
+
+.activity{
+    background:white;
+    padding:18px;
+    margin:10px 0;
+    border:1px solid #e5e7eb;
+    border-radius:11px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.activity small{
+    color:#777;
+}
+
+@media(max-width:650px){
+    .stats{
+        grid-template-columns:1fr 1fr;
+    }
+}
+
+.progress-dashboard{background:#fff;border:1px solid #dce6e1;border-radius:18px;padding:26px;margin-top:32px}.dashboard-heading{display:flex;align-items:start;justify-content:space-between;gap:18px}.dashboard-heading h2{margin:6px 0;font-size:28px}.dashboard-heading .sub{margin:0;max-width:540px}.download-progress{border:0;border-radius:10px;background:#176d59;color:#fff;padding:12px 15px;font:700 14px Arial,sans-serif;cursor:pointer;white-space:nowrap}.chart-key{display:flex;justify-content:space-between;color:#65766f;font-size:13px;margin:24px 0 8px}.key-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#4e9b85;margin-right:5px}.combined-chart{height:220px;display:flex;align-items:end;gap:7px;border-bottom:2px solid #dbe8e2;padding:0 4px 25px}.combined-day{height:100%;flex:1;min-width:11px;position:relative;display:flex;align-items:end;justify-content:center}.combined-day i,.mini-bar{display:block;width:100%;border-radius:7px 7px 2px 2px;background:linear-gradient(#75b9a6,#28755f);min-height:4px}.combined-day span{position:absolute;bottom:-20px;font-size:10px;color:#65766f;white-space:nowrap}.progress-dashboard h3{margin:34px 0 4px;font-size:20px}.chart-help{margin:0 0 15px;color:#65766f;font-size:14px}.mini-game-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.mini-game-card{border:1px solid #dce6e1;border-radius:12px;padding:14px;background:#fbfdfc}.mini-game-title{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}.mini-game-title span{color:#65766f;font-size:12px;text-align:right}.mini-chart{height:72px;display:flex;align-items:end;gap:4px;margin-top:14px;border-bottom:1px solid #dbe8e2;padding:0 2px 3px}.mini-bar{flex:1;background:linear-gradient(#a7d5c7,#4e9b85)}@media(max-width:650px){.progress-dashboard{padding:19px}.dashboard-heading{display:block}.download-progress{margin-top:15px;width:100%}.mini-game-charts{grid-template-columns:1fr}.chart-key{font-size:12px}.combined-chart{gap:4px}}

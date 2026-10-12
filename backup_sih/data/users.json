@@ -1,0 +1,38 @@
+[
+  {
+    "user_id": 1,
+    "name": "nehal",
+    "age": "88",
+    "guardian_id": 1,
+    "language": "English",
+    "guest": false,
+    "created_at": "2026-09-10T00:29:32.537276"
+  },
+  {
+    "user_id": 2,
+    "name": "Guest_fu7gnl",
+    "age": 70,
+    "guardian_id": null,
+    "language": "English",
+    "guest": false,
+    "created_at": "2026-09-10T01:25:04.811399"
+  },
+  {
+    "user_id": 3,
+    "name": "Guest Player",
+    "age": null,
+    "guardian_id": null,
+    "language": "English",
+    "guest": true,
+    "created_at": "2026-09-10T11:24:33.018379"
+  },
+  {
+    "user_id": 4,
+    "name": "manjeet",
+    "age": "77",
+    "guardian_id": 2,
+    "language": "English",
+    "guest": false,
+    "created_at": "2026-09-10T17:54:49.850806"
+  }
+]

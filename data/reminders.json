@@ -1,0 +1,32 @@
+[
+  {
+    "reminder_id": 1,
+    "user_id": 3,
+    "guardian_id": null,
+    "title": "Water reminder",
+    "reminder_type": "hydration",
+    "reminder_time": "14:00",
+    "completed": 0,
+    "created_at": "2026-09-13T21:11:27.046891"
+  },
+  {
+    "reminder_id": 2,
+    "user_id": 3,
+    "guardian_id": null,
+    "title": "Water reminder",
+    "reminder_type": "hydration",
+    "reminder_time": "14:00",
+    "completed": 0,
+    "created_at": "2026-09-13T22:19:45.110390"
+  },
+  {
+    "reminder_id": 3,
+    "user_id": 3,
+    "guardian_id": null,
+    "title": "Water reminder",
+    "reminder_type": "hydration",
+    "reminder_time": "14:00",
+    "completed": 0,
+    "created_at": "2026-09-13T22:26:55.174045"
+  }
+]

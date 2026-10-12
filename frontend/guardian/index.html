@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SMARAN | Guardian</title><link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="../index.html"><span>✦</span> SMARAN</a><nav class="header-actions" aria-label="Page navigation"><a class="guardian-home-link" href="../index.html" data-i18n="backHome">← Back to home</a><button id="logoutButton" class="quiet hidden" onclick="logout()" data-i18n="logOut">Log out</button></nav></header>
+  <main>
+    <section id="auth" class="auth-shell">
+      <div class="hero"><span class="eyebrow" data-i18n="guardianSpace">GUARDIAN SPACE</span><h1 data-i18n="supportProgress">Support their progress, with clarity.</h1><p data-i18n="guardianIntro">One calm place to follow every player's activity and achievements.</p></div>
+      <div class="auth-card">
+        <div class="tabs"><button class="tab active" data-panel="loginPanel" data-i18n="login">Log in</button><button class="tab" data-panel="signupPanel" data-i18n="createAccount">Create account</button></div>
+        <div id="loginPanel" class="panel">
+          <h2 data-i18n="welcomeBack">Welcome back</h2><p class="muted" data-i18n="secureCode">We'll send a secure code to your Gmail.</p>
+          <label for="loginEmail" data-i18n="gmailAddress">Gmail address</label><input id="loginEmail" type="email" placeholder="you@gmail.com" autocomplete="email">
+          <button id="loginSendButton" class="primary" onclick="startLogin()" data-i18n="sendCode">Send verification code</button>
+          <div id="loginOtp" class="otp-step hidden"><label for="loginCode" data-i18n="verificationCode">6-digit verification code</label><input id="loginCode" class="otp" inputmode="numeric" maxlength="6" placeholder="000000"><button class="primary" onclick="verifyLogin()" data-i18n="verifyLogin">Verify and log in</button><button class="text-button" onclick="startLogin()" data-i18n="resendCode">Resend code</button></div>
+        </div>
+        <div id="signupPanel" class="panel hidden">
+          <h2 data-i18n="createAccount">Create your account</h2><p class="muted" data-i18n="createAccountIntro">No password to remember. Sign in safely with Gmail OTP.</p>
+          <label for="regName" data-i18n="yourName">Your name</label><input id="regName" autocomplete="name" data-i18n-placeholder="fullName" placeholder="Your full name"><label for="regEmail" data-i18n="gmailAddress">Gmail address</label><input id="regEmail" type="email" autocomplete="email" placeholder="you@gmail.com">
+          <button id="registerSendButton" class="primary" onclick="startRegistration()" data-i18n="sendCode">Send verification code</button>
+          <div id="registerOtp" class="otp-step hidden"><label for="regCode" data-i18n="verificationCode">6-digit verification code</label><input id="regCode" class="otp" inputmode="numeric" maxlength="6" placeholder="000000"><button class="primary" onclick="verifyRegistration()" data-i18n="verifyCreate">Verify and create account</button></div>
+        </div>
+        <p id="msg" class="status" role="status"></p>
+      </div>
+    </section>
+
+    <section id="dashboard" class="dashboard hidden">
+      <div class="dashboard-heading"><div><span class="eyebrow" data-i18n="guardianDashboard">GUARDIAN DASHBOARD</span><h1><span data-i18n="dashboardGreeting">Good to see you,</span> <span id="guardianName"></span>.</h1><p data-i18n="dashboardIntro">Here is the latest activity across your players.</p></div><button class="outline" onclick="loadProgress()" data-i18n="refresh">↻ Refresh</button></div>
+      <div class="summary-grid"><article><span data-i18n="players">Players</span><strong id="totalPlayers">0</strong></article><article><span data-i18n="gamesPlayed">Games played</span><strong id="totalGames">0</strong></article><article><span data-i18n="averageAccuracy">Average accuracy</span><strong id="totalAccuracy">0%</strong></article></div>
+      <div class="content-grid"><section class="add-card"><span class="icon">+</span><h2 data-i18n="addPlayer">Add a player</h2><p data-i18n="playersLogin">Players use only their name to log in.</p><label for="playerName" data-i18n="playerName">Player name</label><input id="playerName" data-i18n-placeholder="exampleMeera" placeholder="e.g. Meera"><label for="playerAge"><span data-i18n="age">Age</span> <span class="optional" data-i18n="optional">optional</span></label><input id="playerAge" type="number" min="1" max="120" placeholder="e.g. 72"><label for="playerRegion" data-i18n="culturalRegion">Cultural Region</label><select id="playerRegion" class="language-select" style="max-width:100%; width:100%; margin-bottom:12px;"><option value="Assam">Assam</option><option value="Bengal">Bengal</option><option value="Meghalaya">Meghalaya</option><option value="Nagaland">Nagaland</option><option value="Mizoram">Mizoram</option><option value="Manipur">Manipur</option><option value="General India">General India</option></select><button class="primary" onclick="createPlayer()" data-i18n="createPlayer">Create player</button><p id="playerMsg" class="status"></p></section>
+        <section class="add-card routine-builder-card"><span class="icon">📋</span><h2 data-i18n="customRoutineBuilder">Custom Routine Builder</h2><p data-i18n="customRoutineIntro">Set custom daily events &amp; prompts for NPC voice companion.</p><label for="routineTitle" data-i18n="routineTitle">Routine Title</label><input id="routineTitle" data-i18n-placeholder="routineTitleExample" placeholder="e.g. Take BP Medicine"><label for="routineTime" data-i18n="routineTime">Time Slot</label><input id="routineTime" data-i18n-placeholder="routineTimeExample" placeholder="e.g. 10:00 AM"><button class="primary" onclick="addCustomRoutine()" data-i18n="saveCustomRoutine">Save Custom Routine</button><p id="routineMsg" class="status"></p><div id="customRoutinesList" class="custom-routines-list"></div></section>
+
+        <!-- FEATURE 1: Interactive Leaflet Map + Geofence Card -->
+        <section class="add-card geofence-card">
+          <span class="icon">🗺️</span>
+          <h2>Safe Zone Map &amp; Alerts</h2>
+          <p>Click the map to set home location. Drag the slider to resize the safe circle. Patient's live location updates every 30 seconds.</p>
+          <div id="smaran-map" style="height:300px;border-radius:10px;margin:10px 0;border:1px solid #d0e8df;z-index:1;position:relative;"></div>
+          <label for="geoRadius">Safe Radius: <strong id="radiusLabel">250</strong>m</label>
+          <input id="geoRadius" type="range" min="50" max="1000" value="250" step="10"
+                 oninput="updateMapRadius(this.value)" style="width:100%;margin-bottom:10px;">
+          <input id="geoLat" type="hidden" value="26.1445">
+          <input id="geoLng" type="hidden" value="91.7362">
+
+          <!-- FEATURE 4: Multiple Guardian Alert Contacts -->
+          <label for="geoPhone">Primary Alert WhatsApp Number</label>
+          <input id="geoPhone" type="tel" placeholder="e.g. +91 9876543210">
+          <label for="alertContact1" style="margin-top:6px;">Extra Contact 1 <span style="color:#999;font-size:12px;">(optional)</span></label>
+          <input id="alertContact1" type="tel" placeholder="e.g. +91 9876543211">
+          <label for="alertContact2" style="margin-top:6px;">Extra Contact 2 <span style="color:#999;font-size:12px;">(optional)</span></label>
+          <input id="alertContact2" type="tel" placeholder="e.g. +91 9876543212">
+
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="outline" type="button" onclick="useCurrentLocationForHome()">📍 Use My GPS</button>
+            <button class="primary" type="button" onclick="saveHomeGeofence()">Save Safe Zone</button>
+            <button class="secondary" type="button" style="background:#25D366;color:#fff;border:none;font-weight:bold;padding:8px 14px;border-radius:8px;cursor:pointer;" onclick="testWhatsAppNotification()">📲 Test Alert</button>
+          </div>
+          <p id="geoMsg" class="status"></p>
+          <div id="liveGeofenceStatus" style="margin-top:12px;padding:12px;border-radius:8px;background:#f4f9f7;font-size:14px;">Loading safe zone status...</div>
+
+          <!-- FEATURE 5: Safe Places -->
+          <div style="margin-top:18px;border-top:1px solid #e0ede9;padding-top:14px;">
+            <h3 style="font-size:15px;margin:0 0 6px;">📍 Safe Place Bookmarks</h3>
+            <p style="font-size:13px;color:#668078;margin:0 0 10px;">Mark known safe locations (hospital, temple, market) — no alert fires when patient is there.</p>
+            <input id="safePlaceName" placeholder="Name (e.g. District Hospital)" style="width:100%;margin-bottom:6px;">
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input id="safePlaceLat" type="number" step="any" placeholder="Latitude" style="flex:1;">
+              <input id="safePlaceLng" type="number" step="any" placeholder="Longitude" style="flex:1;">
+            </div>
+            <p style="font-size:12px;color:#888;margin:0 0 8px;">💡 Tip: Click anywhere on the map above to get coordinates, then copy them here.</p>
+            <button class="outline" type="button" onclick="addSafePlace()" style="width:100%;">+ Add Safe Place</button>
+            <div id="safePlacesList" style="margin-top:10px;"></div>
+          </div>
+        </section>
+
+        <section class="records-card"><div class="section-title"><div><h2 data-i18n="progressRecords">Progress records</h2><p data-i18n="performanceIntro">Performance and recent activities in one view.</p></div></div><div id="progress" class="records" aria-live="polite" data-i18n="loadingProgress">Loading progress…</div></section>
+      </div>
+    </section>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../shared.js?v=15"></script><script src="app.js?v=4"></script>
+</body></html>

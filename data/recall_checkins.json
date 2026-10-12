@@ -1,0 +1,91 @@
+[
+  {
+    "checkin_id": 1,
+    "user_id": 1,
+    "guardian_id": 1,
+    "period": "daily",
+    "completed": [
+      "medicine"
+    ],
+    "created_at": "2026-09-11T22:54:52.522445"
+  },
+  {
+    "checkin_id": 2,
+    "user_id": 1,
+    "guardian_id": 1,
+    "period": "daily",
+    "completed": [
+      "water",
+      "medicine"
+    ],
+    "created_at": "2026-09-11T22:55:35.146237"
+  },
+  {
+    "checkin_id": 3,
+    "user_id": 1,
+    "guardian_id": 1,
+    "period": "daily",
+    "completed": [
+      "water",
+      "medicine",
+      "meals"
+    ],
+    "created_at": "2026-09-11T22:55:37.379860"
+  },
+  {
+    "checkin_id": 4,
+    "user_id": 1,
+    "guardian_id": 1,
+    "period": "morning",
+    "completed": [
+      "breakfast"
+    ],
+    "created_at": "2026-09-14T10:10:07.287684"
+  },
+  {
+    "checkin_id": 5,
+    "user_id": 1,
+    "guardian_id": 1,
+    "period": "morning",
+    "completed": [
+      "breakfast",
+      "water"
+    ],
+    "created_at": "2026-09-14T10:10:09.568619"
+  },
+  {
+    "checkin_id": 6,
+    "user_id": 1,
+    "guardian_id": 1,
+    "period": "morning",
+    "completed": [
+      "breakfast",
+      "water",
+      "medicine"
+    ],
+    "created_at": "2026-09-14T10:10:10.722903"
+  },
+  {
+    "checkin_id": 7,
+    "user_id": 1,
+    "guardian_id": 1,
+    "period": "morning",
+    "completed": [
+      "breakfast",
+      "water"
+    ],
+    "created_at": "2026-09-14T10:49:19.987173"
+  },
+  {
+    "checkin_id": 8,
+    "user_id": 1,
+    "guardian_id": 1,
+    "period": "morning",
+    "completed": [
+      "breakfast",
+      "water",
+      "medicine"
+    ],
+    "created_at": "2026-09-14T10:49:26.102107"
+  }
+]

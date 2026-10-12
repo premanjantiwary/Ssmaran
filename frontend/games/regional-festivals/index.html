@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMARAN | Regional Cultural Festivals MCQ Memory</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../index.html" data-i18n="backToActivities">← Back to activities</a>
+    <strong>SMARAN | Regional Heritage</strong>
+    <span class="header-tools">
+      <a href="../../player/progress/index.html" data-i18n="myProgress">My progress</a>
+      <span id="language"></span>
+    </span>
+  </header>
+
+  <main>
+    <div class="game-header">
+      <p class="eyebrow" data-i18n="culturalReminiscence">CULTURAL REMINISCENCE</p>
+      <h1 data-i18n="regionalFestivalsHeader">Regional Festivals Recall (MCQ Quiz)</h1>
+      <p class="intro" data-i18n="regionalFestivalsDesc">Connect cherished traditions, seasonal celebrations, and cultural heritage across Assam, Bengal, Meghalaya, Nagaland, Mizoram, Manipur, and India.</p>
+    </div>
+
+    <div class="game-container">
+      <!-- In-Game Region Switcher Control -->
+      <div class="region-select-container" style="background:#fff; padding:12px 18px; border-radius:12px; border:1px solid #c9ddd4; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <label for="gameRegionSelect" style="font-weight:700; color:#173d36; font-size:15px;" data-i18n="selectRegionLabel">🌏 Select Cultural Region:</label>
+        <select id="gameRegionSelect" class="language-select" style="max-width:230px; font-weight:600; padding:8px 12px; border-radius:8px; border:1px solid #167660; color:#167660;">
+          <option value="All Regions" data-i18n="allRegionsOption">All Regions / Whole India</option>
+          <option value="Assam">Assam</option>
+          <option value="Bengal">Bengal</option>
+          <option value="Meghalaya">Meghalaya</option>
+          <option value="Nagaland">Nagaland</option>
+          <option value="Mizoram">Mizoram</option>
+          <option value="Manipur">Manipur</option>
+          <option value="General India">General India</option>
+        </select>
+      </div>
+
+      <!-- Action Toolbar (Listen Question & Toggle Type Mode) -->
+      <div class="game-toolbar" style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+        <button id="btn-listen" class="listen-btn" type="button" style="background:#e8f3ed; color:#167660; border:1px solid #167660; padding:10px 18px; border-radius:10px; font-weight:700; cursor:pointer; font-size:14px;" data-i18n="listenQuestion">🔊 Listen Question</button>
+        <button id="btn-toggle-mode" class="mode-toggle-btn" type="button" style="background:#fff; color:#173d36; border:1px solid #b5d5c8; padding:10px 18px; border-radius:10px; font-weight:600; cursor:pointer; font-size:14px;" data-i18n="switchToWriteMode">✍️ Type Answer Mode</button>
+      </div>
+
+      <div id="question-card" class="question-card">
+        <span id="mcq-badge" class="mcq-header-badge">MCQ Question 1</span>
+        <h2 id="question-title">Which spring festival of Assam is celebrated with Bihu songs and Dhol beats?</h2>
+        
+        <!-- Multiple Choice Options Grid (MCQ Mode) -->
+        <div id="options-grid" class="options-grid"></div>
+
+        <!-- Write Answer Mode -->
+        <div id="write-container" class="write-container hidden" style="margin-top:16px;">
+          <label for="writeInput" style="display:block; font-weight:700; margin-bottom:8px; color:#173d36;" data-i18n="writeAnswerLabel">Type or speak your answer:</label>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input id="writeInput" type="text" style="flex:1; min-width:200px; padding:12px; border:2px solid #167660; border-radius:10px; font-size:16px;" placeholder="e.g. Rongali Bihu">
+            <button id="btn-check-write" class="btn-check-write" type="button" style="background:#167660; color:#fff; border:none; padding:12px 24px; border-radius:10px; font-weight:700; cursor:pointer;" data-i18n="checkAnswer">Check Answer</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="feedback-card" class="feedback-card hidden">
+        <h3 id="feedback-title"></h3>
+        <p id="feedback-desc"></p>
+      </div>
+
+      <!-- Permanent Bottom Game Action Bar (Always Visible Next & Restart) -->
+      <div id="game-action-bar" class="game-action-bar" style="margin-top:24px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <button id="btn-restart" class="btn-restart" type="button" data-i18n="restartGame">↻ Restart Round</button>
+        <button id="btn-next" class="btn-next" type="button" data-i18n="nextFestival">Next Question →</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../shared.js?v=17"></script>
+  <script src="festivals.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMARAN | Sur-Smaran (70s-80s Nostalgic Music Recall)</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a href="../index.html" data-i18n="backToActivities">← Back to activities</a>
+    <strong>SMARAN | Sur-Smaran</strong>
+    <span class="header-tools">
+      <a href="../../player/progress/index.html" data-i18n="myProgress">My progress</a>
+      <span id="language"></span>
+    </span>
+  </header>
+
+  <main>
+    <div class="game-header">
+      <p class="eyebrow" data-i18n="reminiscenceTherapy">REMINISCENCE THERAPY</p>
+      <h1 data-i18n="surSmaranHeader">Sur-Smaran (70s–80s Music Memory)</h1>
+      <p class="intro" data-i18n="surSmaranDesc">Listen to retro melodies and identify iconic singers & tunes from the golden era of Indian music.</p>
+    </div>
+
+    <div class="game-container">
+      <div class="audio-panel">
+        <button id="btn-play-tune" class="btn-play-tune">
+          <span class="sound-icon">🎵</span>
+          <span id="play-text" data-i18n="playRetroMelody">Play Retro Melody</span>
+        </button>
+        <p class="audio-hint" data-i18n="audioHint">Click the button to listen to the retro melody chime.</p>
+      </div>
+
+      <div id="question-card" class="question-card">
+        <h2 id="question-title">Which legendary artist made this 1970s melody famous?</h2>
+        <div id="options-grid" class="options-grid"></div>
+      </div>
+
+      <div id="feedback-card" class="feedback-card hidden">
+        <h3 id="feedback-title"></h3>
+        <p id="feedback-desc"></p>
+        <button id="btn-next" class="btn-next" data-i18n="nextMelody">Next Melody →</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../shared.js?v=14"></script>
+  <script src="sur-smaran.js?v=3"></script>
+</body>
+</html>

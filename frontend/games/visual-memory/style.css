@@ -1,0 +1,184 @@
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    background:#f4f6f2;
+    color:#20302a;
+    font-family:Arial,sans-serif;
+}
+
+.game{
+    max-width:850px;
+    margin:25px auto;
+    padding:25px;
+    background:white;
+    border-radius:25px;
+    box-shadow:0 15px 40px rgba(0,0,0,.07);
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+header a{
+    color:#42695c;
+    text-decoration:none;
+    font-weight:bold;
+    font-size:18px;
+}
+
+header button{
+    min-width:56px;
+    height:56px;
+    border:1px solid #ddd;
+    border-radius:12px;
+    background:white;
+    font-size:20px;
+}
+
+.title{
+    display:flex;
+    gap:18px;
+    align-items:center;
+    margin:35px 0 25px;
+}
+
+.title>span{
+    font-size:55px;
+}
+
+.title small,
+.stats small{
+    color:#748079;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+h1{
+    margin:6px 0;
+    font-size:40px;
+}
+
+.title p{
+    margin:0;
+    color:#6b7771;
+    font-size:18px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+}
+
+.stats div{
+    background:#eef2ee;
+    padding:15px;
+    border-radius:14px;
+}
+
+.stats b{
+    display:block;
+    font-size:25px;
+    margin-top:5px;
+}
+
+.message{
+    text-align:center;
+    padding:15px;
+    margin:18px 0;
+    background:#edf3ef;
+    border-radius:14px;
+    font-weight:bold;
+}
+
+.board{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+    max-width:600px;
+    margin:25px auto;
+}
+
+.card{
+    height:110px;
+    border:0;
+    border-radius:16px;
+    background:#dfe8e2;
+    font-size:40px;
+    cursor:pointer;
+}
+
+.card.open{
+    background:white;
+    border:3px solid #20352f;
+}
+
+.card.done{
+    background:#dcece1;
+    opacity:.5;
+    cursor:default;
+}
+
+.result{
+    text-align:center;
+    font-size:19px;
+    font-weight:bold;
+    min-height:35px;
+    margin:20px;
+}
+
+.actions{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+}
+
+.actions button,
+.actions a{
+    min-height:56px;
+    padding:15px 22px;
+    border:0;
+    border-radius:13px;
+    font-weight:bold;
+    font-size:17px;
+    text-decoration:none;
+}
+
+.actions button{
+    background:#20352f;
+    color:white;
+}
+
+.actions a{
+    background:#e9eeea;
+    color:#20302a;
+}
+
+@media(max-width:600px){
+
+    .game{
+        margin:10px;
+        padding:18px;
+    }
+
+    h1{
+        font-size:32px;
+    }
+
+    .title>span{
+        font-size:45px;
+    }
+
+    .board{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .card{
+        height:100px;
+    }
+}

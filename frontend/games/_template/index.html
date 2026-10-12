@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SMARAN | Game Template</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body style="padding:24px;text-align:center;">
+  <header><a href="../index.html">← All Activities</a></header>
+  <main style="max-width:500px;margin:40px auto;background:#fff;padding:32px;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+    <h1 id="tmplTitle">Activity Shell</h1>
+    <p id="tmplPrompt" style="font-size:18px;margin:20px 0;">Tap the correct answer below:</p>
+    <div id="tmplButtons" style="display:flex;gap:12px;justify-content:center;">
+      <button class="primary" style="padding:16px 24px;font-size:18px;" onclick="finishGame(true)">Option A</button>
+      <button class="outline" style="padding:16px 24px;font-size:18px;" onclick="finishGame(false)">Option B</button>
+    </div>
+  </main>
+  <script src="../../shared.js"></script>
+  <script>
+    function finishGame(correct) {
+      const uid = localStorage.getItem("user_id") || 1;
+      fetch((window.SMARAN_API||"") + "/game-sessions", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+          user_id: uid,
+          game_name: "Activity Template",
+          score: correct ? 100 : 50,
+          accuracy: correct ? 100 : 50,
+          time_taken: 5.0,
+          mistakes: correct ? 0 : 1,
+          difficulty_level: 1,
+          domain: "memory"
+        })
+      }).then(() => alert(correct ? "Well done! 🌟" : "Good effort! 🌟"));
+    }
+  </script>
+</body>
+</html>

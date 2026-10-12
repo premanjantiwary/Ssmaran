@@ -1381,14 +1381,14 @@ def get_user_geofence(user_id):
     rec = next((g for g in records if int(g.get("user_id", 0)) == user_id), None)
 
     if not rec:
-        # Default Home Location (Guwahati center / default coordinates)
         rec = {
             "user_id": user_id,
-            "home_lat": 26.1445,
-            "home_lng": 91.7362,
+            "home_set": False,
+            "home_lat": None,
+            "home_lng": None,
             "safe_radius_meters": 250,
-            "current_lat": 26.1445,
-            "current_lng": 91.7362,
+            "current_lat": None,
+            "current_lng": None,
             "distance_meters": 0.0,
             "is_out_of_bounds": False,
             "out_of_bounds_since": None,
@@ -1400,7 +1400,9 @@ def get_user_geofence(user_id):
         records.append(rec)
         save("geofence", records)
 
-    rec["maps_url"] = f"https://maps.google.com/?q={rec.get('current_lat')},{rec.get('current_lng')}"
+    cur_lat = rec.get("current_lat") or 26.1445
+    cur_lng = rec.get("current_lng") or 91.7362
+    rec["maps_url"] = f"https://maps.google.com/?q={cur_lat},{cur_lng}"
     return jsonify(rec)
 
 
@@ -1411,14 +1413,16 @@ def set_home_location(user_id):
 
     body = request.get_json() or {}
     try:
-        home_lat = float(body.get("home_lat", 26.1445))
-        home_lng = float(body.get("home_lng", 91.7362))
+        home_lat = float(body.get("home_lat"))
+        home_lng = float(body.get("home_lng"))
         radius = float(body.get("safe_radius_meters", 250))
     except (TypeError, ValueError):
-        return jsonify({"error": "Invalid coordinates or radius"}), 400
+        return jsonify({"error": "Valid latitude and longitude required to set safe zone"}), 400
 
-    phone = str(body.get("guardian_phone", body.get("phone", "+919876543210"))).strip()
-    # Feature 4: multiple alert contacts (up to 3 additional numbers)
+    if home_lat == 0.0 and home_lng == 0.0:
+        return jsonify({"error": "Invalid coordinates (0, 0)"}), 400
+
+    phone = str(body.get("guardian_phone", body.get("phone", ""))).strip()
     alert_contacts = [c.strip() for c in body.get("alert_contacts", []) if str(c).strip()]
 
     records = load("geofence")
@@ -1433,6 +1437,9 @@ def set_home_location(user_id):
     rec["safe_radius_meters"] = radius
     rec["guardian_phone"] = phone
     rec["alert_contacts"] = alert_contacts
+    rec["home_set"] = True
+    rec["home_set_at"] = datetime.now().isoformat()
+    rec["home_source"] = body.get("home_source", "manual_confirm")
 
     # Re-evaluate current location distance if present
     cur_lat = rec.get("current_lat", home_lat)
@@ -1490,18 +1497,22 @@ def update_user_location(user_id):
     if not rec:
         rec = {
             "user_id": user_id,
-            "home_lat": cur_lat,
-            "home_lng": cur_lng,
+            "home_set": False,
+            "current_lat": cur_lat,
+            "current_lng": cur_lng,
             "safe_radius_meters": 250,
             "whatsapp_sent": False
         }
         records.append(rec)
 
-    home_lat = rec.get("home_lat", cur_lat)
-    home_lng = rec.get("home_lng", cur_lng)
-    radius = rec.get("safe_radius_meters", 250)
+    home_lat = rec.get("home_lat")
+    home_lng = rec.get("home_lng")
+    radius = float(rec.get("safe_radius_meters", 250))
 
-    dist = haversine_distance(home_lat, home_lng, cur_lat, cur_lng)
+    if home_lat is not None and home_lng is not None:
+        dist = haversine_distance(home_lat, home_lng, cur_lat, cur_lng)
+    else:
+        dist = 0.0
     rec["current_lat"] = cur_lat
     rec["current_lng"] = cur_lng
     rec["distance_meters"] = round(dist, 1)

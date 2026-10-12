@@ -1,29 +1,82 @@
 [
   {
     "user_id": 1,
-    "home_lat": 26.1445,
-    "home_lng": 91.7362,
-    "safe_radius_meters": 250.0,
-    "whatsapp_sent": true,
-    "current_lat": 30.339022338193416,
-    "current_lng": 77.94926850578912,
-    "distance_meters": 1427586.1,
-    "is_out_of_bounds": true,
+    "home_lat": 30.339078473370154,
+    "home_lng": 77.94934689945336,
+    "safe_radius_meters": 250,
+    "whatsapp_sent": false,
+    "current_lat": 30.339074374670265,
+    "current_lng": 77.94936741468972,
+    "distance_meters": 2.0,
+    "in_safe_place": null,
+    "is_out_of_bounds": false,
     "out_of_bounds_since": null,
     "minutes_out_of_bounds": 0,
     "alert_level": 0,
     "alert_title": "Inside Safe Zone",
     "voice_alert": "",
-    "updated_at": "2026-10-13T00:19:09.373920",
-    "sos_triggered_at": "2026-10-13T00:19:09.332443",
-    "guardian_phone": "+919876543210",
-    "alert_contacts": [
-      "+919876543211",
-      "+919876543212"
-    ]
+    "night_mode_active": false,
+    "location_trail": [
+      {
+        "lat": 30.339078473370154,
+        "lng": 77.94934689945336,
+        "ts": "2026-10-13T00:58:31.175730"
+      },
+      {
+        "lat": 30.339078473370154,
+        "lng": 77.94934689945336,
+        "ts": "2026-10-13T00:58:32.977755"
+      },
+      {
+        "lat": 30.339078473370154,
+        "lng": 77.94934689945336,
+        "ts": "2026-10-13T00:58:34.014665"
+      },
+      {
+        "lat": 30.339075853225555,
+        "lng": 77.94934625962732,
+        "ts": "2026-10-13T00:58:38.425691"
+      },
+      {
+        "lat": 30.339075853225555,
+        "lng": 77.94934625962732,
+        "ts": "2026-10-13T00:58:40.880971"
+      },
+      {
+        "lat": 30.339075853225555,
+        "lng": 77.94934625962732,
+        "ts": "2026-10-13T00:58:42.132634"
+      },
+      {
+        "lat": 30.339075853225555,
+        "lng": 77.94934625962732,
+        "ts": "2026-10-13T00:58:46.856809"
+      },
+      {
+        "lat": 30.33908579863816,
+        "lng": 77.94928622705324,
+        "ts": "2026-10-13T00:58:50.415282"
+      },
+      {
+        "lat": 30.339085153433768,
+        "lng": 77.94927597905932,
+        "ts": "2026-10-13T00:59:16.403846"
+      },
+      {
+        "lat": 30.339074039911047,
+        "lng": 77.94933212715368,
+        "ts": "2026-10-13T00:59:29.043458"
+      },
+      {
+        "lat": 30.339074374670265,
+        "lng": 77.94936741468972,
+        "ts": "2026-10-13T00:59:41.734071"
+      }
+    ],
+    "updated_at": "2026-10-13T00:59:41.734079"
   },
   {
-    "user_id": 23,
+    "user_id": 27,
     "home_lat": 26.1445,
     "home_lng": 91.7362,
     "safe_radius_meters": 250.0,
@@ -34,7 +87,7 @@
     ],
     "distance_meters": 3570.0,
     "is_out_of_bounds": false,
-    "updated_at": "2026-09-26T10:32:03.396996",
+    "updated_at": "2026-10-13T01:08:53.112131",
     "current_lat": 26.155,
     "current_lng": 91.77,
     "in_safe_place": "Guwahati Medical College",
@@ -49,145 +102,19 @@
       {
         "lat": 26.145,
         "lng": 91.7365,
-        "ts": "2026-09-26T10:32:03.321712"
+        "ts": "2026-10-13T01:08:53.036207"
       },
       {
         "lat": 26.15,
         "lng": 91.745,
-        "ts": "2026-09-26T10:32:03.333714"
+        "ts": "2026-10-13T01:08:53.048106"
       },
       {
         "lat": 26.155,
         "lng": 91.77,
-        "ts": "2026-09-26T10:32:03.396990"
+        "ts": "2026-10-13T01:08:53.112125"
       }
     ],
-    "sos_triggered_at": "2026-09-26T10:32:03.354615"
-  },
-  {
-    "user_id": 24,
-    "home_lat": 26.1445,
-    "home_lng": 91.7362,
-    "safe_radius_meters": 250.0,
-    "guardian_phone": "+919876543210",
-    "alert_contacts": [
-      "+919876543211",
-      "+919876543212"
-    ],
-    "distance_meters": 3570.0,
-    "is_out_of_bounds": false,
-    "updated_at": "2026-09-26T10:32:21.506155",
-    "current_lat": 26.155,
-    "current_lng": 91.77,
-    "in_safe_place": "Guwahati Medical College",
-    "out_of_bounds_since": null,
-    "minutes_out_of_bounds": 0,
-    "alert_level": 0,
-    "alert_title": "Inside Safe Zone",
-    "voice_alert": "",
-    "whatsapp_sent": false,
-    "night_mode_active": false,
-    "location_trail": [
-      {
-        "lat": 26.145,
-        "lng": 91.7365,
-        "ts": "2026-09-26T10:32:21.431171"
-      },
-      {
-        "lat": 26.15,
-        "lng": 91.745,
-        "ts": "2026-09-26T10:32:21.442192"
-      },
-      {
-        "lat": 26.155,
-        "lng": 91.77,
-        "ts": "2026-09-26T10:32:21.506149"
-      }
-    ],
-    "sos_triggered_at": "2026-09-26T10:32:21.463285"
-  },
-  {
-    "user_id": 25,
-    "home_lat": 26.1445,
-    "home_lng": 91.7362,
-    "safe_radius_meters": 250.0,
-    "guardian_phone": "+919876543210",
-    "alert_contacts": [
-      "+919876543211",
-      "+919876543212"
-    ],
-    "distance_meters": 3570.0,
-    "is_out_of_bounds": false,
-    "updated_at": "2026-10-13T00:15:16.369741",
-    "current_lat": 26.155,
-    "current_lng": 91.77,
-    "in_safe_place": "Guwahati Medical College",
-    "out_of_bounds_since": null,
-    "minutes_out_of_bounds": 0,
-    "alert_level": 0,
-    "alert_title": "Inside Safe Zone",
-    "voice_alert": "",
-    "whatsapp_sent": false,
-    "night_mode_active": false,
-    "location_trail": [
-      {
-        "lat": 26.145,
-        "lng": 91.7365,
-        "ts": "2026-10-13T00:15:16.293856"
-      },
-      {
-        "lat": 26.15,
-        "lng": 91.745,
-        "ts": "2026-10-13T00:15:16.305839"
-      },
-      {
-        "lat": 26.155,
-        "lng": 91.77,
-        "ts": "2026-10-13T00:15:16.369735"
-      }
-    ],
-    "sos_triggered_at": "2026-10-13T00:15:16.328990"
-  },
-  {
-    "user_id": 26,
-    "home_lat": 26.1445,
-    "home_lng": 91.7362,
-    "safe_radius_meters": 250.0,
-    "guardian_phone": "+919876543210",
-    "alert_contacts": [
-      "+919876543211",
-      "+919876543212"
-    ],
-    "distance_meters": 3570.0,
-    "is_out_of_bounds": false,
-    "updated_at": "2026-10-13T00:19:18.973357",
-    "current_lat": 26.155,
-    "current_lng": 91.77,
-    "in_safe_place": "Guwahati Medical College",
-    "out_of_bounds_since": null,
-    "minutes_out_of_bounds": 0,
-    "alert_level": 0,
-    "alert_title": "Inside Safe Zone",
-    "voice_alert": "",
-    "whatsapp_sent": false,
-    "night_mode_active": false,
-    "location_trail": [
-      {
-        "lat": 26.145,
-        "lng": 91.7365,
-        "ts": "2026-10-13T00:19:18.898196"
-      },
-      {
-        "lat": 26.15,
-        "lng": 91.745,
-        "ts": "2026-10-13T00:19:18.910212"
-      },
-      {
-        "lat": 26.155,
-        "lng": 91.77,
-        "ts": "2026-10-13T00:19:18.973351"
-      }
-    ],
-    "sos_triggered_at": "2026-10-13T00:19:18.930801"
+    "sos_triggered_at": "2026-10-13T01:08:53.068764"
   }
 ]

@@ -249,5 +249,15 @@
     "region": "Assam",
     "guest": false,
     "created_at": "2026-10-13T00:19:18.759430"
+  },
+  {
+    "user_id": 27,
+    "name": "TestSmaranPlayer",
+    "age": 75,
+    "guardian_id": null,
+    "language": "English",
+    "region": "Assam",
+    "guest": false,
+    "created_at": "2026-10-13T01:08:52.903567"
   }
 ]

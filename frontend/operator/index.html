@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SMARAN | Operator Alert Dispatch</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body style="background:#f4f8f5;padding:24px;">
+  <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+    <h2>🚨 SMARAN Emergency Dispatch Console</h2>
+    <a href="../guardian/index.html" class="outline">Guardian Space →</a>
+  </header>
+  <main style="max-width:900px;margin:0 auto;">
+    <div id="alertsList" style="display:flex;flex-direction:column;gap:16px;">
+      <div style="background:#fff;padding:20px;border-radius:12px;border:1px solid #c9ddd4;">
+        <h3>Active Alerts Queue</h3>
+        <p style="color:#668078;">No critical alerts currently unacknowledged. Real-time monitoring active.</p>
+      </div>
+    </div>
+  </main>
+  <script src="../config.js"></script>
+  <script>
+    async function loadAlerts() {
+      try {
+        const res = await fetch((window.SMARAN_API||"") + "/users/1/geofence");
+        const status = await res.json();
+        const list = document.getElementById("alertsList");
+        if (status.is_out_of_bounds) {
+          list.innerHTML = `
+            <div style="background:#fff;border-left:6px solid #dc3545;padding:20px;border-radius:12px;box-shadow:0 4px 16px rgba(220,53,69,0.15);">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                  <h3 style="color:#dc3545;margin:0 0 6px;">⚠️ Out of Safe Perimeter Alert</h3>
+                  <p style="margin:4px 0;">Distance: <b>${status.distance_meters}m</b> | Minutes Outside: <b>${status.minutes_out_of_bounds||0}m</b></p>
+                  <p style="margin:4px 0;">Primary Contact: <b>${status.guardian_phone||'Not saved'}</b></p>
+                </div>
+                <span style="background:#dc3545;color:#fff;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:bold;">TIER ${status.alert_level||1}</span>
+              </div>
+              <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="${status.maps_url}" target="_blank" style="padding:10px 16px;background:#176d59;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold;">📍 View Live GPS Location</a>
+                <button onclick="dispatchManualWhatsApp()" style="padding:10px 16px;background:#25D366;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">📲 Open WhatsApp (Send From My Number)</button>
+              </div>
+            </div>
+          `;
+        }
+      } catch (e) { console.warn(e); }
+    }
+    function dispatchManualWhatsApp() {
+      fetch((window.SMARAN_API||"") + "/users/1/whatsapp-alert", {method:"POST"}).then(r=>r.json()).then(data=>{
+        if (data.wa_url) window.open(data.wa_url, "_blank");
+      });
+    }
+    setInterval(loadAlerts, 10000);
+    loadAlerts();
+  </script>
+</body>
+</html>

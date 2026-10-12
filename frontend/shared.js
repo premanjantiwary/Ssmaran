@@ -646,14 +646,17 @@
   }
 
   async function initGeofenceTracker(userId) {
-    userId = userId || localStorage.getItem("smaran_user_id") || 1;
+    // Only track if on a player/game page and a real player is logged in
+    const isPlayerPage = location.pathname.includes("/games/") || location.pathname.includes("/player/");
+    userId = userId || localStorage.getItem("user_id") || localStorage.getItem("smaran_user_id");
+    if (!isPlayerPage || !userId) return;
 
-    const updateLoc = async (lat, lng) => {
+    const updateLoc = async (lat, lng, accuracy) => {
       try {
         const res = await nativeFetch(`${API}/users/${userId}/location`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ current_lat: lat, current_lng: lng })
+          body: JSON.stringify({ current_lat: lat, current_lng: lng, accuracy: accuracy || 20 })
         });
         if (!res.ok) return;
         const status = await res.json();
@@ -665,13 +668,18 @@
 
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
-        pos => updateLoc(pos.coords.latitude, pos.coords.longitude),
+        pos => updateLoc(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy),
         err => {
-          updateLoc(26.1445, 91.7362);
+          console.warn("Location permission denied or unavailable:", err);
+          nativeFetch(`${API}/users/${userId}/location-status`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "location_unavailable", reason: err.message })
+          }).catch(() => {});
         }
       );
       navigator.geolocation.watchPosition(
-        pos => updateLoc(pos.coords.latitude, pos.coords.longitude),
+        pos => updateLoc(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy),
         null,
         { enableHighAccuracy: true, maximumAge: 30000, timeout: 27000 }
       );
@@ -811,5 +819,12 @@
     loadNpcGuide();
     initInactivityTracker();
     initGeofenceTracker();
+
+    // PWA Service Worker Registration
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("/sw.js").catch(err => {
+        console.warn("ServiceWorker registration failed:", err);
+      });
+    }
   });
 })();

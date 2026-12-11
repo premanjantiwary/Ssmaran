@@ -1,340 +1,3394 @@
-/* Shared accessibility, language, voice engine, and offline helpers for SMARAN. */
+/* Shared accessibility, language, voice engine, speech commands, and offline helpers for SMARAN. */
 (() => {
-  const API = window.location.origin;
+  const API = (window.SMARAN_API || window.location.origin);
 
-  // Primary 9-Language Dictionary covering every UI key across SMARAN
+  // Complete Multilingual Dictionaries for all 9 Primary Languages + Nagamese
+  // Marking machine-assisted entries: TODO: human review for field adjustments
   const dictionary = {
-    English: {
-      listen: "Listen", reminders: "Reminders", back: "Back", addReminder: "Add reminder", complete: "Complete", delete: "Delete",
-      noReminders: "No reminders yet.", save: "Save reminder", medicine: "Medicine", hydration: "Hydration", activity: "Activity",
-      appointment: "Appointment", language: "Language", offlineSaved: "Saved safely on this device. It will sync when online.",
-      startNow: "Start now", guardianAccess: "Guardian access", howItHelps: "How it helps", playerSpace: "PLAYER SPACE",
-      readyToPlay: "Ready to play?", startPlaying: "Start playing", tryGuest: "Try as a guest", welcomeBack: "Welcome back",
-      yourName: "Your name", continueActivities: "Continue to activities", myProgress: "My progress", chooseActivity: "Choose an activity",
-      playActivity: "Play activity", backHome: "Back to home", gamesPlayed: "Games played", averageAccuracy: "Average accuracy",
-      gameHistory: "Game History", progressByActivity: "Progress by activity", loading: "Loading...", noGames: "No games played yet.",
-      completeActivityProgress: "Complete an activity to see game-by-game progress.", unableProgress: "Unable to load progress.",
-      players: "Players", addPlayer: "Add a player", playerName: "Player name", createPlayer: "Create player", logOut: "Log out",
-      refresh: "Refresh", enterName: "Please enter the name created by your guardian.", unableToStart: "Unable to start right now.",
-      chooseDifferent: "Choose the different shape.", wellDone: "Well done!", tryNextPattern: "That one matches. Let us try the next pattern.",
-      activityComplete: "Activity complete.", nextLevel: "Next level", watchSequence: "Watch the sequence…", enterSequence: "Enter the numbers in the same order. Take your time.",
-      enterNumbersFirst: "Please enter the numbers first.", correctSequence: "Correct sequence! Well done.", sequenceWas: "The sequence was",
-      reminderSaved: "Reminder saved.", reminderDeleted: "Reminder deleted.", reminderComplete: "Reminder marked complete.",
-      deleteReminderConfirm: "Delete this reminder?", offlineReminders: "Unable to load reminders while offline.",
-      chooseFirst: "Choose what happens first, then continue in order.", routinePlaced: "You placed", of: "of", stepsInOrder: "steps in order.",
-      nextLevelIs: "Your next level is", home: "Home", or: "or", login: "Log in", createAccount: "Create account",
-      guardianSpace: "GUARDIAN SPACE", guardianDashboard: "GUARDIAN DASHBOARD", supportProgress: "Support their progress, with clarity.",
-      guardianIntro: "One calm place to follow every player’s activity and achievements.", secureCode: "We’ll send a secure code to your Gmail.",
-      gmailAddress: "Gmail address", sendCode: "Send verification code", verificationCode: "6-digit verification code", verifyLogin: "Verify and log in",
-      resendCode: "Resend code", createAccountIntro: "No password to remember. Sign in safely with Gmail OTP.", fullName: "Your full name",
-      verifyCreate: "Verify and create account", dashboardGreeting: "Good to see you,", dashboardIntro: "Here is the latest activity across your players.",
-      progressRecords: "Progress records", performanceIntro: "Performance and recent activities in one view.", playersLogin: "Players use only their name to log in.",
-      optional: "optional", loadingProgress: "Loading progress…", loginName: "Login:", games: "games", aiInsight: "AI activity insight",
-      activityInsight: "Activity insight will appear after a few sessions.", noPlayers: "No players yet. Add a player to start following their progress.",
-      observationIntro: "Save a short real-life context note for this player.", goodMood: "Good mood", seemedTired: "Seemed tired",
-      neededHelp: "Needed help", forgotRoutine: "Forgot routine", moreEngaged: "More engaged than usual", observationExample: "For example: Needed help starting an activity today.",
-      chooseObservation: "Choose one observation option first.", careAlert: "Care alert:", couldNotLoad: "Could not load progress.",
-      couldNotSaveObservation: "Could not save the observation.", couldNotPrepareSummary: "Could not prepare the care summary.",
-      couldNotDownloadSummary: "Could not download the care summary.", sessionExpired: "Your session expired. Please log in again.",
-      somethingWrong: "Something went wrong. Please try again.", playerLogin: "PLAYER SPACE", playerIntro: "Take your time. Enter the name your guardian created for you.",
-      passwordNote: "There is no password to remember.", exampleMeera: "For example, Meera", activityProgress: "Your Activity Progress",
-      activityAcross: "Your activity across all SMARAN games.", guestSetupFailed: "Guest setup failed", cognitiveActivity: "COGNITIVE ACTIVITY",
-      startRoutine: "Start routine", checkOrder: "Check my order", writeSequence: "Write your number sequence", exampleSequence: "Example: 123",
-      watchFirst: "Watch first. The writing space will open automatically when it is your turn.", clear: "Clear", checkAnswer: "Check my answer",
-      patternIntro: "Look carefully and choose the shape that is different.", visualIntro: "Remember the pictures and find their pairs.",
-      rememberPictures: "Remember the pictures!", findPictures: "Find the matching pictures!", gameSaveFailed: "Game finished, but result could not be saved.",
-      memoryActivities: "MEMORY ACTIVITIES", gamesIntro: "Take your time. Every completed round is saved to your progress record.",
-      memoryMatch: "MEMORY MATCH", findPairs: "Find matching picture pairs.", orderFocus: "ORDER & FOCUS", repeatSequence: "Remember and repeat the number sequence.",
-      familiarFaces: "FAMILIAR FACES", familyIntro: "Add loved ones and play with their photos.", attentionPatterns: "ATTENTION & PATTERNS",
-      findDifferent: "Find the shape that does not match.", familiarRoutines: "FAMILIAR ROUTINES", routineIntro: "Put familiar moments of the day in order.",
-      dailyIntro: "Put familiar moments of the day in order. Take your time; there is no rush.", routineNote: "Routines can be different in every home. These gentle examples include tea, meals, family, and everyday care.",
-      sequenceGuide: "Watch the numbers. Then type them in the same order.", visualGuide: "Remember the pictures and find their pairs.",
-      patternGuide: "Look carefully and choose the shape that is different.", startWhenReady: "Press Start when you feel ready.",
-      inactivityReminder: "Gentle nudge: Ready to try a quick activity?", dailyReminders: "Daily reminders", remindersIntro: "A simple list for medicines, water, activities, and appointments.",
-      whatRemember: "What would you like to remember?", exampleReminder: "For example: Take morning medicine", reminderType: "Reminder type", dateTime: "Date and time",
-      backToActivities: "← Back to activities", recentPerformance: "Recent performance", culturalRegion: "Cultural Region", customRoutineBuilder: "Custom Routine Builder",
-      customRoutineIntro: "Set custom daily events & prompts for NPC voice companion.", routineTitle: "Routine Title", routineTitleExample: "e.g. Take BP Medicine",
-      routineTime: "Time Slot", routineTimeExample: "e.g. 10:00 AM", saveCustomRoutine: "Save Custom Routine", heroEyebrow: "A GENTLE DAILY COMPANION",
-      heroTitle: "A little help for every day.", heroDesc: "Simple activities to support memory, routine and confidence — at your own pace.", heroStone: "Small Steps Brighter Days",
-      stayActive: "Stay Active", feelConnected: "Feel Connected", seeProgress: "See Progress", everyMemoryMatters: "Because every memory matters.",
-      chooseSpace: "CHOOSE YOUR SPACE", howUseSmaran: "How would you like to use SMARAN?", imPlayer: "I'm a Player", playerCardDesc: "Play simple activities and keep your mind active.",
-      startAsPlayer: "Start as Player →", imGuardian: "I'm a Guardian", guardianCardDesc: "View progress, support daily routine and stay connected.", guardianAccessCard: "Guardian Access →",
-      howItHelpsEyebrow: "HOW SMARAN HELPS", gentlePractice: "Gentle practice, meaningful support.", supportsMemory: "Supports memory", supportsMemoryDesc: "Simple activities like picture matching and sequence recall.",
-      encouragesAttention: "Encourages attention", encouragesAttentionDesc: "Short, enjoyable tasks that help focus.", buildsConnection: "Builds connection", buildsConnectionDesc: "Play with familiar faces and routines.",
-      tracksProgress: "Tracks progress", tracksProgressDesc: "Guardians can see activity and progress over time.", footerText: "Small activities. A brighter tomorrow.",
-      whatCallYou: "What should we call you?", playerDialogSub: "Enter the name your guardian created, or start a guest activity.",
-      retroNostalgia: "70s-80s RETRO NOSTALGIA", surSmaranTitle: "Sur-Smaran", surSmaranIntro: "Listen to iconic tunes & match classic melodies.",
-      regionalHeritage: "REGIONAL HERITAGE", regionalFestivals: "Regional Festivals", festivalsIntro: "Recall traditions of Bihu, Durga Puja, & Shad Suk Mynsiem.",
-      memoryTag: "Memory", orderTag: "Order", familyTag: "Family", patternTag: "Pattern", routineTag: "Routine", musicTag: "Music", cultureTag: "Culture",
-      reminiscenceTherapy: "REMINISCENCE THERAPY", surSmaranHeader: "Sur-Smaran (70s–80s Music Memory)", surSmaranDesc: "Listen to retro melodies and identify iconic singers & tunes from the golden era of Indian music.",
-      playRetroMelody: "Play Retro Melody", audioHint: "Click the button to listen to the retro melody chime.", nextMelody: "Next Melody →",
-      culturalReminiscence: "CULTURAL REMINISCENCE", regionalFestivalsHeader: "Regional Festivals Recall", regionalFestivalsDesc: "Connect cherished traditions, seasonal celebrations, and cultural heritage across Assam, Bengal, Meghalaya, and India.", nextFestival: "Next Festival →",
-      selectRegionLabel: "🌏 Select Cultural Region:", allRegionsOption: "All Regions / Whole India", listenQuestion: "🔊 Listen Question",
-      switchToWriteMode: "✍️ Write Answer Mode", switchToOptionMode: "🔘 Click Option Mode", writeAnswerLabel: "Type or speak your answer:",
-      restartGame: "↻ Restart Round"
-    },
-    Hindi: {
-      listen: "सुनें", reminders: "रिमाइंडर", back: "वापस", addReminder: "रिमाइंडर जोड़ें", complete: "पूरा करें", delete: "हटाएं",
-      noReminders: "अभी कोई रिमाइंडर नहीं है।", save: "रिमाइंडर सहेजें", medicine: "दवा", hydration: "पानी", activity: "गतिविधि",
-      appointment: "मुलाकात", language: "भाषा", offlineSaved: "आपकी जानकारी सुरक्षित है। ऑनलाइन होने पर सिंक होगी।",
-      startNow: "अभी शुरू करें", guardianAccess: "अभिभावक प्रवेश", howItHelps: "यह कैसे मदद करता है", playerSpace: "खिलाड़ी स्थान",
-      readyToPlay: "खेलने के लिए तैयार हैं?", startPlaying: "खेलना शुरू करें", tryGuest: "अतिथि के रूप में प्रयास करें", welcomeBack: "वापसी पर स्वागत है",
-      yourName: "आपका नाम", continueActivities: "गतिविधियों पर जाएँ", myProgress: "मेरी प्रगति", chooseActivity: "गतिविधि चुनें",
-      playActivity: "गतिविधि खेलें", backHome: "होम पर जाएँ", gamesPlayed: "खेले गए खेल", averageAccuracy: "औसत सटीकता",
-      gameHistory: "खेल इतिहास", progressByActivity: "गतिविधि अनुसार प्रगति", loading: "लोड हो रहा है...", noGames: "अभी कोई खेल नहीं खेला गया।",
-      completeActivityProgress: "खेल-दर-खेल प्रगति देखने के लिए एक गतिविधि पूरी करें।", unableProgress: "प्रगति लोड नहीं हो सकी।",
-      players: "खिलाड़ी", addPlayer: "खिलाड़ी जोड़ें", playerName: "खिलाड़ी का नाम", createPlayer: "खिलाड़ी बनाएँ", logOut: "लॉग आउट",
-      refresh: "रीफ़्रेश", enterName: "कृपया अपने अभिभावक द्वारा बनाया गया नाम लिखें।", unableToStart: "अभी शुरू नहीं हो सका।",
-      chooseDifferent: "अलग आकृति चुनें।", wellDone: "बहुत अच्छा!", tryNextPattern: "यह दूसरी आकृतियों जैसा है। अगला पैटर्न आज़माएँ।",
-      activityComplete: "गतिविधि पूरी हुई।", nextLevel: "अगला स्तर", watchSequence: "क्रम देखें…", enterSequence: "संख्याएँ उसी क्रम में लिखें। आराम से करें।",
-      enterNumbersFirst: "पहले संख्याएँ लिखें।", correctSequence: "सही क्रम! बहुत अच्छा।", sequenceWas: "क्रम था",
-      reminderSaved: "रिमाइंडर सहेजा गया।", reminderDeleted: "रिमाइंडर हटाया गया।", reminderComplete: "रिमाइंडर पूरा हुआ।",
-      deleteReminderConfirm: "क्या यह रिमाइंडर हटाएँ?", offlineReminders: "ऑफ़लाइन होने पर रिमाइंडर लोड नहीं हो सके।",
-      chooseFirst: "पहले होने वाला काम चुनें, फिर क्रम जारी रखें।", routinePlaced: "आपने", of: "में से", stepsInOrder: "कदम सही क्रम में रखे।",
-      nextLevelIs: "आपका अगला स्तर है", home: "होम", or: "या", login: "लॉग इन", createAccount: "खाता बनाएँ",
-      guardianSpace: "अभिभावक स्थान", guardianDashboard: "अभिभावक डैशबोर्ड", supportProgress: "उनकी प्रगति को स्पष्टता से सहारा दें।",
-      guardianIntro: "हर खिलाड़ी की गतिविधि और उपलब्धियों को देखने की एक शांत जगह।", secureCode: "हम आपके Gmail पर सुरक्षित कोड भेजेंगे।",
-      gmailAddress: "Gmail पता", sendCode: "सत्यापन कोड भेजें", verificationCode: "6-अंकीय सत्यापन कोड", verifyLogin: "सत्यापित करें और लॉग इन करें",
-      resendCode: "कोड फिर भेजें", createAccountIntro: "याद रखने के लिए कोई पासवर्ड नहीं। Gmail OTP से सुरक्षित साइन इन करें।", fullName: "आपका पूरा नाम",
-      verifyCreate: "सत्यापित करें और खाता बनाएँ", dashboardGreeting: "आपको देखकर अच्छा लगा,", dashboardIntro: "यहाँ आपके खिलाड़ियों की नवीनतम गतिविधि है।",
-      progressRecords: "प्रगति रिकॉर्ड", performanceIntro: "एक जगह प्रदर्शन और हाल की गतिविधियाँ।", playersLogin: "खिलाड़ी केवल अपने नाम से लॉग इन करते हैं।",
-      optional: "वैकल्पिक", loadingProgress: "प्रगति लोड हो रही है…", loginName: "लॉगिन:", games: "खेल", aiInsight: "AI गतिविधि जानकारी",
-      activityInsight: "कुछ सत्रों के बाद गतिविधि जानकारी दिखाई देगी।", noPlayers: "अभी कोई खिलाड़ी नहीं। प्रगति देखने के लिए खिलाड़ी जोड़ें।",
-      observationIntro: "इस खिलाड़ी के लिए वास्तविक जीवन का छोटा संदर्भ नोट सहेजें।", goodMood: "अच्छा मूड", seemedTired: "थके हुए लगे",
-      neededHelp: "मदद चाहिए थी", forgotRoutine: "दिनचर्या भूल गए", moreEngaged: "सामान्य से अधिक जुड़े हुए", observationExample: "उदाहरण: आज गतिविधि शुरू करने में मदद चाहिए थी।",
-      chooseObservation: "पहले एक अवलोकन विकल्प चुनें।", careAlert: "देखभाल चेतावनी:", couldNotLoad: "प्रगति लोड नहीं हो सकी।",
-      couldNotSaveObservation: "अवलोकन सहेजा नहीं जा सका।", couldNotPrepareSummary: "देखभाल सारांश तैयार नहीं हो सका।",
-      couldNotDownloadSummary: "सारांश डाउनलोड नहीं हो सका।", sessionExpired: "आपका सत्र समाप्त हो गया। कृपया फिर लॉग इन करें।",
-      somethingWrong: "कुछ गलत हुआ। फिर प्रयास करें।", playerLogin: "खिलाड़ी स्थान", playerIntro: "आराम से करें। अपने अभिभावक द्वारा बनाया नाम लिखें।",
-      passwordNote: "याद रखने के लिए कोई पासवर्ड नहीं है।", exampleMeera: "उदाहरण, मीरा", activityProgress: "आपकी गतिविधि प्रगति",
-      activityAcross: "सभी SMARAN खेलों में आपकी गतिविधि।", guestSetupFailed: "अतिथि सेटअप विफल हुआ", cognitiveActivity: "मानसिक गतिविधि",
-      startRoutine: "दिनचर्या शुरू करें", checkOrder: "मेरा क्रम जाँचें", writeSequence: "अपना संख्या क्रम लिखें", exampleSequence: "उदाहरण: 123",
-      watchFirst: "पहले देखें। आपकी बारी आने पर लिखने की जगह खुलेगी।", clear: "साफ़ करें", checkAnswer: "मेरा उत्तर जाँचें",
-      patternIntro: "ध्यान से देखें और अलग आकृति चुनें।", visualIntro: "तस्वीरें याद रखें और उनके जोड़े खोजें।",
-      rememberPictures: "तस्वीरें याद रखें!", findPictures: "मिलती तस्वीरें खोजें!", gameSaveFailed: "खेल पूरा हुआ, पर परिणाम सहेजा नहीं जा सका।",
-      memoryActivities: "स्मृति गतिविधियाँ", gamesIntro: "आराम से करें। हर पूरा राउंड आपकी प्रगति में सहेजा जाता है।",
-      memoryMatch: "स्मृति मिलान", findPairs: "मिलती तस्वीरों के जोड़े खोजें।", orderFocus: "क्रम और ध्यान", repeatSequence: "संख्या क्रम याद रखें और दोहराएँ।",
-      familiarFaces: "परिचित चेहरे", familyIntro: "प्रियजनों को जोड़ें और उनकी तस्वीरों से खेलें।", attentionPatterns: "ध्यान और पैटर्न",
-      findDifferent: "वह आकृति खोजें जो मेल नहीं खाती।", familiarRoutines: "परिचित दिनचर्याएँ", routineIntro: "दिन के परिचित पलों को क्रम में रखें।",
-      dailyIntro: "दिन के परिचित पलों को क्रम में रखें। आराम से करें; कोई जल्दी नहीं है।", routineNote: "हर घर की दिनचर्या अलग हो सकती है। इन उदाहरणों में चाय, भोजन, परिवार और रोज़ की देखभाल शामिल है।",
-      sequenceGuide: "संख्याएँ देखें। फिर उन्हें उसी क्रम में लिखें।", visualGuide: "तस्वीरें याद रखें और उनके जोड़े खोजें।",
-      patternGuide: "ध्यान से देखें और अलग आकृति चुनें।", startWhenReady: "तैयार होने पर शुरू दबाएँ।",
-      inactivityReminder: "हल्का स्मरण: क्या आप एक छोटी गतिविधि के लिए तैयार हैं?", dailyReminders: "दैनिक रिमाइंडर", remindersIntro: "दवा, पानी, गतिविधियों और अपॉइंटमेंट की एक सरल सूची।",
-      whatRemember: "आप क्या याद रखना चाहते हैं?", exampleReminder: "उदाहरण: सुबह की दवा लें", reminderType: "रिमाइंडर प्रकार", dateTime: "दिनांक और समय",
-      backToActivities: "← गतिविधियों पर वापस जाएँ", recentPerformance: "हाल का प्रदर्शन", culturalRegion: "सांस्कृतिक क्षेत्र", customRoutineBuilder: "कस्टम रूटीन बिल्डर",
-      customRoutineIntro: "एनपीसी आवाज साथी के लिए कस्टम दैनिक कार्यक्रम निर्धारित करें।", routineTitle: "रूटीन शीर्षक", routineTitleExample: "उदा. बीपी दवा लें",
-      routineTime: "समय सीमा", routineTimeExample: "उदा. सुबह 10:00 बजे", saveCustomRoutine: "कस्टम रूटीन सहेजें", heroEyebrow: "एक सौम्य दैनिक साथी",
-      heroTitle: "हर दिन के लिए थोड़ी सी मदद।", heroDesc: "अपनी गति से स्मृति, दिनचर्या और आत्मविश्वास का समर्थन करने वाली सरल गतिविधियाँ।", heroStone: "छोटे कदम उज्ज्वल दिन",
-      stayActive: "सक्रिय रहें", feelConnected: "जुड़े रहें", seeProgress: "प्रगति देखें", everyMemoryMatters: "क्योंकि हर याद मायने रखती है।",
-      chooseSpace: "अपना स्थान चुनें", howUseSmaran: "आप SMARAN का उपयोग कैसे करना चाहेंगे?", imPlayer: "मैं एक खिलाड़ी हूँ", playerCardDesc: "सरल गतिविधियाँ खेलें और अपने दिमाग को सक्रिय रखें।",
-      startAsPlayer: "खिलाड़ी के रूप में शुरू करें →", imGuardian: "मैं एक अभिभावक हूँ", guardianCardDesc: "प्रगति देखें, दैनिक दिनचर्या का समर्थन करें और जुड़े रहें।", guardianAccessCard: "अभिभावक प्रवेश →",
-      howItHelpsEyebrow: "स्मरण कैसे मदद करता है", gentlePractice: "सौम्य अभ्यास, सार्थक समर्थन।", supportsMemory: "स्मृति का समर्थन करता है", supportsMemoryDesc: "चित्र मिलान और क्रम स्मरण जैसी सरल गतिविधियाँ।",
-      encouragesAttention: "ध्यान को बढ़ावा देता है", encouragesAttentionDesc: "छोटे, सुखद कार्य जो ध्यान केंद्रित करने में मदद करते हैं।", buildsConnection: "संबंध बनाता है", buildsConnectionDesc: "परिचित चेहरों और दिनचर्या के साथ खेलें।",
-      tracksProgress: "प्रगति को ट्रैक करता है", tracksProgressDesc: "अभिभावक समय के साथ गतिविधि और प्रगति देख सकते हैं।", footerText: "छोटी गतिविधियाँ। एक उज्ज्वल कल।",
-      whatCallYou: "हम आपको क्या कहें?", playerDialogSub: "अपने अभिभावक द्वारा बनाया गया नाम दर्ज करें, या अतिथि गतिविधि शुरू करें।",
-      retroNostalgia: "70-80 के दशक का संगीतमय सफर", surSmaranTitle: "सुर-स्मरण", surSmaranIntro: "सदाबहार धुनें सुनें और क्लासिक संगीत का मिलान करें।",
-      regionalHeritage: "क्षेत्रीय विरासत", regionalFestivals: "क्षेत्रीय त्योहार", festivalsIntro: "बिहू, दुर्गा पूजा और शाद सुक मायन्सिएम की परंपराओं को याद करें।",
-      memoryTag: "स्मृति", orderTag: "क्रम", familyTag: "परिवार", patternTag: "पैटर्न", routineTag: "दिनचर्या", musicTag: "संगीत", cultureTag: "संस्कृति",
-      reminiscenceTherapy: "संस्मरण थेरेपी", surSmaranHeader: "सुर-स्मरण (70-80 दशक संगीत स्मरण)", surSmaranDesc: "रेट्रो धुनें सुनें और भारतीय संगीत के स्वर्ण युग के गायकों और धुनों को पहचानें।",
-      playRetroMelody: "रेट्रो धुन बजाएं", audioHint: "रेट्रो धुन सुनने के लिए बटन पर क्लिक करें।", nextMelody: "अगला त्योहार →",
-      culturalReminiscence: "सांस्कृतिक संस्मरण", regionalFestivalsHeader: "क्षेत्रीय त्योहार स्मरण", regionalFestivalsDesc: "असम, बंगाल, मेघालय और भारत की परंपराओं और त्योहारों से जुड़ें।", nextFestival: "अगला त्योहार →",
-      selectRegionLabel: "🌏 सांस्कृतिक क्षेत्र चुनें:", allRegionsOption: "सभी क्षेत्र / संपूर्ण भारत", listenQuestion: "🔊 प्रश्न सुनें",
-      switchToWriteMode: "✍️ उत्तर लिखें मोड", switchToOptionMode: "🔘 विकल्प चुनें मोड", writeAnswerLabel: "अपना उत्तर लिखें या बोलें:",
-      restartGame: "↻ राउंड पुनः शुरू करें"
-    },
-    Assamese: {
-      listen: "শুনক", reminders: "সোঁৱৰণী", back: "পিছলৈ", addReminder: "সোঁৱৰণী যোগ কৰক", complete: "সম্পূৰ্ণ", delete: "আঁতৰাওক",
-      noReminders: "এতিয়াও কোনো সোঁৱৰণী নাই।", save: "সোঁৱৰণী সাঁচক", medicine: "ঔষধ", hydration: "পানী", activity: "কাৰ্যকলাপ",
-      appointment: "সাক্ষাৎ", language: "ভাষা", offlineSaved: "তথ্য সুৰক্ষিত আছে। অনলাইন হ’লে ছিংক হ’ব।",
-      startNow: "এতিয়াই আৰম্ভ কৰক", guardianAccess: "অভিভাৱক প্ৰৱেশ", howItHelps: "ই কেনেকৈ সহায় কৰে", playerSpace: "খেলুৱৈ স্থান",
-      readyToPlay: "খেলিবলৈ সাজু?", startPlaying: "খেল আৰম্ভ কৰক", tryGuest: "অতিথি হিচাপে চেষ্টা কৰক", welcomeBack: "পুনৰ স্বাগতম",
-      yourName: "আপোনাৰ নাম", continueActivities: "কাৰ্যকলাপলৈ যাওক", myProgress: "মোৰ অগ্ৰগতি", chooseActivity: "কাৰ্যকলাপ বাছক",
-      playActivity: "কাৰ্যকলাপ খেলক", backHome: "হোমলৈ যাওক", gamesPlayed: "খেলা খেল", averageAccuracy: "গড় সঠিকতা",
-      gameHistory: "খেলৰ ইতিহাস", progressByActivity: "কাৰ্যকলাপ অনুসৰি অগ্ৰগতি", loading: "লোড হৈ আছে...", noGames: "এতিয়াও কোনো খেল খেলা হোৱা নাই।",
-      completeActivityProgress: "খেল অনুসৰি অগ্ৰগতি চাবলৈ কাৰ্যকলাপ সম্পূৰ্ণ কৰক।", unableProgress: "অগ্ৰগতি লোড কৰিব নোৱাৰি।",
-      players: "খেলুৱৈ", addPlayer: "খেলুৱৈ যোগ কৰক", playerName: "খেলুৱৈৰ নাম", createPlayer: "খেলুৱৈ সৃষ্টি কৰক", logOut: "লগ আউট",
-      refresh: "সতেজ কৰক", enterName: "অনুগ্ৰহ কৰি আপোনাৰ অভিভাৱকে সৃষ্টি কৰা নামটো লিখক।", unableToStart: "এতিয়া আৰম্ভ কৰিব নোৱাৰি।",
-      chooseDifferent: "বেলেগ আকৃতিটো বাছক।", wellDone: "খুব ভাল!", tryNextPattern: "সেইটো মিল খায়। পৰৱৰ্তী আৰ্হিটো চেষ্টা কৰক।",
-      activityComplete: "কাৰ্যকলাপ সম্পূৰ্ণ।", nextLevel: "পৰৱৰ্তী স্তৰ", watchSequence: "ক্ৰমটো চাওক…", enterSequence: "একেই ক্ৰমত সংখ্যাবোৰ দিয়ক। লাহে লাহে কৰক।",
-      enterNumbersFirst: "আগতে সংখ্যাবোৰ দিয়ক।", correctSequence: "সঠিক ক্ৰম! খুব ভাল।", sequenceWas: "ক্ৰমটো আছিল",
-      reminderSaved: "সোঁৱৰণী সাঁচি থোৱা হ’ল।", reminderDeleted: "সোঁৱৰণী আঁতৰোৱা হ’ল।", reminderComplete: "সোঁৱৰণী সম্পূৰ্ণ হ’ল।",
-      deleteReminderConfirm: "এই সোঁৱৰণী আঁতৰাব নেকি?", offlineReminders: "অফলাইনত সোঁৱৰণী লোড কৰিব নোৱাৰি।",
-      chooseFirst: "প্ৰথমে হোৱা কামটো বাছক, তাৰ পিছত ক্ৰম কৰক।", routinePlaced: "আপুনি", of: "ৰ ভিতৰত", stepsInOrder: "পদক্ষেপ ক্ৰমত ৰাখিলে।",
-      nextLevelIs: "আপোনাৰ পৰৱৰ্তী স্তৰ", home: "হোম", or: "বা", login: "লগ ইন", createAccount: "একাউণ্ট খোলক",
-      guardianSpace: "অভিভাৱক স্থান", guardianDashboard: "অভিভাৱক ডেশ্বব’ৰ্ড", supportProgress: "তেওঁলোকৰ অগ্ৰগতি স্পষ্টভাৱে সমৰ্থন কৰক।",
-      guardianIntro: "প্ৰতিজন খেলুৱৈৰ কাৰ্যকলাপ আৰু সাফল্য চোৱাৰ এখন শান্ত ঠাই।", secureCode: "আমি আপোনাৰ Gmail লৈ এক সুৰক্ষিত ক’ড পঠাম।",
-      gmailAddress: "Gmail ঠিকনা", sendCode: "যাচাইকৰণ ক’ড পঠাওক", verificationCode: "৬ অংকৰ যাচাইকৰণ ক’ড", verifyLogin: "যাচাই কৰি লগ ইন কৰক",
-      resendCode: "ক’ড পুনৰ পঠাওক", createAccountIntro: "মনত ৰাখিবলৈ কোনো পাসৱৰ্ড নাই। Gmail OTP ৰে সুৰক্ষিতভাৱে চাইন ইন কৰক।", fullName: "আপোনাৰ সম্পূৰ্ণ নাম",
-      verifyCreate: "যাচাই কৰক আৰু একাউণ্ট সৃষ্টি কৰক", dashboardGreeting: "আপোনাক দেখি ভাল লাগিল,", dashboardIntro: "ইয়াত আপোনাৰ খেলুৱৈসকলৰ শেহতীয়া কাৰ্যকলাপ আছে।",
-      progressRecords: "অগ্ৰগতি ৰেকৰ্ড", performanceIntro: "এক স্থানত প্ৰদৰ্শন আৰু শেহতীয়া কাৰ্যকলাপ।", playersLogin: "খেলুৱৈসকলে কেৱল নিজৰ নাম ব্যৱহাৰ কৰি লগ ইন কৰে।",
-      optional: "ঐচ্ছিক", loadingProgress: "অগ্ৰগতি লোড হৈ আছে…", loginName: "লগইন:", games: "খেল", aiInsight: "AI কাৰ্যকলাপ তথ্য",
-      activityInsight: "কিছুমান সত্ৰৰ পিছত কাৰ্যকলাপৰ তথ্য ওলাব।", noPlayers: "এতিয়াও কোনো খেলুৱৈ নাই। অগ্ৰগতি চাবলৈ খেলুৱৈ যোগ কৰক।",
-      observationIntro: "এই খেলুৱৈজনৰ বাবে বাস্তব জীৱনৰ চমু টোকা সাঁচক।", goodMood: "ভাল মেজাজ", seemedTired: "ক্লান্ত যেন লাগিছিল",
-      neededHelp: "সহায় লাগিছিল", forgotRoutine: "দিনচৰ্যা পাহৰিছিল", moreEngaged: "সাধাৰণতকৈ বেছি আগ্ৰহী", observationExample: "উদাহৰণ: আজি কাৰ্যকলাপ আৰম্ভ কৰাত সহায়ৰ প্ৰয়োজন আছিল।",
-      chooseObservation: "প্ৰথমে এটা পৰ্যবেক্ষণ বাছক।", careAlert: "যত্ন সতৰ্কতা:", couldNotLoad: "অগ্ৰগতি লোড কৰিব নোৱাৰি।",
-      couldNotSaveObservation: "পৰ্যবেক্ষণ সাঁচিব নোৱাৰি।", couldNotPrepareSummary: "যত্ন সাৰাংশ প্ৰস্তুত কৰিব নোৱাৰি।",
-      couldNotDownloadSummary: "সাৰাংশ ডাউনল’ড কৰিব নোৱাৰি।", sessionExpired: "আপোনাৰ সত্ৰৰ সময় পাৰ হ’ল। অনুগ্ৰহ কৰি পুনৰ লগ ইন কৰক।",
-      somethingWrong: "কিবা ভুল হ’ল। পুনৰ চেষ্টা কৰক।", playerLogin: "খেলুৱৈ স্থান", playerIntro: "লাহে লাহে কৰক। আপোনাৰ অভিভাৱকে সৃষ্টি কৰা নামটো দিয়ক।",
-      passwordNote: "মনত ৰাখিবলৈ কোনো পাসৱৰ্ড নাই।", exampleMeera: "উদাহৰণ, মীৰা", activityProgress: "আপোনাৰ কাৰ্যকলাপ অগ্ৰগতি",
-      activityAcross: "সকলো SMARAN খেলত আপোনাৰ কাৰ্যকলাপ।", guestSetupFailed: "অতিথি চেটআপ ব্যৰ্থ হ’ল", cognitiveActivity: "মানসিক কাৰ্যকলাপ",
-      startRoutine: "দিনচৰ্যা আৰম্ভ কৰক", checkOrder: "মোৰ ক্ৰম যাচাই কৰক", writeSequence: "আপোনাৰ সংখ্যা ক্ৰম লিখক", exampleSequence: "উদাহৰণ: ১২৩",
-      watchFirst: "প্ৰথমে চাওক। আপোনাৰ পাল আহিলে লিখাৰ ঠাই খোল খাব।", clear: "পৰিষ্কাৰ কৰক", checkAnswer: "মোৰ উত্তৰ যাচাই কৰক",
-      patternIntro: "মন দি চাওক আৰু বেলেগ আকৃতিটো বাছক।", visualIntro: "ছবিবোৰ মনত ৰাখক আৰু মিল থকা যোৰ বিচাৰক।",
-      rememberPictures: "ছবিবোৰ মনত ৰাখক!", findPictures: "মিল থকা ছবি বিচাৰক!", gameSaveFailed: "খেল সম্পূৰ্ণ হ’ল, কিন্তু ফলাফল সাঁচিব পৰা নগ’ল।",
-      memoryActivities: "স্মৃতি কাৰ্যকলাপ", gamesIntro: "লাহে লাহে কৰক। প্ৰতিটো সম্পূৰ্ণ ৰাউণ্ড আপোনাৰ অগ্ৰগতিত সাঁচি থোৱা হয়।",
-      memoryMatch: "স্মৃতি মিলান", findPairs: "মিল থকা ছবিৰ যোৰ বিচাৰক।", orderFocus: "ক্ৰম আৰু মনোযোগ", repeatSequence: "সংখ্যা ক্ৰম মনত ৰাখক আৰু পুনৰাবৃত্তি কৰক।",
-      familiarFaces: "চিনাকি মুখ", familyIntro: "আপোনজনক যোগ কৰক আৰু তেওঁলোকৰ ফটোৰে খেলক।", attentionPatterns: "মনোযোগ আৰু আৰ্হি",
-      findDifferent: "মিল নথকা আকৃতিটো বিচাৰক।", familiarRoutines: "চিনাকি দিনচৰ্যা", routineIntro: "দিনটোৰ চিনাকি সময়বোৰ ক্ৰমত ৰাখক।",
-      dailyIntro: "দিনটোৰ চিনাকি সময়বোৰ ক্ৰমত ৰাখক। লাহে লাহে কৰক; কোনো খৰখেদা নাই।", routineNote: "প্ৰতিটো ঘৰৰ দিনচৰ্যা বেলেগ হ’ব পাৰে। চাহ, আহাৰ আৰু দৈনিক যত্ন ইয়াত অন্তৰ্ভুক্ত।",
-      sequenceGuide: "সংখ্যাবোৰ চাওক। তাৰ পিছত একে ক্ৰমত লিখক।", visualGuide: "ছবিবোৰ মনত ৰাখক আৰু মিল থকা যোৰ বিচাৰক।",
-      patternGuide: "মন দি চাওক আৰু বেলেগ আকৃতিটো বাছক।", startWhenReady: "সাজু হ’লে আৰম্ভ টিপক।",
-      inactivityReminder: "কোমল সোঁৱৰণী: এটা সৰু কাৰ্যকলাপ কৰিবলৈ সাজুনে?", dailyReminders: "দৈনিক সোঁৱৰণী", remindersIntro: "ঔষধ, পানী, কাৰ্যকলাপ আৰু সাক্ষাৎৰ এক সৰল তালিকা।",
-      whatRemember: "আপুনি কি মনত ৰাখিব বিচাৰে?", exampleReminder: "উদাহৰণ: ৰাতিপুৱাৰ ঔষধ লওক", reminderType: "সোঁৱৰণীৰ প্ৰকাৰ", dateTime: "তাৰিখ আৰু সময়",
-      backToActivities: "← কাৰ্যকলাপলৈ ঘূৰি যাওক", recentPerformance: "শেহতীয়া প্ৰদৰ্শন", culturalRegion: "সাংস্কৃতিক অঞ্চল", customRoutineBuilder: "কষ্টম ৰুটিন বিল্ডাৰ",
-      customRoutineIntro: "NPC ভয়েচ সংগীৰ বাবে দৈনিক অনুষ্ঠান নিৰ্ধাৰণ কৰক।", routineTitle: "ৰুটিনৰ শিৰোনাম", routineTitleExample: "উদাহৰণ: বিপি ঔষধ লওক",
-      routineTime: "সময়", routineTimeExample: "উদাহৰণ: ৰাতিপুৱা ১০:০০ বজাত", saveCustomRoutine: "কষ্টম ৰুটিন সাঁচক", heroEyebrow: "এজন কোমল দৈনিক সংগী",
-      heroTitle: "প্ৰতিটো দিনৰ বাবে অলপ সহায়।", heroDesc: "আপোনাৰ নিজৰ গতিত স্মৃতি, দিনচৰ্যা আৰু আত্মবিশ্বাস সমৰ্থন কৰা সৰল কাৰ্যকলাপ।", heroStone: "সৰু পদক্ষেপ উজ্জ্বল দিন",
-      stayActive: "সক্ৰিয় থাকক", feelConnected: "সংযুক্ত থাকক", seeProgress: "অগ্ৰগতি চাওক", everyMemoryMatters: "কাৰণ প্ৰতিটো স্মৃতি গুৰুত্বপূৰ্ণ।",
-      chooseSpace: "আপোনাৰ স্থান বাছক", howUseSmaran: "আপুনি SMARAN কেনেকৈ ব্যৱহাৰ কৰিব বিচাৰে?", imPlayer: "মই এজন খেলুৱৈ", playerCardDesc: "সৰল কাৰ্যকলাপ খেলক আৰু মন সক্ৰিয় ৰাখক।",
-      startAsPlayer: "খেলুৱৈ হিচাপে আৰম্ভ কৰক →", imGuardian: "মই এজন অভিভাৱক", guardianCardDesc: "অগ্ৰগতি চাওক, দিনচৰ্যা সমৰ্থন কৰক আৰু সংযুক্ত থাকক।", guardianAccessCard: "অভিভাৱক প্ৰৱেশ →",
-      howItHelpsEyebrow: "স্মৰণে কেনেকৈ সহায় কৰে", gentlePractice: "কোমল অনুশীলন, অৰ্থপূৰ্ণ সমৰ্থন।", supportsMemory: "স্মৃতি সমৰ্থন কৰে", supportsMemoryDesc: "ছবি মিলোৱা আৰু ক্ৰম মনত পেলোৱাৰ দৰে সৰল কাৰ্যকলাপ।",
-      encouragesAttention: "মনোযোগ বৃদ্ধি কৰে", encouragesAttentionDesc: "মনোযোগ দিয়াত সহায় কৰা চুটি, আনন্দদায়ক কাম।", buildsConnection: "সম্পৰ্ক গঢ়ি তোলে", buildsConnectionDesc: "চিনাকি মুখ আৰু দিনচৰ্যাৰ সৈতে খেলক।",
-      tracksProgress: "অগ্ৰগতি ট্ৰেক কৰে", tracksProgressDesc: "অভিভাৱকে সময়ৰ লগে লগে কাৰ্যকলাপ আৰু অগ্ৰগতি চাব পাৰে।", footerText: "সৰু কাৰ্যকলাপ। এক উজ্জ্বল ভৱিষ্যত।",
-      whatCallYou: "আমি আপোনাক কি বুলি মাতিম?", playerDialogSub: "আপোনাৰ অভিভাৱকে সৃষ্টি কৰা নামটো দিয়ক, বা অতিথি হিচাপে খেলক।",
-      retroNostalgia: "৭০-৮০ দশকৰ স্মৃতিমন্থন", surSmaranTitle: "সুৰ-স্মৰণ", surSmaranIntro: "সদাৱহাৰ সুৰ শুনক আৰু ক্লাছিক সংগীত মিলাওক।",
-      regionalHeritage: "আঞ্চলিক ঐতিহ্য", regionalFestivals: "আঞ্চলিক উৎসৱ", festivalsIntro: "বিহু, দুৰ্গাপূজা আৰু ছাদ সুক মাইনছিয়েমৰ পৰম্পৰা মনত পেলাওক।",
-      memoryTag: "স্মৃতি", orderTag: "ক্ৰম", familyTag: "পৰিয়াল", patternTag: "আৰ্হি", routineTag: "দিনচৰ্যা", musicTag: "সংগীত", cultureTag: "সংস্কৃতি",
-      reminiscenceTherapy: "স্মৃতিমন্থন থেৰাপী", surSmaranHeader: "সুৰ-স্মৰণ (৭০-৮০ দশকৰ সংগীত স্মৃতি)", surSmaranDesc: "ৰেট্ৰ’ সুৰ শুনক আৰু ভাৰতীয় সংগীতৰ স্বৰ্ণযুগৰ গায়কসকলক চিনাক্ত কৰক।",
-      playRetroMelody: "ৰেট্ৰ’ সুৰ বজায়ক", audioHint: "ৰেট্ৰ’ সুৰ শুনিবলৈ বুটামত টিপক।", nextMelody: "পৰৱৰ্তী উৎসৱ →",
-      culturalReminiscence: "সাংস্কৃতিক স্মৃতিমন্থন", regionalFestivalsHeader: "আঞ্চলিক উৎসৱ স্মৰণ", regionalFestivalsDesc: "অসম, বংগ, মেঘালয় আৰু ভাৰতৰ উৎসৱ আৰু পৰম্পৰাৰ সৈতে সংযোজিত হওক।", nextFestival: "পৰৱৰ্তী উৎসৱ →",
-      selectRegionLabel: "🌏 সাংস্কৃতিক অঞ্চল বাছক:", allRegionsOption: "সকলো অঞ্চল / সমগ্ৰ ভাৰত", listenQuestion: "🔊 প্রশ্ন শুনক",
-      switchToWriteMode: "✍️ উত্তৰ লিখক ম'ড", switchToOptionMode: "🔘 বিকল্প বাছক ম'ড", writeAnswerLabel: "আপোনাৰ উত্তৰ লিখক বা কওক:",
-      restartGame: "↻ ৰাউণ্ড পুনৰ আৰম্ভ কৰক"
-    },
-    Bengali: {
-      listen: "শুনুন", reminders: "অনুস্মারক", back: "ফিরুন", addReminder: "অনুস্মারক যোগ করুন", complete: "সম্পন্ন", delete: "মুছুন",
-      noReminders: "এখনও কোনো অনুস্মারক নেই।", save: "অনুস্মারক সংরক্ষণ করুন", medicine: "ওষুধ", hydration: "পানি", activity: "কার্যকলাপ",
-      appointment: "সাক্ষাৎ", language: "ভাষা", offlineSaved: "তথ্য নিরাপদে রাখা হয়েছে। অনলাইনে এলে সিঙ্ক হবে।",
-      startNow: "এখনই শুরু করুন", guardianAccess: "অভিভাবক প্রবেশ", howItHelps: "এটি কীভাবে সাহায্য করে", playerSpace: "খেলোয়াড়ের স্থান",
-      readyToPlay: "খেলতে প্রস্তুত?", startPlaying: "খেলা শুরু করুন", tryGuest: "অতিথি হিসেবে চেষ্টা করুন", welcomeBack: "আবার স্বাগতম",
-      yourName: "আপনার নাম", continueActivities: "কার্যকলাপে যান", myProgress: "আমার অগ্রগতি", chooseActivity: "একটি কার্যকলাপ বেছে নিন",
-      playActivity: "কার্যকলাপ খেলুন", backHome: "হোমে যান", gamesPlayed: "খেলা হয়েছে", averageAccuracy: "গড় নির্ভুলতা",
-      gameHistory: "খেলার ইতিহাস", progressByActivity: "কার্যকলাপভিত্তিক অগ্রগতি", loading: "লোড হচ্ছে...", noGames: "এখনও কোনো খেলা হয়নি।",
-      completeActivityProgress: "খেলাভিত্তিক অগ্রগতি দেখতে একটি কার্যকলাপ সম্পূর্ণ করুন।", unableProgress: "অগ্রগতি লোড করা যায়নি।",
-      players: "খেলোয়াড়", addPlayer: "খেলোয়াড় যোগ করুন", playerName: "খেলোয়াড়ের নাম", createPlayer: "খেলোয়াড় তৈরি করুন", logOut: "লগ আউট",
-      refresh: "রিফ্রেশ", enterName: "অনুগ্রহ করে আপনার অভিভাবকের তৈরি করা নামটি লিখুন।", unableToStart: "এখন শুরু করা যাচ্ছে না।",
-      chooseDifferent: "আলাদা আকৃতিটি বেছে নিন।", wellDone: "খুব ভালো!", tryNextPattern: "ওটি অন্যগুলির মতো। পরের প্যাটার্নটি চেষ্টা করুন।",
-      activityComplete: "কার্যক্রম সম্পূর্ণ।", nextLevel: "পরের স্তর", watchSequence: "ক্রমটি দেখুন…", enterSequence: "সংখ্যাগুলি একই ক্রমে দিন। সময় নিন।",
-      enterNumbersFirst: "আগে সংখ্যাগুলি দিন।", correctSequence: "সঠিক ক্রম! খুব ভালো।", sequenceWas: "ক্রমটি ছিল",
-      reminderSaved: "অনুস্মারক সংরক্ষিত হয়েছে।", reminderDeleted: "অনুস্মারক মুছে ফেলা হয়েছে।", reminderComplete: "অনুস্মারক সম্পূর্ণ হয়েছে।",
-      deleteReminderConfirm: "এই অনুস্মারকটি মুছবেন?", offlineReminders: "অফলাইনে অনুস্মারক লোড করা যায়নি।",
-      chooseFirst: "প্রথমে যা হয় তা বেছে নিন, তারপর ক্রম চালিয়ে যান।", routinePlaced: "আপনি", of: "টির মধ্যে", stepsInOrder: "ধাপ সঠিক ক্রমে রেখেছেন।",
-      nextLevelIs: "আপনার পরের স্তর", home: "হোম", or: "অথবা", login: "লগ ইন", createAccount: "অ্যাকাউন্ট তৈরি করুন",
-      guardianSpace: "অভিভাবক স্থান", guardianDashboard: "অভিভাবক ড্যাশবোর্ড", supportProgress: "তাদের অগ্রগতি স্পষ্টতার সাথে সমর্থন করুন।",
-      guardianIntro: "প্রতিটি খেলোয়াড়ের কার্যকলাপ ও কৃতিত্ব দেখার এক শান্ত স্থান।", secureCode: "আমরা আপনার Gmail-এ একটি সুরক্ষিত কোড পাঠাব।",
-      gmailAddress: "Gmail ঠিকানা", sendCode: "যাচাইকরণ কোড পাঠান", verificationCode: "৬-সংখ্যার যাচাইকরণ কোড", verifyLogin: "যাচাই করে লগ ইন করুন",
-      resendCode: "কোড আবার পাঠান", createAccountIntro: "মনে রাখার জন্য কোনো পাসওয়ার্ড নেই। Gmail OTP দিয়ে নিরাপদে সাইন ইন করুন।", fullName: "আপনার পুরো নাম",
-      verifyCreate: "যাচাই করুন এবং অ্যাকাউন্ট তৈরি করুন", dashboardGreeting: "আপনাকে দেখে ভালো লাগলো,", dashboardIntro: "এখানে আপনার খেলোয়াড়দের সাম্প্রতিক কার্যকলাপ রয়েছে।",
-      progressRecords: "অগ্রগতি রেকর্ড", performanceIntro: "এক স্থানে পারফরম্যান্স এবং সাম্প্রতিক কার্যকলাপ।", playersLogin: "খেলোয়াড়রা কেবল তাদের নাম ব্যবহার করে লগ ইন করে।",
-      optional: "ঐচ্ছিক", loadingProgress: "লোড হচ্ছে…", loginName: "লগইন:", games: "খেলা", aiInsight: "AI কার্যকলাপ বিশ্লেষণ",
-      activityInsight: "কিছু সেশনের পর কার্যকলাপ বিশ্লেষণ দেখা যাবে।", noPlayers: "এখনও কোনো খেলোয়াড় নেই। অগ্রগতি দেখতে খেলোয়াড় যোগ করুন।",
-      observationIntro: "এই খেলোয়াড়ের জন্য বাস্তব জীবনের একটি সংক্ষিপ্ত নোট সংরক্ষণ করুন।", goodMood: "ভালো মেজাজ", seemedTired: "ক্লান্ত মনে হয়েছে",
-      neededHelp: "সাহায্য দরকার ছিল", forgotRoutine: "রুটিন ভুলে গেছে", moreEngaged: "স্বাভাবিকের চেয়ে বেশি আগ্রহী", observationExample: "উদাহরণ: আজ একটি কাজ শুরু করতে সাহায্যের প্রয়োজন ছিল।",
-      chooseObservation: "প্রথমে একটি পর্যবেক্ষণ নির্বাচন করুন।", careAlert: "যত্ন সতর্কতা:", couldNotLoad: "অগ্রগতি লোড করা যায়নি।",
-      couldNotSaveObservation: "পর্যবেক্ষণ সংরক্ষণ করা যায়নি।", couldNotPrepareSummary: "যত্নের সারাংশ তৈরি করা যায়নি।",
-      couldNotDownloadSummary: "সারাংশ ডাউনলোড করা যায়নি।", sessionExpired: "আপনার সেশনের সময় শেষ। অনুগ্রহ করে আবার লগ ইন করুন।",
-      somethingWrong: "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।", playerLogin: "খেলোয়াড় স্থান", playerIntro: "সময় নিন। আপনার অভিভাবকের তৈরি নাম প্রবেশ করান।",
-      passwordNote: "মনে রাখার জন্য কোনো পাসওয়ার্ড নেই।", exampleMeera: "উদাহরণ, মীরা", activityProgress: "আপনার কার্যকলাপের অগ্রগতি",
-      activityAcross: "সমস্ত SMARAN খেলায় আপনার অগ্রগতি।", guestSetupFailed: "গেস্ট সেটআপ ব্যর্থ হয়েছে", cognitiveActivity: "মানসিক কার্যক্রম",
-      startRoutine: "রুটিন শুরু করুন", checkOrder: "আমার ক্রম যাচাই করুন", writeSequence: "আপনার সংখ্যার ক্রম লিখুন", exampleSequence: "উদাহরণ: ১২৩",
-      watchFirst: "আগে দেখুন। আপনার পালা এলে লেখার স্থান খুলে যাবে।", clear: "মুছুন", checkAnswer: "আমার উত্তর যাচাই করুন",
-      patternIntro: "মনোযোগ দিয়ে দেখুন এবং আলাদা আকৃতিটি বেছে নিন।", visualIntro: "ছবিগুলি মনে রাখুন এবং তাদের জোড়া খুঁজুন।",
-      rememberPictures: "ছবিগুলি মনে রাখুন!", findPictures: "মিল থাকা ছবি খুঁজুন!", gameSaveFailed: "খেলা শেষ হয়েছে, কিন্তু ফলাফল সংরক্ষণ করা যায়নি।",
-      memoryActivities: "স্মৃতি কার্যক্রম", gamesIntro: "সময় নিন। প্রতিটি সম্পন্ন রাউন্ড আপনার অগ্রগতিতে সংরক্ষিত হয়।",
-      memoryMatch: "স্মৃতি মেলা", findPairs: "ছবিগুলির জোড়া খুঁজুন।", orderFocus: "ক্রম ও মনোযোগ", repeatSequence: "সংখ্যার ক্রম মনে রাখুন এবং পুনরাবৃত্তি করুন।",
-      familiarFaces: "পরিচিত মুখ", familyIntro: "প্রিয়জনদের যোগ করুন এবং তাদের ছবি নিয়ে খেলুন।", attentionPatterns: "মনোযোগ ও প্যাটার্ন",
-      findDifferent: "আলাদা আকৃতিটি খুঁজে বের করুন।", familiarRoutines: "পরিচিত রুটিন", routineIntro: "দিনের পরিচিত মুহূর্তগুলি ক্রমে সাজান।",
-      dailyIntro: "দিনের পরিচিত মুহূর্তগুলি ক্রমে সাজান। সময় নিন; কোনো তাড়াহুড়ো নেই।", routineNote: "প্রতিটি বাড়ির রুটিন আলাদা হতে পারে। চা, খাবার ও যত্নের বিষয় এতে রয়েছে।",
-      sequenceGuide: "সংখ্যাগুলি দেখুন। তারপর একই ক্রমে লিখুন।", visualGuide: "ছবিগুলি মনে রাখুন এবং তাদের জোড়া খুঁজুন।",
-      patternGuide: "মনোযোগ দিয়ে দেখুন এবং আলাদা আকৃতিটি বেছে নিন।", startWhenReady: "প্রস্তুত হলে শুরু চাপুন।",
-      inactivityReminder: "সহজ অনুস্মারক: একটি ছোট কাজ করতে প্রস্তুত?", dailyReminders: "দৈনিক অনুস্মারক", remindersIntro: "ওষুধ, পানি, কাজ ও সাক্ষাতের একটি সহজ তালিকা।",
-      whatRemember: "আপনি কী মনে রাখতে চান?", exampleReminder: "উদাহরণ: সকালের ওষুধ নিন", reminderType: "অনুস্মারকের ধরন", dateTime: "তারিখ ও সময়",
-      backToActivities: "← কার্যকলাপে ফিরে যান", recentPerformance: "সাম্প্রতিক পারফরম্যান্স", culturalRegion: "সাংস্কৃতিক অঞ্চল", customRoutineBuilder: "কাস্টম রুটিন বিল্ডার",
-      customRoutineIntro: "ভয়েস সঙ্গীর জন্য কাস্টম দৈনিক সময়সূচী সেট করুন।", routineTitle: "রুটিনের শিরোনাম", routineTitleExample: "যেমন: বিপি ওষুধ নিন",
-      routineTime: "সময়", routineTimeExample: "যেমন: সকাল ১০:০০ টা", saveCustomRoutine: "কাস্টম রুটিন সংরক্ষণ করুন", heroEyebrow: "একটি সহজ দৈনিক সঙ্গী",
-      heroTitle: "প্রতিটি দিনের জন্য কিছুটা সাহায্য।", heroDesc: "আপনার নিজস্ব গতিতে স্মৃতি, রুটিন ও আত্মবিশ্বাস বাড়াতে সহজ কাজ।", heroStone: "ছোট পদক্ষেপ উজ্জ্বল দিন",
-      stayActive: "সক্রিয় থাকুন", feelConnected: "সংযুক্ত থাকুন", seeProgress: "অগ্রগতি দেখুন", everyMemoryMatters: "কারণ প্রতিটি স্মৃতি গুরুত্বপূর্ণ।",
-      chooseSpace: "আপনার স্থান বেছে নিন", howUseSmaran: "আপনি SMARAN কীভাবে ব্যবহার করতে চান?", imPlayer: "আমি একজন খেলোয়াড়", playerCardDesc: "সহজ কাজ খেলুন এবং মন সক্রিয় রাখুন।",
-      startAsPlayer: "খেলোয়াড় হিসেবে শুরু করুন →", imGuardian: "আমি একজন অভিভাবক", guardianCardDesc: "অগ্রগতি দেখুন, রুটিনে সাহায্য করুন এবং যুক্ত থাকুন।", guardianAccessCard: "অভিভাবক প্রবেশ →",
-      howItHelpsEyebrow: "স্মরণ কীভাবে সাহায্য করে", gentlePractice: "সহজ অনুশীলন, অর্থপূর্ণ সমর্থন।", supportsMemory: "স্মৃতিশক্তি বাড়ায়", supportsMemoryDesc: "ছবি মেলানো এবং ক্রম মনে করার মতো সহজ কাজ।",
-      encouragesAttention: "মনোযোগ বৃদ্ধি করে", encouragesAttentionDesc: "মনোযোগ দিতে সাহায্য করে এমন ছোট আনন্দদায়ক কাজ।", buildsConnection: "সম্পর্ক গড়ে তোলে", buildsConnectionDesc: "পরিচিত মুখ ও রুটিনের সাথে খেলুন।",
-      tracksProgress: "অগ্রগতি ট্র্যাক করে", tracksProgressDesc: "অভিভাবকরা সময়ের সাথে অগ্রগতি দেখতে পারেন।", footerText: "ছোট ছোট কাজ। সুন্দর এক আগামী।",
-      whatCallYou: "আমরা আপনাকে কী নামে ডাকব?", playerDialogSub: "অভিভাবকের তৈরি নাম দিন, বা অতিথি হিসেবে শুরু করুন।",
-      retroNostalgia: "৭০-৮০ দশকের স্মৃতিমন্থন", surSmaranTitle: "সুর-স্মরণ", surSmaranIntro: "সদালাই সুৰ শুনুন এবং ক্লাসিক গান মেলান।",
-      regionalHeritage: "আঞ্চলিক ঐতিহ্য", regionalFestivals: "আঞ্চলিক উৎসব", festivalsIntro: "বিহু, দুর্গাপূজা ও অন্যান্য উৎসবের ঐতিহ্য স্মরণ করুন।",
-      memoryTag: "স্মৃতি", orderTag: "ক্রম", familyTag: "পরিবার", patternTag: "প্যাটার্ন", routineTag: "রুটিন", musicTag: "সঙ্গীত", cultureTag: "সংস্কৃতি",
-      reminiscenceTherapy: "স্মৃতিমন্থন থেরাপি", surSmaranHeader: "সুর-স্মরণ (৭০-৮০ দশক গান স্মৃতি)", surSmaranDesc: "পুরানো সুর শুনুন এবং ভারতীয় সঙ্গীতের স্বর্ণযুগের শিল্পীদের চিনুন।",
-      playRetroMelody: "সুর বাজান", audioHint: "সুর শুনতে বোতামে ক্লিক করুন।", nextMelody: "পরের উৎসব →",
-      culturalReminiscence: "সাংস্কৃতিক স্মৃতিমন্থন", regionalFestivalsHeader: "আঞ্চলিক উৎসব স্মরণ", regionalFestivalsDesc: "আসাম, বেঙ্গল, মেঘালয় ও ভারতের সংস্কৃতি ও উৎসবের সাথে যুক্ত হন।", nextFestival: "পরের উৎসব →",
-      selectRegionLabel: "🌏 সাংস্কৃতিক অঞ্চল বেছে নিন:", allRegionsOption: "সব অঞ্চল / সমগ্র ভারত", listenQuestion: "🔊 প্রশ্ন শুনুন",
-      switchToWriteMode: "✍️ উত্তর লিখুন মোড", switchToOptionMode: "🔘 বিকল্প নির্বাচন মোড", writeAnswerLabel: "আপনার উত্তর লিখুন বা বলুন:",
-      restartGame: "↻ রাউন্ড পুনরায় শুরু করুন"
-    },
-    Khasi: {
-      listen: "Sngap", reminders: "Ki jingkynmaw", back: "Phai", addReminder: "Byntang jingkynmaw", complete: "La dep", delete: "Noh",
-      noReminders: "Ym pat don jingkynmaw.", save: "Pynneh jingkynmaw", medicine: "Dawai", hydration: "Um", activity: "Kam",
-      appointment: "Jingialang", language: "Ktien", offlineSaved: "La pynneh bha ha kane ka device. Kan sync haba phi online.",
-      startNow: "Sdang mynta", guardianAccess: "Rung jingïarap", howItHelps: "Kumno ka jingïarap", playerSpace: "Ka bynta jingïalehkai",
-      readyToPlay: "Phi la jylla ban lehkai?", startPlaying: "Sdang jingïalehkai", tryGuest: "Pyrshang kum u nongwan", welcomeBack: "Pdiang sngewbha biang",
-      yourName: "Ka kyrteng jong phi", continueActivities: "Leit sha ki kam", myProgress: "Ka jingïaid shaphrang jong nga", chooseActivity: "Jied ïa ka kam",
-      playActivity: "Lehkai ïa ka kam", backHome: "Leit sha Home", gamesPlayed: "Ki jingïalehkai ba la dep", averageAccuracy: "Ka jingïadei paidbah",
-      gameHistory: "Ka jingïathuh jingïalehkai", progressByActivity: "Ka jingïaid shaphrang katkum ka kam", loading: "Dang load...", noGames: "Ym pat don jingkynmaw.",
-      selectRegionLabel: "🌏 Jied Jylla:", allRegionsOption: "Baroh ki Jylla / India", listenQuestion: "🔊 Sngap Jingkylli",
-      switchToWriteMode: "✍️ Thoh Jubab Mode", switchToOptionMode: "🔘 Jied Mode", writeAnswerLabel: "Thoh ne kren ïa ka jubab:",
-      restartGame: "↻ Sdang biang"
-    },
-    Manipuri: {
-      listen: "তৌবা শুনগনি", reminders: "নিংশিংবা", back: "হল্লকপা", addReminder: "নিংশিংবা হাাপচিনবা", complete: "লোইরে", delete: "মুতথোকপা",
-      selectRegionLabel: "🌏 লমদম খনবিয়ু:", allRegionsOption: "পুম্নমক / ভারত", listenQuestion: "🔊 ৱাহং শুনবিয়ু",
-      switchToWriteMode: "✍️ উত্তর ইবা মোদ", switchToOptionMode: "🔘 অপাম্বা মোদ", writeAnswerLabel: "নহাকগী উত্তর ইবিয়ু:",
-      restartGame: "↻ অমুক হৌগনি"
-    },
-    Mizo: {
-      listen: "Ngaihna", reminders: "Hre rengna", back: "Kir leh",
-      selectRegionLabel: "🌏 Region Thlang rawh:", allRegionsOption: "All Regions / Whole India", listenQuestion: "🔊 Sngap rawh",
-      switchToWriteMode: "✍️ Write Answer Mode", switchToOptionMode: "🔘 Option Mode", writeAnswerLabel: "I jawhna ziak rawh:",
-      restartGame: "↻ Restart Round"
-    },
-    Bodo: {
-      listen: "खोनासंबो", reminders: "गोसोखांफैनाइ", back: "फैफिननाइ",
-      selectRegionLabel: "🌏 जायगा सायख':", allRegionsOption: "गौबौ जायगा / भारत", listenQuestion: "🔊 सोंनाइ खोनासं",
-      switchToWriteMode: "✍️ फिननाइ लिरनाइ मोद", switchToOptionMode: "🔘 सायख'नाइ मोद", writeAnswerLabel: "नोंनि फिननाइ लिर एबा बुं:",
-      restartGame: "↻ फिन जागाय"
-    },
-    Nagamese: {
-      listen: "Huni lobi", reminders: "Yaad kora", back: "Wapas",
-      selectRegionLabel: "🌏 Region Chuno:", allRegionsOption: "Sob Region / Puro India", listenQuestion: "🔊 Sawaal huni lobi",
-      switchToWriteMode: "✍️ Answer Likhibo Mode", switchToOptionMode: "🔘 Option Chuno Mode", writeAnswerLabel: "Apne lagaa answer likhibi:",
-      restartGame: "↻ Restart Round"
-    }
-  };
+  "English": {
+    "npcCompanionTap": "SMARAN companion. Tap to talk.",
+    "SMARAN companion. Tap to talk.": "SMARAN companion. Tap to talk.",
+    "npcGuideHelp": "SMARAN guide. Tap for help.",
+    "SMARAN guide. Tap for help.": "SMARAN guide. Tap for help.",
+    "npcUnmute": "Unmute guide voice",
+    "Unmute guide voice": "Unmute guide voice",
+    "npcMute": "Mute guide voice",
+    "Mute guide voice": "Mute guide voice",
+    "npcGreeting": "Hello! I am your SMARAN companion. What would you like to do today?",
+    "Hello! I am your SMARAN companion. What would you like to do today?": "Hello! I am your SMARAN companion. What would you like to do today?",
+    "npcTipHome": "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.",
+    "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.": "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.",
+    "npcTipPlayer": "Enter your name, then tap Continue to activities. You can also try as a guest.",
+    "Enter your name, then tap Continue to activities. You can also try as a guest.": "Enter your name, then tap Continue to activities. You can also try as a guest.",
+    "npcTipGuardian": "Guardian space helps you follow activity, reminders, and gentle progress insights.",
+    "Guardian space helps you follow activity, reminders, and gentle progress insights.": "Guardian space helps you follow activity, reminders, and gentle progress insights.",
+    "npcTipGames": "Choose a game to play. Take your time; every completed round is saved to your progress.",
+    "Choose a game to play. Take your time; every completed round is saved to your progress.": "Choose a game to play. Take your time; every completed round is saved to your progress.",
+    "npcTipVisual": "Visual Memory: remember the pictures, then find each matching pair.",
+    "Visual Memory: remember the pictures, then find each matching pair.": "Visual Memory: remember the pictures, then find each matching pair.",
+    "npcTipSequence": "Sequence Recall: watch the numbers, then repeat them in the same order.",
+    "Sequence Recall: watch the numbers, then repeat them in the same order.": "Sequence Recall: watch the numbers, then repeat them in the same order.",
+    "npcTipFamily": "Family Memory: use familiar family photos to make memory practice feel personal.",
+    "Family Memory: use familiar family photos to make memory practice feel personal.": "Family Memory: use familiar family photos to make memory practice feel personal.",
+    "npcTipPattern": "Pattern Focus: look carefully and choose the shape that is different.",
+    "Pattern Focus: look carefully and choose the shape that is different.": "Pattern Focus: look carefully and choose the shape that is different.",
+    "npcTipRoutine": "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.",
+    "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.": "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.",
+    "npcTipSur": "Sur-Smaran: listen to the melody and play the matching notes.",
+    "Sur-Smaran: listen to the melody and play the matching notes.": "Sur-Smaran: listen to the melody and play the matching notes.",
+    "npcTipFestivals": "Regional Festivals: answer questions about our cherished cultural festivals.",
+    "Regional Festivals: answer questions about our cherished cultural festivals.": "Regional Festivals: answer questions about our cherished cultural festivals.",
+    "npcTipReminders": "Reminders can help with medicines, water, activities, and appointments.",
+    "Reminders can help with medicines, water, activities, and appointments.": "Reminders can help with medicines, water, activities, and appointments.",
+    "npcTipProgress": "Your progress shows completed activities and gentle performance trends.",
+    "Your progress shows completed activities and gentle performance trends.": "Your progress shows completed activities and gentle performance trends.",
+
+    "listen": "Listen",
+    "reminders": "Reminders",
+    "back": "Back",
+    "addReminder": "Add reminder",
+    "complete": "Complete",
+    "delete": "Delete",
+    "noReminders": "No reminders yet.",
+    "save": "Save reminder",
+    "medicine": "Medicine",
+    "hydration": "Hydration",
+    "activity": "Activity",
+    "appointment": "Appointment",
+    "language": "Language",
+    "offlineSaved": "Saved safely on this device. It will sync when online.",
+    "startNow": "Start now",
+    "guardianAccess": "Guardian access",
+    "howItHelps": "How it helps",
+    "playerSpace": "PLAYER SPACE",
+    "readyToPlay": "Ready to play?",
+    "startPlaying": "Start playing",
+    "tryGuest": "Try as a guest",
+    "welcomeBack": "Welcome back",
+    "yourName": "Your name",
+    "continueActivities": "Continue to activities",
+    "myProgress": "My progress",
+    "chooseActivity": "Choose an activity",
+    "playActivity": "Play activity",
+    "backHome": "Back to home",
+    "gamesPlayed": "Games played",
+    "averageAccuracy": "Average accuracy",
+    "gameHistory": "Game History",
+    "progressByActivity": "Progress by activity",
+    "loading": "Loading...",
+    "noGames": "No games played yet.",
+    "completeActivityProgress": "Complete an activity to see game-by-game progress.",
+    "unableProgress": "Unable to load progress.",
+    "players": "Players",
+    "addPlayer": "Add a player",
+    "playerName": "Player name",
+    "createPlayer": "Create player",
+    "logOut": "Log out",
+    "refresh": "Refresh",
+    "enterName": "Please enter the name created by your guardian.",
+    "unableToStart": "Unable to start right now.",
+    "chooseDifferent": "Choose the different shape.",
+    "wellDone": "Well done!",
+    "tryNextPattern": "That one matches. Let us try the next pattern.",
+    "activityComplete": "Activity complete.",
+    "nextLevel": "Next level",
+    "watchSequence": "Watch the sequence…",
+    "enterSequence": "Enter the numbers in the same order. Take your time.",
+    "enterNumbersFirst": "Please enter the numbers first.",
+    "correctSequence": "Correct sequence! Well done.",
+    "sequenceWas": "The sequence was",
+    "reminderSaved": "Reminder saved.",
+    "reminderDeleted": "Reminder deleted.",
+    "reminderComplete": "Reminder marked complete.",
+    "deleteReminderConfirm": "Delete this reminder?",
+    "offlineReminders": "Unable to load reminders while offline.",
+    "chooseFirst": "Choose what happens first, then continue in order.",
+    "routinePlaced": "You placed",
+    "of": "of",
+    "stepsInOrder": "steps in order.",
+    "nextLevelIs": "Your next level is",
+    "home": "Home",
+    "or": "or",
+    "login": "Log in",
+    "createAccount": "Create account",
+    "guardianSpace": "GUARDIAN SPACE",
+    "guardianDashboard": "GUARDIAN DASHBOARD",
+    "supportProgress": "Support their progress, with clarity.",
+    "guardianIntro": "One calm place to follow every player’s activity and achievements.",
+    "secureCode": "We’ll send a secure code to your Gmail.",
+    "gmailAddress": "Gmail address",
+    "sendCode": "Send verification code",
+    "verificationCode": "6-digit verification code",
+    "verifyLogin": "Verify and log in",
+    "resendCode": "Resend code",
+    "createAccountIntro": "No password to remember. Sign in safely with Gmail OTP.",
+    "fullName": "Your full name",
+    "verifyCreate": "Verify and create account",
+    "dashboardGreeting": "Good to see you,",
+    "dashboardIntro": "Here is the latest activity across your players.",
+    "progressRecords": "Progress records",
+    "performanceIntro": "Performance and recent activities in one view.",
+    "playersLogin": "Players use only their name to log in.",
+    "optional": "optional",
+    "loadingProgress": "Loading progress…",
+    "loginName": "Login:",
+    "games": "games",
+    "aiInsight": "AI activity insight",
+    "activityInsight": "Activity insight will appear after a few sessions.",
+    "noPlayers": "No players yet. Add a player to start following their progress.",
+    "observationIntro": "Save a short real-life context note for this player.",
+    "goodMood": "Good mood",
+    "seemedTired": "Seemed tired",
+    "neededHelp": "Needed help",
+    "forgotRoutine": "Forgot routine",
+    "moreEngaged": "More engaged than usual",
+    "observationExample": "For example: Needed help starting an activity today.",
+    "chooseObservation": "Choose one observation option first.",
+    "careAlert": "Care alert:",
+    "couldNotLoad": "Could not load progress.",
+    "couldNotSaveObservation": "Could not save the observation.",
+    "couldNotPrepareSummary": "Could not prepare the care summary.",
+    "couldNotDownloadSummary": "Could not download the care summary.",
+    "sessionExpired": "Your session expired. Please log in again.",
+    "somethingWrong": "Something went wrong. Please try again.",
+    "playerLogin": "PLAYER SPACE",
+    "playerIntro": "Take your time. Enter the name your guardian created for you.",
+    "passwordNote": "There is no password to remember.",
+    "exampleMeera": "For example, Meera",
+    "activityProgress": "Your Activity Progress",
+    "activityAcross": "Your activity across all SMARAN games.",
+    "guestSetupFailed": "Guest setup failed",
+    "cognitiveActivity": "COGNITIVE ACTIVITY",
+    "startRoutine": "Start routine",
+    "checkOrder": "Check my order",
+    "writeSequence": "Write your number sequence",
+    "exampleSequence": "Example: 123",
+    "watchFirst": "Watch first. The writing space will open automatically when it is your turn.",
+    "clear": "Clear",
+    "checkAnswer": "Check my answer",
+    "patternIntro": "Look carefully and choose the shape that is different.",
+    "visualIntro": "Remember the pictures and find their pairs.",
+    "rememberPictures": "Remember the pictures!",
+    "findPictures": "Find the matching pictures!",
+    "gameSaveFailed": "Game finished, but result could not be saved.",
+    "memoryActivities": "MEMORY ACTIVITIES",
+    "gamesIntro": "Take your time. Every completed round is saved to your progress record.",
+    "memoryMatch": "MEMORY MATCH",
+    "findPairs": "Find matching picture pairs.",
+    "orderFocus": "ORDER & FOCUS",
+    "repeatSequence": "Remember and repeat the number sequence.",
+    "familiarFaces": "FAMILIAR FACES",
+    "familyIntro": "Add loved ones and play with their photos.",
+    "attentionPatterns": "ATTENTION & PATTERNS",
+    "findDifferent": "Find the shape that does not match.",
+    "familiarRoutines": "FAMILIAR ROUTINES",
+    "routineIntro": "Put familiar moments of the day in order.",
+    "dailyIntro": "Put familiar moments of the day in order. Take your time; there is no rush.",
+    "routineNote": "Routines can be different in every home. These gentle examples include tea, meals, family, and everyday care.",
+    "sequenceGuide": "Watch the numbers. Then type them in the same order.",
+    "visualGuide": "Remember the pictures and find their pairs.",
+    "patternGuide": "Look carefully and choose the shape that is different.",
+    "startWhenReady": "Press Start when you feel ready.",
+    "inactivityReminder": "Gentle nudge: Ready to try a quick activity?",
+    "dailyReminders": "Daily reminders",
+    "remindersIntro": "A simple list for medicines, water, activities, and appointments.",
+    "whatRemember": "What would you like to remember?",
+    "exampleReminder": "For example: Take morning medicine",
+    "reminderType": "Reminder type",
+    "dateTime": "Date and time",
+    "backToActivities": "← Back to activities",
+    "recentPerformance": "Recent performance",
+    "culturalRegion": "Cultural Region",
+    "customRoutineBuilder": "Custom Routine Builder",
+    "customRoutineIntro": "Set custom daily events & prompts for NPC voice companion.",
+    "routineTitle": "Routine Title",
+    "routineTitleExample": "e.g. Take BP Medicine",
+    "routineTime": "Time Slot",
+    "routineTimeExample": "e.g. 10:00 AM",
+    "saveCustomRoutine": "Save Custom Routine",
+    "heroEyebrow": "A GENTLE DAILY COMPANION",
+    "heroTitle": "A little help for every day.",
+    "heroDesc": "Simple activities to support memory, routine and confidence — at your own pace.",
+    "heroStone": "Small Steps Brighter Days",
+    "stayActive": "Stay Active",
+    "feelConnected": "Feel Connected",
+    "seeProgress": "See Progress",
+    "everyMemoryMatters": "Because every memory matters.",
+    "chooseSpace": "CHOOSE YOUR SPACE",
+    "howUseSmaran": "How would you like to use SMARAN?",
+    "imPlayer": "I'm a Player",
+    "playerCardDesc": "Play simple activities and keep your mind active.",
+    "startAsPlayer": "Start as Player →",
+    "imGuardian": "I'm a Guardian",
+    "guardianCardDesc": "View progress, support daily routine and stay connected.",
+    "guardianAccessCard": "Guardian Access →",
+    "howItHelpsEyebrow": "HOW SMARAN HELPS",
+    "gentlePractice": "Gentle practice, meaningful support.",
+    "supportsMemory": "Supports memory",
+    "supportsMemoryDesc": "Simple activities like picture matching and sequence recall.",
+    "encouragesAttention": "Encourages attention",
+    "encouragesAttentionDesc": "Short, enjoyable tasks that help focus.",
+    "buildsConnection": "Builds connection",
+    "buildsConnectionDesc": "Play with familiar faces and routines.",
+    "tracksProgress": "Tracks progress",
+    "tracksProgressDesc": "Guardians can see activity and progress over time.",
+    "footerText": "Small activities. A brighter tomorrow.",
+    "whatCallYou": "What should we call you?",
+    "playerDialogSub": "Enter the name your guardian created, or start a guest activity.",
+    "retroNostalgia": "70s-80s RETRO NOSTALGIA",
+    "surSmaranTitle": "Sur-Smaran",
+    "surSmaranIntro": "Listen to iconic tunes & match classic melodies.",
+    "regionalHeritage": "REGIONAL HERITAGE",
+    "regionalFestivals": "Regional Festivals",
+    "festivalsIntro": "Recall traditions of Bihu, Durga Puja, & Shad Suk Mynsiem.",
+    "memoryTag": "Memory",
+    "orderTag": "Order",
+    "familyTag": "Family",
+    "patternTag": "Pattern",
+    "routineTag": "Routine",
+    "musicTag": "Music",
+    "cultureTag": "Culture",
+    "reminiscenceTherapy": "REMINISCENCE THERAPY",
+    "surSmaranHeader": "Sur-Smaran (70s–80s Music Memory)",
+    "surSmaranDesc": "Listen to retro melodies and identify iconic singers & tunes from the golden era of Indian music.",
+    "playRetroMelody": "Play Retro Melody",
+    "audioHint": "Click the button to listen to the retro melody chime.",
+    "nextMelody": "Next Melody →",
+    "culturalReminiscence": "CULTURAL REMINISCENCE",
+    "regionalFestivalsHeader": "Regional Festivals Recall",
+    "regionalFestivalsDesc": "Connect cherished traditions, seasonal celebrations, and cultural heritage across Assam, Bengal, Meghalaya, and India.",
+    "nextFestival": "Next Festival →",
+    "selectRegionLabel": "🌏 Select Cultural Region:",
+    "allRegionsOption": "All Regions / Whole India",
+    "listenQuestion": "🔊 Listen to Question",
+    "switchToWriteMode": "✍️ Write Answer Mode",
+    "switchToOptionMode": "🔘 Click Option Mode",
+    "writeAnswerLabel": "Type or speak your answer:",
+    "restartGame": "↻ Restart Round",
+    "score": "Score",
+    "level": "Level",
+    "round": "Round",
+    "moves": "Moves",
+    "time": "Time",
+    "option1": "Option 1",
+    "option2": "Option 2",
+    "option3": "Option 3",
+    "option4": "Option 4",
+    "correctFeedback": "✓ Correct! Well done.",
+    "tryAgainFeedback": "✗ Good try! Let us try the next one together.",
+    "nextQuestion": "Next Question →",
+    "whichWasShown": "Which picture was shown?",
+    "whichIsNext": "Which sequence comes next?",
+    "routineQuestion": "What is the next daily routine?",
+    "whoIsThisPerson": "Who is this person?",
+    "whatRelationship": "What is their relationship to you?",
+    "voiceCommandHelp": "Say: Start, Option 1, Option 2, Repeat, or Home",
+    "voiceCommandOn": "🎤 Voice: Listening",
+    "voiceCommandOff": "🎤 Voice: Off",
+    "voiceUnsupported": "Speech recognition not supported in this browser.",
+    "speechSpeed": "Voice Speed",
+    "testVoice": "Test Voice",
+    "pause": "Pause",
+    "resume": "Resume",
+    "takeABreak": "Take a short break ☕",
+    "practiceRound": "Practice Round",
+    "close": "Close",
+    "hidePhotos": "Hide Photos",
+    "managePhotos": "Manage Photos",
+    "photoPrivacy": "Photos are kept private on this device.",
+    "whoIsThis": "Who is this?",
+    "find": "Find",
+    "relationship": "Relationship",
+    "nameMatch": "Name match",
+    "pressStart": "Press Start when you feel ready.",
+    "father": "Father",
+    "mother": "Mother",
+    "son": "Son",
+    "daughter": "Daughter",
+    "brother": "Brother",
+    "sister": "Sister",
+    "grandfather": "Grandfather",
+    "grandmother": "Grandmother",
+    "grandson": "Grandson",
+    "granddaughter": "Granddaughter",
+    "spouse": "Spouse",
+    "friend": "Friend",
+    "caregiver": "Caregiver",
+    "overviewTab": "Overview",
+    "progressTab": "Progress & Analytics",
+    "safeZoneMapTab": "Safe Zone Map",
+    "routinesTab": "Routines & Reminders",
+    "playersTab": "Players & Family",
+    "dailyActivityAnalysis": "Daily activity analysis",
+    "activitiesCompleted": "Activities completed",
+    "careSummaryReportTitle": "SMARAN Guardian Care Summary",
+    "playerLabel": "Player",
+    "periodLabel": "Period",
+    "averageAccuracyLabel": "Average accuracy",
+    "remindersCompletedLabel": "Reminders completed",
+    "dateSessionsScoreAccuracyHeader": "Date, Sessions, Score, Accuracy",
+    "activitySessionsAvgBestAccuracyHeader": "Activity, Sessions, Average score, Best score, Accuracy",
+    "medicalDisclaimer": "This summary records activity only. It is not a medical diagnosis.",
+    "progressReportTitle": "SMARAN Progress Report",
+    "generatedLabel": "Generated",
+    "combinedProgress14Days": "Combined progress (last 14 days)",
+    "totalSessionsLabel": "Total sessions",
+    "overallAvgAccuracyLabel": "Overall average accuracy",
+    "completedSessionSingle": "completed session",
+    "completedSessionsPlural": "completed sessions",
+    "avgPts": "avg pts",
+    "gameGraphsEmpty": "Complete an activity to see individual game graphs.",
+  },
+  "Hindi": {
+    "npcCompanionTap": "स्मरण साथी। बात करने के लिए दबाएँ।",
+    "SMARAN companion. Tap to talk.": "स्मरण साथी। बात करने के लिए दबाएँ।",
+    "npcGuideHelp": "स्मरण मार्गदर्शक। सहायता के लिए दबाएँ।",
+    "SMARAN guide. Tap for help.": "स्मरण मार्गदर्शक। सहायता के लिए दबाएँ।",
+    "npcUnmute": "आवाज़ चालू करें",
+    "Unmute guide voice": "आवाज़ चालू करें",
+    "npcMute": "आवाज़ बंद करें",
+    "Mute guide voice": "आवाज़ बंद करें",
+    "npcGreeting": "नमस्ते! मैं आपका स्मरण साथी हूँ। आज आप क्या करना चाहेंगे?",
+    "Hello! I am your SMARAN companion. What would you like to do today?": "नमस्ते! मैं आपका स्मरण साथी हूँ। आज आप क्या करना चाहेंगे?",
+    "npcTipHome": "स्मरण में आपका स्वागत है। एक सहज दैनिक गतिविधि शुरू करने के लिए अभी शुरू करें पर दबाएँ।",
+    "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.": "स्मरण में आपका स्वागत है। एक सहज दैनिक गतिविधि शुरू करने के लिए अभी शुरू करें पर दबाएँ।",
+    "npcTipPlayer": "अपना नाम दर्ज करें, फिर गतिविधियों पर आगे बढ़ें। आप अतिथि के रूप में भी खेल सकते हैं।",
+    "Enter your name, then tap Continue to activities. You can also try as a guest.": "अपना नाम दर्ज करें, फिर गतिविधियों पर आगे बढ़ें। आप अतिथि के रूप में भी खेल सकते हैं।",
+    "npcTipGuardian": "अभिभावक अनुभाग आपको गतिविधियों, अनुस्मारकों और सहज प्रगति को देखने में मदद करता है।",
+    "Guardian space helps you follow activity, reminders, and gentle progress insights.": "अभिभावक अनुभाग आपको गतिविधियों, अनुस्मारकों और सहज प्रगति को देखने में मदद करता है।",
+    "npcTipGames": "खेलने के लिए एक खेल चुनें। आराम से खेलें; हर पूरा दौर आपकी प्रगति में सुरक्षित रहेगा।",
+    "Choose a game to play. Take your time; every completed round is saved to your progress.": "खेलने के लिए एक खेल चुनें। आराम से खेलें; हर पूरा दौर आपकी प्रगति में सुरक्षित रहेगा।",
+    "npcTipVisual": "दृश्य स्मृति: चित्रों को याद रखें, फिर सही जोड़ी मिलाएँ।",
+    "Visual Memory: remember the pictures, then find each matching pair.": "दृश्य स्मृति: चित्रों को याद रखें, फिर सही जोड़ी मिलाएँ।",
+    "npcTipSequence": "क्रम स्मरण: संख्याओं को ध्यान से देखें, फिर उसी क्रम में दोहराएँ।",
+    "Sequence Recall: watch the numbers, then repeat them in the same order.": "क्रम स्मरण: संख्याओं को ध्यान से देखें, फिर उसी क्रम में दोहराएँ।",
+    "npcTipFamily": "पारिवारिक स्मृति: आत्मीय यादों के लिए परिवार की परिचित तस्वीरों का उपयोग करें।",
+    "Family Memory: use familiar family photos to make memory practice feel personal.": "पारिवारिक स्मृति: आत्मीय यादों के लिए परिवार की परिचित तस्वीरों का उपयोग करें।",
+    "npcTipPattern": "पैटर्न एकाग्रता: ध्यान से देखें और भिन्न आकृति का चयन करें।",
+    "Pattern Focus: look carefully and choose the shape that is different.": "पैटर्न एकाग्रता: ध्यान से देखें और भिन्न आकृति का चयन करें।",
+    "npcTipRoutine": "दैनिक दिनचर्या स्मरण: चाय, दवा और भोजन जैसे पलों को सही क्रम में रखें।",
+    "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.": "दैनिक दिनचर्या स्मरण: चाय, दवा और भोजन जैसे पलों को सही क्रम में रखें।",
+    "npcTipSur": "सुर-स्मरण: धुन सुनें और सही सुर बजाएँ।",
+    "Sur-Smaran: listen to the melody and play the matching notes.": "सुर-स्मरण: धुन सुनें और सही सुर बजाएँ।",
+    "npcTipFestivals": "क्षेत्रीय त्योहार: हमारे प्रिय सांस्कृतिक त्योहारों के प्रश्नों के उत्तर दें।",
+    "Regional Festivals: answer questions about our cherished cultural festivals.": "क्षेत्रीय त्योहार: हमारे प्रिय सांस्कृतिक त्योहारों के प्रश्नों के उत्तर दें।",
+    "npcTipReminders": "अनुस्मारक दवाओं, पानी, गतिविधियों और मुलाकातों में मदद करते हैं।",
+    "Reminders can help with medicines, water, activities, and appointments.": "अनुस्मारक दवाओं, पानी, गतिविधियों और मुलाकातों में मदद करते हैं।",
+    "npcTipProgress": "आपकी प्रगति में पूरी की गई गतिविधियाँ और सहज रुझान दिखाई देते हैं।",
+    "Your progress shows completed activities and gentle performance trends.": "आपकी प्रगति में पूरी की गई गतिविधियाँ और सहज रुझान दिखाई देते हैं।",
+
+    "listen": "सुनें",
+    "reminders": "रिमाइंडर",
+    "back": "वापस",
+    "addReminder": "रिमाइंडर जोड़ें",
+    "complete": "पूरा करें",
+    "delete": "हटाएं",
+    "noReminders": "अभी कोई रिमाइंडर नहीं है।",
+    "save": "रिमाइंडर सहेजें",
+    "medicine": "दवा",
+    "hydration": "पानी",
+    "activity": "गतिविधि",
+    "appointment": "मुलाकात",
+    "language": "भाषा",
+    "offlineSaved": "आपकी जानकारी सुरक्षित है। ऑनलाइन होने पर सिंक होगी।",
+    "startNow": "अभी शुरू करें",
+    "guardianAccess": "अभिभावक प्रवेश",
+    "howItHelps": "यह कैसे मदद करता है",
+    "playerSpace": "खिलाड़ी स्थान",
+    "readyToPlay": "खेलने के लिए तैयार हैं?",
+    "startPlaying": "खेलना शुरू करें",
+    "tryGuest": "अतिथि के रूप में प्रयास करें",
+    "welcomeBack": "वापसी पर स्वागत है",
+    "yourName": "आपका नाम",
+    "continueActivities": "गतिविधियों पर जाएँ",
+    "myProgress": "मेरी प्रगति",
+    "chooseActivity": "गतिविधि चुनें",
+    "playActivity": "गतिविधि खेलें",
+    "backHome": "होम पर जाएँ",
+    "gamesPlayed": "खेले गए खेल",
+    "averageAccuracy": "औसत सटीकता",
+    "gameHistory": "खेल इतिहास",
+    "progressByActivity": "गतिविधि अनुसार प्रगति",
+    "loading": "लोड हो रहा है...",
+    "noGames": "अभी कोई खेल नहीं खेला गया।",
+    "completeActivityProgress": "खेल-दर-खेल प्रगति देखने के लिए एक गतिविधि पूरी करें।",
+    "unableProgress": "प्रगति लोड नहीं हो सकी।",
+    "players": "खिलाड़ी",
+    "addPlayer": "खिलाड़ी जोड़ें",
+    "playerName": "खिलाड़ी का नाम",
+    "createPlayer": "खिलाड़ी बनाएँ",
+    "logOut": "लॉग आउट",
+    "refresh": "रीफ़्रेश",
+    "enterName": "कृपया अपने अभिभावक द्वारा बनाया गया नाम लिखें।",
+    "unableToStart": "अभी शुरू नहीं हो सका।",
+    "chooseDifferent": "अलग आकृति चुनें।",
+    "wellDone": "बहुत अच्छा!",
+    "tryNextPattern": "यह दूसरी आकृतियों जैसा है। अगला पैटर्न आज़माएँ।",
+    "activityComplete": "गतिविधि पूरी हुई।",
+    "nextLevel": "अगला स्तर",
+    "watchSequence": "क्रम देखें…",
+    "enterSequence": "संख्याएँ उसी क्रम में लिखें। आराम से करें।",
+    "enterNumbersFirst": "पहले संख्याएँ लिखें।",
+    "correctSequence": "सही क्रम! बहुत अच्छा।",
+    "sequenceWas": "क्रम था",
+    "reminderSaved": "रिमाइंडर सहेजा गया।",
+    "reminderDeleted": "रिमाइंडर हटाया गया।",
+    "reminderComplete": "रिमाइंडर पूरा हुआ।",
+    "deleteReminderConfirm": "क्या यह रिमाइंडर हटाएँ?",
+    "offlineReminders": "ऑफ़लाइन होने पर रिमाइंडर लोड नहीं हो सके।",
+    "chooseFirst": "पहले होने वाला काम चुनें, फिर क्रम जारी रखें।",
+    "routinePlaced": "आपने",
+    "of": "में से",
+    "stepsInOrder": "कदम सही क्रम में रखे।",
+    "nextLevelIs": "आपका अगला स्तर है",
+    "home": "होम",
+    "or": "या",
+    "login": "लॉग इन",
+    "createAccount": "खाता बनाएँ",
+    "guardianSpace": "अभिभावक स्थान",
+    "guardianDashboard": "अभिभावक डैशबोर्ड",
+    "supportProgress": "उनकी प्रगति को स्पष्टता से सहारा दें।",
+    "guardianIntro": "हर खिलाड़ी की गतिविधि और उपलब्धियों को देखने की एक शांत जगह।",
+    "secureCode": "हम आपके Gmail पर सुरक्षित कोड भेजेंगे।",
+    "gmailAddress": "Gmail पता",
+    "sendCode": "सत्यापन कोड भेजें",
+    "verificationCode": "6-अंकीय सत्यापन कोड",
+    "verifyLogin": "सत्यापित करें और लॉग इन करें",
+    "resendCode": "कोड फिर भेजें",
+    "createAccountIntro": "याद रखने के लिए कोई पासवर्ड नहीं। Gmail OTP से सुरक्षित साइन इन करें।",
+    "fullName": "आपका पूरा नाम",
+    "verifyCreate": "सत्यापित करें और खाता बनाएँ",
+    "dashboardGreeting": "आपको देखकर अच्छा लगा,",
+    "dashboardIntro": "यहाँ आपके खिलाड़ियों की नवीनतम गतिविधि है।",
+    "progressRecords": "प्रगति रिकॉर्ड",
+    "performanceIntro": "एक जगह प्रदर्शन और हाल की गतिविधियाँ।",
+    "playersLogin": "खिलाड़ी केवल अपने नाम से लॉग इन करते हैं।",
+    "optional": "वैकल्पिक",
+    "loadingProgress": "प्रगति लोड हो रही है…",
+    "loginName": "लॉगिन:",
+    "games": "खेल",
+    "aiInsight": "AI गतिविधि जानकारी",
+    "activityInsight": "कुछ सत्रों के बाद गतिविधि जानकारी दिखाई देगी।",
+    "noPlayers": "अभी कोई खिलाड़ी नहीं। प्रगति देखने के लिए खिलाड़ी जोड़ें।",
+    "observationIntro": "इस खिलाड़ी के लिए वास्तविक जीवन का छोटा संदर्भ नोट सहेजें।",
+    "goodMood": "अच्छा मूड",
+    "seemedTired": "थके हुए लगे",
+    "neededHelp": "मदद चाहिए थी",
+    "forgotRoutine": "दिनचर्या भूल गए",
+    "moreEngaged": "सामान्य से अधिक जुड़े हुए",
+    "observationExample": "उदाहरण: आज गतिविधि शुरू करने में मदद चाहिए थी।",
+    "chooseObservation": "पहले एक अवलोकन विकल्प चुनें।",
+    "careAlert": "देखभाल चेतावनी:",
+    "couldNotLoad": "प्रगति लोड नहीं हो सकी।",
+    "couldNotSaveObservation": "अवलोकन सहेजा नहीं जा सका।",
+    "couldNotPrepareSummary": "देखभाल सारांश तैयार नहीं हो सका।",
+    "couldNotDownloadSummary": "सारांश डाउनलोड नहीं हो सका।",
+    "sessionExpired": "आपका सत्र समाप्त हो गया। कृपया फिर लॉग इन करें।",
+    "somethingWrong": "कुछ गलत हुआ। फिर प्रयास करें।",
+    "playerLogin": "खिलाड़ी स्थान",
+    "playerIntro": "आराम से करें। अपने अभिभावक द्वारा बनाया नाम लिखें।",
+    "passwordNote": "याद रखने के लिए कोई पासवर्ड नहीं है।",
+    "exampleMeera": "उदाहरण, मीरा",
+    "activityProgress": "आपकी गतिविधि प्रगति",
+    "activityAcross": "सभी SMARAN खेलों में आपकी गतिविधि।",
+    "guestSetupFailed": "अतिथि सेटअप विफल हुआ",
+    "cognitiveActivity": "मानसिक गतिविधि",
+    "startRoutine": "दिनचर्या शुरू करें",
+    "checkOrder": "मेरा क्रम जाँचें",
+    "writeSequence": "अपना संख्या क्रम लिखें",
+    "exampleSequence": "उदाहरण: 123",
+    "watchFirst": "पहले देखें। आपकी बारी आने पर लिखने की जगह खुलेगी।",
+    "clear": "साफ़ करें",
+    "checkAnswer": "मेरा उत्तर जाँचें",
+    "patternIntro": "ध्यान से देखें और अलग आकृति चुनें।",
+    "visualIntro": "तस्वीरें याद रखें और उनके जोड़े खोजें।",
+    "rememberPictures": "तस्वीरें याद रखें!",
+    "findPictures": "मिलती तस्वीरें खोजें!",
+    "gameSaveFailed": "खेल पूरा हुआ, पर परिणाम सहेजा नहीं जा सका।",
+    "memoryActivities": "स्मृति गतिविधियाँ",
+    "gamesIntro": "आराम से करें। हर पूरा राउंड आपकी प्रगति में सहेजा जाता है।",
+    "memoryMatch": "स्मृति मिलान",
+    "findPairs": "मिलती तस्वीरों के जोड़े खोजें।",
+    "orderFocus": "क्रम और ध्यान",
+    "repeatSequence": "संख्या क्रम याद रखें और दोहराएँ।",
+    "familiarFaces": "परिचित चेहरे",
+    "familyIntro": "प्रियजनों को जोड़ें और उनकी तस्वीरों से खेलें।",
+    "attentionPatterns": "ध्यान और पैटर्न",
+    "findDifferent": "वह आकृति खोजें जो मेल नहीं खाती।",
+    "familiarRoutines": "परिचित दिनचर्याएँ",
+    "routineIntro": "दिन के परिचित पलों को क्रम में रखें।",
+    "dailyIntro": "दिन के परिचित पलों को क्रम में रखें। आराम से करें; कोई जल्दी नहीं है।",
+    "routineNote": "हर घर की दिनचर्या अलग हो सकती है। इन उदाहरणों में चाय, भोजन, परिवार और रोज़ की देखभाल शामिल है।",
+    "sequenceGuide": "संख्याएँ देखें। फिर उन्हें उसी क्रम में लिखें।",
+    "visualGuide": "तस्वीरें याद रखें और उनके जोड़े खोजें।",
+    "patternGuide": "ध्यान से देखें और अलग आकृति चुनें।",
+    "startWhenReady": "तैयार होने पर शुरू दबाएँ।",
+    "inactivityReminder": "हल्का स्मरण: क्या आप एक छोटी गतिविधि के लिए तैयार हैं?",
+    "dailyReminders": "दैनिक रिमाइंडर",
+    "remindersIntro": "दवा, पानी, गतिविधियों और अपॉइंटमेंट की एक सरल सूची।",
+    "whatRemember": "आप क्या याद रखना चाहते हैं?",
+    "exampleReminder": "उदाहरण: सुबह की दवा लें",
+    "reminderType": "रिमाइंडर प्रकार",
+    "dateTime": "दिनांक और समय",
+    "backToActivities": "← गतिविधियों पर वापस जाएँ",
+    "recentPerformance": "हाल का प्रदर्शन",
+    "culturalRegion": "सांस्कृतिक क्षेत्र",
+    "customRoutineBuilder": "कस्टम रूटीन बिल्डर",
+    "customRoutineIntro": "एनपीसी आवाज साथी के लिए कस्टम दैनिक कार्यक्रम निर्धारित करें।",
+    "routineTitle": "रूटीन शीर्षक",
+    "routineTitleExample": "उदा. बीपी दवा लें",
+    "routineTime": "समय सीमा",
+    "routineTimeExample": "उदा. सुबह 10:00 बजे",
+    "saveCustomRoutine": "कस्टम रूटीन सहेजें",
+    "heroEyebrow": "एक सौम्य दैनिक साथी",
+    "heroTitle": "हर दिन के लिए थोड़ी सी मदद।",
+    "heroDesc": "अपनी गति से स्मृति, दिनचर्या और आत्मविश्वास का समर्थन करने वाली सरल गतिविधियाँ।",
+    "heroStone": "छोटे कदम उज्ज्वल दिन",
+    "stayActive": "सक्रिय रहें",
+    "feelConnected": "जुड़े रहें",
+    "seeProgress": "प्रगति देखें",
+    "everyMemoryMatters": "क्योंकि हर याद मायने रखती है।",
+    "chooseSpace": "अपना स्थान चुनें",
+    "howUseSmaran": "आप SMARAN का उपयोग कैसे करना चाहेंगे?",
+    "imPlayer": "मैं एक खिलाड़ी हूँ",
+    "playerCardDesc": "सरल गतिविधियाँ खेलें और अपने दिमाग को सक्रिय रखें।",
+    "startAsPlayer": "खिलाड़ी के रूप में शुरू करें →",
+    "imGuardian": "मैं एक अभिभावक हूँ",
+    "guardianCardDesc": "प्रगति देखें, दैनिक दिनचर्या का समर्थन करें और जुड़े रहें।",
+    "guardianAccessCard": "अभिभावक प्रवेश →",
+    "howItHelpsEyebrow": "स्मरण कैसे मदद करता है",
+    "gentlePractice": "सौम्य अभ्यास, सार्थक समर्थन।",
+    "supportsMemory": "स्मृति का समर्थन करता है",
+    "supportsMemoryDesc": "चित्र मिलान और क्रम स्मरण जैसी सरल गतिविधियाँ।",
+    "encouragesAttention": "ध्यान को बढ़ावा देता है",
+    "encouragesAttentionDesc": "छोटे, सुखद कार्य जो ध्यान केंद्रित करने में मदद करते हैं।",
+    "buildsConnection": "संबंध बनाता है",
+    "buildsConnectionDesc": "परिचित चेहरों और दिनचर्या के साथ खेलें।",
+    "tracksProgress": "प्रगति को ट्रैक करता है",
+    "tracksProgressDesc": "अभिभावक समय के साथ गतिविधि और प्रगति देख सकते हैं।",
+    "footerText": "छोटी गतिविधियाँ। एक उज्ज्वल कल।",
+    "whatCallYou": "हम आपको क्या कहें?",
+    "playerDialogSub": "अपने अभिभावक द्वारा बनाया गया नाम दर्ज करें, या अतिथि गतिविधि शुरू करें।",
+    "retroNostalgia": "70-80 के दशक का संगीतमय सफर",
+    "surSmaranTitle": "सुर-स्मरण",
+    "surSmaranIntro": "सदाबहार धुनें सुनें और क्लासिक संगीत का मिलान करें।",
+    "regionalHeritage": "क्षेत्रीय विरासत",
+    "regionalFestivals": "क्षेत्रीय त्योहार",
+    "festivalsIntro": "बिहू, दुर्गा पूजा और शाद सुक मायन्सिएम की परंपराओं को याद करें।",
+    "memoryTag": "स्मृति",
+    "orderTag": "क्रम",
+    "familyTag": "परिवार",
+    "patternTag": "पैटर्न",
+    "routineTag": "दिनचर्या",
+    "musicTag": "संगीत",
+    "cultureTag": "संस्कृति",
+    "reminiscenceTherapy": "संस्मरण थेरेपी",
+    "surSmaranHeader": "सुर-स्मरण (70-80 दशक संगीत स्मरण)",
+    "surSmaranDesc": "रेट्रो धुनें सुनें और भारतीय संगीत के स्वर्ण युग के गायकों और धुनों को पहचानें।",
+    "playRetroMelody": "रेट्रो धुन बजाएं",
+    "audioHint": "रेट्रो धुन सुनने के लिए बटन पर क्लिक करें।",
+    "nextMelody": "अगला त्योहार →",
+    "culturalReminiscence": "सांस्कृतिक संस्मरण",
+    "regionalFestivalsHeader": "क्षेत्रीय त्योहार स्मरण",
+    "regionalFestivalsDesc": "असम, बंगाल, मेघालय और भारत की परंपराओं और त्योहारों से जुड़ें।",
+    "nextFestival": "अगला त्योहार →",
+    "selectRegionLabel": "🌏 सांस्कृतिक क्षेत्र चुनें:",
+    "allRegionsOption": "सभी क्षेत्र / संपूर्ण भारत",
+    "listenQuestion": "🔊 प्रश्न सुनें",
+    "switchToWriteMode": "✍️ उत्तर लिखें मोड",
+    "switchToOptionMode": "🔘 विकल्प चुनें मोड",
+    "writeAnswerLabel": "अपना उत्तर लिखें या बोलें:",
+    "restartGame": "↻ राउंड पुनः शुरू करें",
+    "score": "अंक",
+    "level": "स्तर",
+    "round": "राउंड",
+    "moves": "चालें",
+    "time": "समय",
+    "option1": "विकल्प 1",
+    "option2": "विकल्प 2",
+    "option3": "विकल्प 3",
+    "option4": "विकल्प 4",
+    "correctFeedback": "✓ सही! बहुत अच्छा।",
+    "tryAgainFeedback": "✗ अच्छा प्रयास! आइए अगला प्रश्न साथ में करें।",
+    "nextQuestion": "अगला प्रश्न →",
+    "whichWasShown": "इनमें से कौन सा चित्र दिखाया गया था?",
+    "whichIsNext": "इसके बाद कौन सा सही क्रम है?",
+    "routineQuestion": "इसके बाद कौन सी दिनचर्या सही है?",
+    "whoIsThisPerson": "यह कौन हैं?",
+    "whatRelationship": "इनका आपसे क्या रिश्ता है?",
+    "voiceCommandHelp": "बोलें: शुरू, विकल्प 1, विकल्प 2, दोहराएँ, या होम",
+    "voiceCommandOn": "🎤 आवाज़: सुन रहे हैं",
+    "voiceCommandOff": "🎤 आवाज़: बंद",
+    "voiceUnsupported": "इस ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं है।",
+    "speechSpeed": "आवाज़ की गति",
+    "testVoice": "आवाज़ परीक्षण",
+    "pause": "रोकें",
+    "resume": "जारी रखें",
+    "takeABreak": "थोड़ा आराम करें ☕",
+    "practiceRound": "अभ्यास राउंड",
+    "close": "बंद करें",
+    "hidePhotos": "फ़ोटो छिपाएँ",
+    "managePhotos": "फ़ोटो प्रबंधित करें",
+    "photoPrivacy": "फ़ोटो केवल इस डिवाइस पर सुरक्षित रहती हैं।",
+    "whoIsThis": "यह कौन हैं?",
+    "find": "खोजें",
+    "relationship": "रिश्ता",
+    "nameMatch": "नाम मिलान",
+    "pressStart": "तैयार होने पर शुरू दबाएँ।",
+    "father": "पिताजी",
+    "mother": "माताजी",
+    "son": "बेटा",
+    "daughter": "बेटी",
+    "brother": "भाई",
+    "sister": "बहन",
+    "grandfather": "दादाजी",
+    "grandmother": "दादीजी",
+    "grandson": "पोता / नाती",
+    "granddaughter": "पोती / नातिन",
+    "spouse": "जीवनसाथी",
+    "friend": "मित्र",
+    "caregiver": "देखभालकर्ता",
+    "overviewTab": "अवलोकन",
+    "progressTab": "प्रगति और विश्लेषण",
+    "safeZoneMapTab": "सुरक्षित क्षेत्र नक्शा",
+    "routinesTab": "दिनचर्या और रिमाइंडर",
+    "playersTab": "खिलाड़ी और परिवार",
+    "dailyActivityAnalysis": "दैनिक गतिविधि विश्लेषण",
+    "activitiesCompleted": "पूर्ण की गई गतिविधियाँ",
+    "careSummaryReportTitle": "स्मरण अभिभावक देखभाल सारांश",
+    "playerLabel": "खिलाड़ी",
+    "periodLabel": "अवधि",
+    "averageAccuracyLabel": "औसत सटीकता",
+    "remindersCompletedLabel": "पूर्ण किए गए रिमाइंडर",
+    "dateSessionsScoreAccuracyHeader": "दिनांक, सत्र, अंक, सटीकता",
+    "activitySessionsAvgBestAccuracyHeader": "गतिविधि, सत्र, औसत अंक, सर्वश्रेष्ठ अंक, सटीकता",
+    "medicalDisclaimer": "यह सारांश केवल गतिविधि रिकॉर्ड करता है। यह कोई चिकित्सीय निदान नहीं है।",
+    "progressReportTitle": "स्मरण प्रगति रिपोर्ट",
+    "generatedLabel": "उत्पन्न",
+    "combinedProgress14Days": "संयुक्त प्रगति (पिछले 14 दिन)",
+    "totalSessionsLabel": "कुल सत्र",
+    "overallAvgAccuracyLabel": "कुल औसत सटीकता",
+    "completedSessionSingle": "पूर्ण सत्र",
+    "completedSessionsPlural": "पूर्ण सत्र",
+    "avgPts": "औसत अंक",
+    "gameGraphsEmpty": "व्यक्तिगत खेल ग्राफ़ देखने के लिए एक गतिविधि पूरी करें।",
+  },
+  "Assamese": {
+    "npcCompanionTap": "স্মৰণ সংগী। কথা পাতিবলৈ স্পৰ্শ কৰক।",
+    "SMARAN companion. Tap to talk.": "স্মৰণ সংগী। কথা পাতিবলৈ স্পৰ্শ কৰক।",
+    "npcGuideHelp": "স্মৰণ সহায়ক। সহায়ৰ বাবে টিপক।",
+    "SMARAN guide. Tap for help.": "স্মৰণ সহায়ক। সহায়ৰ বাবে টিপক।",
+    "npcUnmute": "সহায়কৰ মাত খোলক",
+    "Unmute guide voice": "সহায়কৰ মাত খোলক",
+    "npcMute": "সহায়কৰ মাত বন্ধ কৰক",
+    "Mute guide voice": "সহায়কৰ মাত বন্ধ কৰক",
+    "npcGreeting": "নমস্কাৰ! মই আপোনাৰ স্মৰণ সংগী। আজি আপুনি কি কৰিব বিচাৰে?",
+    "Hello! I am your SMARAN companion. What would you like to do today?": "নমস্কাৰ! মই আপোনাৰ স্মৰণ সংগী। আজি আপুনি কি কৰিব বিচাৰে?",
+    "npcTipHome": "স্মৰণলৈ স্বাগতম। এটা সহজ দৈনিক কাৰ্যকলাপ আৰম্ভ কৰিবলৈ এতিয়া আৰম্ভ কৰক টিপক।",
+    "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.": "স্মৰণলৈ স্বাগতম। এটা সহজ দৈনিক কাৰ্যকলাপ আৰম্ভ কৰিবলৈ এতিয়া আৰম্ভ কৰক টিপক।",
+    "npcTipPlayer": "আপোনাৰ নাম লিখক, তাৰ পিছত কাৰ্যকলাপলৈ যাওক। আপুনি অতিথি হিচাপেও খেলিব পাৰে।",
+    "Enter your name, then tap Continue to activities. You can also try as a guest.": "আপোনাৰ নাম লিখক, তাৰ পিছত কাৰ্যকলাপলৈ যাওক। আপুনি অতিথি হিচাপেও খেলিব পাৰে।",
+    "npcTipGuardian": "অভিভাৱক অংশই আপোনাক কাৰ্যকলাপ, সোঁৱৰণী আৰু সহজ অগ্ৰগতি লক্ষ্য কৰাত সহায় কৰে।",
+    "Guardian space helps you follow activity, reminders, and gentle progress insights.": "অভিভাৱক অংশই আপোনাক কাৰ্যকলাপ, সোঁৱৰণী আৰু সহজ অগ্ৰগতি লক্ষ্য কৰাত সহায় কৰে।",
+    "npcTipGames": "খেলিবলৈ এটা খেল বাছক। সময় লওক; প্ৰতিটো সম্পূৰ্ণ খেল আপোনাৰ অগ্ৰগতিত সংৰক্ষিত হয়।",
+    "Choose a game to play. Take your time; every completed round is saved to your progress.": "খেলিবলৈ এটা খেল বাছক। সময় লওক; প্ৰতিটো সম্পূৰ্ণ খেল আপোনাৰ অগ্ৰগতিত সংৰক্ষিত হয়।",
+    "npcTipVisual": "দৃষ্টি স্মৃতি: ছবিবোৰ মনত ৰাখক, তাৰ পিছত মিল থকা যোৰা বিচাৰক।",
+    "Visual Memory: remember the pictures, then find each matching pair.": "দৃষ্টি স্মৃতি: ছবিবোৰ মনত ৰাখক, তাৰ পিছত মিল থকা যোৰা বিচাৰক।",
+    "npcTipSequence": "ক্ৰম স্মৃতি: সংখ্যাবোৰ মন কৰক, তাৰ পিছত একে ক্ৰমত কওক।",
+    "Sequence Recall: watch the numbers, then repeat them in the same order.": "ক্ৰম স্মৃতি: সংখ্যাবোৰ মন কৰক, তাৰ পিছত একে ক্ৰমত কওক।",
+    "npcTipFamily": "পৰিয়ালৰ স্মৃতি: চিনাকি পৰিয়ালৰ ছবি ব্যৱহাৰ কৰি স্মৃতি অনুশীলন আপোন কৰি তোলক।",
+    "Family Memory: use familiar family photos to make memory practice feel personal.": "পৰিয়ালৰ স্মৃতি: চিনাকি পৰিয়ালৰ ছবি ব্যৱহাৰ কৰি স্মৃতি অনুশীলন আপোন কৰি তোলক।",
+    "npcTipPattern": "প্ৰণালী মনোযোগ: সাৱধানে চাওক আৰু বেলেগ আকৃতিটো বাছক।",
+    "Pattern Focus: look carefully and choose the shape that is different.": "প্ৰণালী মনোযোগ: সাৱধানে চাওক আৰু বেলেগ আকৃতিটো বাছক।",
+    "npcTipRoutine": "দৈনিক নিয়ম সোঁৱৰণ: চাহ, ঔষধ আৰু আহাৰৰ দৰে চিনাকি ক্ষণবোৰ ক্ৰমত সজাওক।",
+    "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.": "দৈনিক নিয়ম সোঁৱৰণ: চাহ, ঔষধ আৰু আহাৰৰ দৰে চিনাকি ক্ষণবোৰ ক্ৰমত সজাওক।",
+    "npcTipSur": "সুৰ-স্মৰণ: সুৰ শুনক আৰু একে সুৰ বজাওক।",
+    "Sur-Smaran: listen to the melody and play the matching notes.": "সুৰ-স্মৰণ: সুৰ শুনক আৰু একে সুৰ বজাওক।",
+    "npcTipFestivals": "আঞ্চলিক উৎসৱ: আমাৰ চেনেহৰ সাংস্কৃতিক উৎসৱসমূহৰ প্ৰশ্নৰ উত্তৰ দিয়ক।",
+    "Regional Festivals: answer questions about our cherished cultural festivals.": "আঞ্চলিক উৎসৱ: আমাৰ চেনেহৰ সাংস্কৃতিক উৎসৱসমূহৰ প্ৰশ্নৰ উত্তৰ দিয়ক।",
+    "npcTipReminders": "সোঁৱৰণীয়ে ঔষধ, পানী, কাৰ্যকলাপ আৰু সাক্ষাতত সহায় কৰে।",
+    "Reminders can help with medicines, water, activities, and appointments.": "সোঁৱৰণীয়ে ঔষধ, পানী, কাৰ্যকলাপ আৰু সাক্ষাতত সহায় কৰে।",
+    "npcTipProgress": "আপোনাৰ অগ্ৰগতিত সম্পূৰ্ণ কৰা কাৰ্যকলাপ আৰু সহজ অগ্ৰগতি দেখুওৱা হয়।",
+    "Your progress shows completed activities and gentle performance trends.": "আপোনাৰ অগ্ৰগতিত সম্পূৰ্ণ কৰা কাৰ্যকলাপ আৰু সহজ অগ্ৰগতি দেখুওৱা হয়।",
+
+    "listen": "শুনক",
+    "reminders": "সোঁৱৰণী",
+    "back": "পিছলৈ",
+    "addReminder": "সোঁৱৰণী যোগ কৰক",
+    "complete": "সম্পূৰ্ণ",
+    "delete": "আঁতৰাওক",
+    "noReminders": "এতিয়াও কোনো সোঁৱৰণী নাই।",
+    "save": "সোঁৱৰণী সাঁচক",
+    "medicine": "ঔষধ",
+    "hydration": "পানী",
+    "activity": "কাৰ্যকলাপ",
+    "appointment": "সাক্ষাৎ",
+    "language": "ভাষা",
+    "offlineSaved": "তথ্য সুৰক্ষিত আছে। অনলাইন হ’লে ছিংক হ’ব।",
+    "startNow": "এতিয়াই আৰম্ভ কৰক",
+    "guardianAccess": "অভিভাৱক প্ৰৱেশ",
+    "howItHelps": "ই কেনেকৈ সহায় কৰে",
+    "playerSpace": "খেলুৱৈ স্থান",
+    "readyToPlay": "খেলিবলৈ সাজু?",
+    "startPlaying": "খেল আৰম্ভ কৰক",
+    "tryGuest": "অতিথি হিচাপে চেষ্টা কৰক",
+    "welcomeBack": "পুনৰ স্বাগতম",
+    "yourName": "আপোনাৰ নাম",
+    "continueActivities": "কাৰ্যকলাপলৈ যাওক",
+    "myProgress": "মোৰ অগ্ৰগতি",
+    "chooseActivity": "কাৰ্যকলাপ বাছক",
+    "playActivity": "কাৰ্যকলাপ খেলক",
+    "backHome": "হোমলৈ যাওক",
+    "gamesPlayed": "খেলা খেল",
+    "averageAccuracy": "গড় সঠিকতা",
+    "gameHistory": "খেলৰ ইতিহাস",
+    "progressByActivity": "কাৰ্যকলাপ অনুসৰি অগ্ৰগতি",
+    "loading": "লোড হৈ আছে...",
+    "noGames": "এতিয়াও কোনো খেল খেলা হোৱা নাই।",
+    "completeActivityProgress": "খেল অনুসৰি অগ্ৰগতি চাবলৈ কাৰ্যকলাপ সম্পূৰ্ণ কৰক।",
+    "unableProgress": "অগ্ৰগতি লোড কৰিব নোৱাৰি।",
+    "players": "খেলুৱৈ",
+    "addPlayer": "খেলুৱৈ যোগ কৰক",
+    "playerName": "খেলুৱৈৰ নাম",
+    "createPlayer": "খেলুৱৈ সৃষ্টি কৰক",
+    "logOut": "লগ আউট",
+    "refresh": "সতেজ কৰক",
+    "enterName": "অনুগ্ৰহ কৰি আপোনাৰ অভিভাৱকে সৃষ্টি কৰা নামটো লিখক।",
+    "unableToStart": "এতিয়া আৰম্ভ কৰিব নোৱাৰি।",
+    "chooseDifferent": "বেলেগ আকৃতিটো বাছক।",
+    "wellDone": "খুব ভাল!",
+    "tryNextPattern": "সেইটো মিল খায়। পৰৱৰ্তী আৰ্হিটো চেষ্টা কৰক।",
+    "activityComplete": "কাৰ্যকলাপ সম্পূৰ্ণ।",
+    "nextLevel": "পৰৱৰ্তী স্তৰ",
+    "watchSequence": "ক্ৰমটো চাওক…",
+    "enterSequence": "একেই ক্ৰমত সংখ্যাবোৰ দিয়ক। লাহে লাহে কৰক।",
+    "enterNumbersFirst": "আগতে সংখ্যাবোৰ দিয়ক।",
+    "correctSequence": "সঠিক ক্ৰম! খুব ভাল।",
+    "sequenceWas": "ক্ৰমটো আছিল",
+    "reminderSaved": "সোঁৱৰণী সাঁচি থোৱা হ’ল।",
+    "reminderDeleted": "সোঁৱৰণী আঁতৰোৱা হ’ল।",
+    "reminderComplete": "সোঁৱৰণী সম্পূৰ্ণ হ’ল।",
+    "deleteReminderConfirm": "এই সোঁৱৰণী আঁতৰাব নেকি?",
+    "offlineReminders": "অফলাইনত সোঁৱৰণী লোড কৰিব নোৱাৰি।",
+    "chooseFirst": "প্ৰথমে হোৱা কামটো বাছক, তাৰ পিছত ক্ৰম কৰক।",
+    "routinePlaced": "আপুনি",
+    "of": "ৰ ভিতৰত",
+    "stepsInOrder": "পদক্ষেপ ক্ৰমত ৰাখিলে।",
+    "nextLevelIs": "আপোনাৰ পৰৱৰ্তী স্তৰ",
+    "home": "হোম",
+    "or": "বা",
+    "login": "লগ ইন",
+    "createAccount": "একাউণ্ট খোলক",
+    "guardianSpace": "অভিভাৱক স্থান",
+    "guardianDashboard": "অভিভাৱক ডেশ্বব’ৰ্ড",
+    "supportProgress": "তেওঁলোকৰ অগ্ৰগতি স্পষ্টভাৱে সমৰ্থন কৰক।",
+    "guardianIntro": "প্ৰতিজন খেলুৱৈৰ কাৰ্যকলাপ আৰু সাফল্য চোৱাৰ এখন শান্ত ঠাই।",
+    "secureCode": "আমি আপোনাৰ Gmail লৈ এক সুৰক্ষিত ক’ড পঠাম।",
+    "gmailAddress": "Gmail ঠিকনা",
+    "sendCode": "যাচাইকৰণ ক’ড পঠাওক",
+    "verificationCode": "৬ অংকৰ যাচাইকৰণ ক’ড",
+    "verifyLogin": "যাচাই কৰি লগ ইন কৰক",
+    "resendCode": "ক’ড পুনৰ পঠাওক",
+    "createAccountIntro": "মনত ৰাখিবলৈ কোনো পাসৱৰ্ড নাই। Gmail OTP ৰে সুৰক্ষিতভাৱে চাইন ইন কৰক।",
+    "fullName": "আপোনাৰ সম্পূৰ্ণ নাম",
+    "verifyCreate": "যাচাই কৰক আৰু একাউণ্ট সৃষ্টি কৰক",
+    "dashboardGreeting": "আপোনাক দেখি ভাল লাগিল,",
+    "dashboardIntro": "ইয়াত আপোনাৰ খেলুৱৈসকলৰ শেহতীয়া কাৰ্যকলাপ আছে।",
+    "progressRecords": "অগ্ৰগতি ৰেকৰ্ড",
+    "performanceIntro": "এক স্থানত প্ৰদৰ্শন আৰু শেহতীয়া কাৰ্যকলাপ।",
+    "playersLogin": "খেলুৱৈসকলে কেৱল নিজৰ নাম ব্যৱহাৰ কৰি লগ ইন কৰে।",
+    "optional": "ঐচ্ছিক",
+    "loadingProgress": "অগ্ৰগতি লোড হৈ আছে…",
+    "loginName": "লগইন:",
+    "games": "খেল",
+    "aiInsight": "AI কাৰ্যকলাপ তথ্য",
+    "activityInsight": "কিছুমান সত্ৰৰ পিছত কাৰ্যকলাপৰ তথ্য ওলাব।",
+    "noPlayers": "এতিয়াও কোনো খেলুৱৈ নাই। অগ্ৰগতি চাবলৈ খেলুৱৈ যোগ কৰক।",
+    "observationIntro": "এই খেলুৱৈজনৰ বাবে বাস্তব জীৱনৰ চমু টোকা সাঁচক।",
+    "goodMood": "ভাল মেজাজ",
+    "seemedTired": "ক্লান্ত যেন লাগিছিল",
+    "neededHelp": "সহায় লাগিছিল",
+    "forgotRoutine": "দিনচৰ্যা পাহৰিছিল",
+    "moreEngaged": "সাধাৰণতকৈ বেছি আগ্ৰহী",
+    "observationExample": "উদাহৰণ: আজি কাৰ্যকলাপ আৰম্ভ কৰাত সহায়ৰ প্ৰয়োজন আছিল।",
+    "chooseObservation": "প্ৰথমে এটা পৰ্যবেক্ষণ বাছক।",
+    "careAlert": "যত্ন সতৰ্কতা:",
+    "couldNotLoad": "অগ্ৰগতি লোড কৰিব নোৱাৰি।",
+    "couldNotSaveObservation": "পৰ্যবেক্ষণ সাঁচিব নোৱাৰি।",
+    "couldNotPrepareSummary": "যত্ন সাৰাংশ প্ৰস্তুত কৰিব নোৱাৰি।",
+    "couldNotDownloadSummary": "সাৰাংশ ডাউনল’ড কৰিব নোৱাৰি।",
+    "sessionExpired": "আপোনাৰ সত্ৰৰ সময় পাৰ হ’ল। অনুগ্ৰহ কৰি পুনৰ লগ ইন কৰক।",
+    "somethingWrong": "কিবা ভুল হ’ল। পুনৰ চেষ্টা কৰক।",
+    "playerLogin": "খেলুৱৈ স্থান",
+    "playerIntro": "লাহে লাহে কৰক। আপোনাৰ অভিভাৱকে সৃষ্টি কৰা নামটো দিয়ক।",
+    "passwordNote": "মনত ৰাখিবলৈ কোনো পাসৱৰ্ড নাই।",
+    "exampleMeera": "উদাহৰণ, মীৰা",
+    "activityProgress": "আপোনাৰ কাৰ্যকলাপ অগ্ৰগতি",
+    "activityAcross": "সকলো SMARAN খেলত আপোনাৰ কাৰ্যকলাপ।",
+    "guestSetupFailed": "অতিথি চেটআপ ব্যৰ্থ হ’ল",
+    "cognitiveActivity": "মানসিক কাৰ্যকলাপ",
+    "startRoutine": "দিনচৰ্যা আৰম্ভ কৰক",
+    "checkOrder": "মোৰ ক্ৰম যাচাই কৰক",
+    "writeSequence": "আপোনাৰ সংখ্যা ক্ৰম লিখক",
+    "exampleSequence": "উদাহৰণ: ১২৩",
+    "watchFirst": "প্ৰথমে চাওক। আপোনাৰ পাল আহিলে লিখাৰ ঠাই খোল খাব।",
+    "clear": "পৰিষ্কাৰ কৰক",
+    "checkAnswer": "মোৰ উত্তৰ যাচাই কৰক",
+    "patternIntro": "মন দি চাওক আৰু বেলেগ আকৃতিটো বাছক।",
+    "visualIntro": "ছবিবোৰ মনত ৰাখক আৰু মিল থকা যোৰ বিচাৰক।",
+    "rememberPictures": "ছবিবোৰ মনত ৰাখক!",
+    "findPictures": "মিল থকা ছবি বিচাৰক!",
+    "gameSaveFailed": "খেল সম্পূৰ্ণ হ’ল, কিন্তু ফলাফল সাঁচিব পৰা নগ’ল।",
+    "memoryActivities": "স্মৃতি কাৰ্যকলাপ",
+    "gamesIntro": "লাহে লাহে কৰক। প্ৰতিটো সম্পূৰ্ণ ৰাউণ্ড আপোনাৰ অগ্ৰগতিত সাঁচি থোৱা হয়।",
+    "memoryMatch": "স্মৃতি মিলান",
+    "findPairs": "মিল থকা ছবিৰ যোৰ বিচাৰক।",
+    "orderFocus": "ক্ৰম আৰু মনোযোগ",
+    "repeatSequence": "সংখ্যা ক্ৰম মনত ৰাখক আৰু পুনৰাবৃত্তি কৰক।",
+    "familiarFaces": "চিনাকি মুখ",
+    "familyIntro": "আপোনজনক যোগ কৰক আৰু তেওঁলোকৰ ফটোৰে খেলক।",
+    "attentionPatterns": "মনোযোগ আৰু আৰ্হি",
+    "findDifferent": "মিল নথকা আকৃতিটো বিচাৰক।",
+    "familiarRoutines": "চিনাকি দিনচৰ্যা",
+    "routineIntro": "দিনটোৰ চিনাকি সময়বোৰ ক্ৰমত ৰাখক।",
+    "dailyIntro": "দিনটোৰ চিনাকি সময়বোৰ ক্ৰমত ৰাখক। লাহে লাহে কৰক; কোনো খৰখেদা নাই।",
+    "routineNote": "প্ৰতিটো ঘৰৰ দিনচৰ্যা বেলেগ হ’ব পাৰে। চাহ, আহাৰ আৰু দৈনিক যত্ন ইয়াত অন্তৰ্ভুক্ত।",
+    "sequenceGuide": "সংখ্যাবোৰ চাওক। তাৰ পিছত একে ক্ৰমত লিখক।",
+    "visualGuide": "ছবিবোৰ মনত ৰাখক আৰু মিল থকা যোৰ বিচাৰক।",
+    "patternGuide": "মন দি চাওক আৰু বেলেগ আকৃতিটো বাছক।",
+    "startWhenReady": "সাজু হ’লে আৰম্ভ টিপক।",
+    "inactivityReminder": "কোমল সোঁৱৰণী: এটা সৰু কাৰ্যকলাপ কৰিবলৈ সাজুনে?",
+    "dailyReminders": "দৈনিক সোঁৱৰণী",
+    "remindersIntro": "ঔষধ, পানী, কাৰ্যকলাপ আৰু সাক্ষাৎৰ এক সৰল তালিকা।",
+    "whatRemember": "আপুনি কি মনত ৰাখিব বিচাৰে?",
+    "exampleReminder": "উদাহৰণ: ৰাতিপুৱাৰ ঔষধ লওক",
+    "reminderType": "সোঁৱৰণীৰ প্ৰকাৰ",
+    "dateTime": "তাৰিখ আৰু সময়",
+    "backToActivities": "← কাৰ্যকলাপলৈ ঘূৰি যাওক",
+    "recentPerformance": "শেহতীয়া প্ৰদৰ্শন",
+    "culturalRegion": "সাংস্কৃতিক অঞ্চল",
+    "customRoutineBuilder": "কষ্টম ৰুটিন বিল্ডাৰ",
+    "customRoutineIntro": "NPC ভয়েচ সংগীৰ বাবে দৈনিক অনুষ্ঠান নিৰ্ধাৰণ কৰক।",
+    "routineTitle": "ৰুটিনৰ শিৰোনাম",
+    "routineTitleExample": "উদাহৰণ: বিপি ঔষধ লওক",
+    "routineTime": "সময়",
+    "routineTimeExample": "উদাহৰণ: ৰাতিপুৱা ১০:০০ বজাত",
+    "saveCustomRoutine": "কষ্টম ৰুটিন সাঁচক",
+    "heroEyebrow": "এজন কোমল দৈনিক সংগী",
+    "heroTitle": "প্ৰতিটো দিনৰ বাবে অলপ সহায়।",
+    "heroDesc": "আপোনাৰ নিজৰ গতিত স্মৃতি, দিনচৰ্যা আৰু আত্মবিশ্বাস সমৰ্থন কৰা সৰল কাৰ্যকলাপ।",
+    "heroStone": "সৰু পদক্ষেপ উজ্জ্বল দিন",
+    "stayActive": "সক্ৰিয় থাকক",
+    "feelConnected": "সংযুক্ত থাকক",
+    "seeProgress": "অগ্ৰগতি চাওক",
+    "everyMemoryMatters": "কাৰণ প্ৰতিটো স্মৃতি গুৰুত্বপূৰ্ণ।",
+    "chooseSpace": "আপোনাৰ স্থান বাছক",
+    "howUseSmaran": "আপুনি SMARAN কেনেকৈ ব্যৱহাৰ কৰিব বিচাৰে?",
+    "imPlayer": "মই এজন খেলুৱৈ",
+    "playerCardDesc": "সৰল কাৰ্যকলাপ খেলক আৰু মন সক্ৰিয় ৰাখক।",
+    "startAsPlayer": "খেলুৱৈ হিচাপে আৰম্ভ কৰক →",
+    "imGuardian": "মই এজন অভিভাৱক",
+    "guardianCardDesc": "অগ্ৰগতি চাওক, দিনচৰ্যা সমৰ্থন কৰক আৰু সংযুক্ত থাকক।",
+    "guardianAccessCard": "অভিভাৱক প্ৰৱেশ →",
+    "howItHelpsEyebrow": "স্মৰণে কেনেকৈ সহায় কৰে",
+    "gentlePractice": "কোমল অনুশীলন, অৰ্থপূৰ্ণ সমৰ্থন।",
+    "supportsMemory": "স্মৃতি সমৰ্থন কৰে",
+    "supportsMemoryDesc": "ছবি মিলোৱা আৰু ক্ৰম মনত পেলোৱাৰ দৰে সৰল কাৰ্যকলাপ।",
+    "encouragesAttention": "মনোযোগ বৃদ্ধি কৰে",
+    "encouragesAttentionDesc": "মনোযোগ দিয়াত সহায় কৰা চুটি, আনন্দদায়ক কাম।",
+    "buildsConnection": "সম্পৰ্ক গঢ়ি তোলে",
+    "buildsConnectionDesc": "চিনাকি মুখ আৰু দিনচৰ্যাৰ সৈতে খেলক।",
+    "tracksProgress": "অগ্ৰগতি ট্ৰেক কৰে",
+    "tracksProgressDesc": "অভিভাৱকে সময়ৰ লগে লগে কাৰ্যকলাপ আৰু অগ্ৰগতি চাব পাৰে।",
+    "footerText": "সৰু কাৰ্যকলাপ। এক উজ্জ্বল ভৱিষ্যত।",
+    "whatCallYou": "আমি আপোনাক কি বুলি মাতিম?",
+    "playerDialogSub": "আপোনাৰ অভিভাৱকে সৃষ্টি কৰা নামটো দিয়ক, বা অতিথি হিচাপে খেলক।",
+    "retroNostalgia": "৭০-৮০ দশকৰ স্মৃতিমন্থন",
+    "surSmaranTitle": "সুৰ-স্মৰণ",
+    "surSmaranIntro": "সদাৱহাৰ সুৰ শুনক আৰু ক্লাছিক সংগীত মিলাওক।",
+    "regionalHeritage": "আঞ্চলিক ঐতিহ্য",
+    "regionalFestivals": "আঞ্চলিক উৎসৱ",
+    "festivalsIntro": "বিহু, দুৰ্গাপূজা আৰু ছাদ সুক মাইনছিয়েমৰ পৰম্পৰা মনত পেলাওক।",
+    "memoryTag": "স্মৃতি",
+    "orderTag": "ক্ৰম",
+    "familyTag": "পৰিয়াল",
+    "patternTag": "আৰ্হি",
+    "routineTag": "দিনচৰ্যা",
+    "musicTag": "সংগীত",
+    "cultureTag": "সংস্কৃতি",
+    "reminiscenceTherapy": "স্মৃতিমন্থন থেৰাপী",
+    "surSmaranHeader": "সুৰ-স্মৰণ (৭০-৮০ দশকৰ সংগীত স্মৃতি)",
+    "surSmaranDesc": "ৰেট্ৰ’ সুৰ শুনক আৰু ভাৰতীয় সংগীতৰ স্বৰ্ণযুগৰ গায়কসকলক চিনাক্ত কৰক।",
+    "playRetroMelody": "ৰেট্ৰ’ সুৰ বজায়ক",
+    "audioHint": "ৰেট্ৰ’ সুৰ শুনিবলৈ বুটামত টিপক।",
+    "nextMelody": "পৰৱৰ্তী উৎসৱ →",
+    "culturalReminiscence": "সাংস্কৃতিক স্মৃতিমন্থন",
+    "regionalFestivalsHeader": "আঞ্চলিক উৎসৱ স্মৰণ",
+    "regionalFestivalsDesc": "অসম, বংগ, মেঘালয় আৰু ভাৰতৰ উৎসৱ আৰু পৰম্পৰাৰ সৈতে সংযোজিত হওক।",
+    "nextFestival": "পৰৱৰ্তী উৎসৱ →",
+    "selectRegionLabel": "🌏 সাংস্কৃতিক অঞ্চল বাছক:",
+    "allRegionsOption": "সকলো অঞ্চল / সমগ্ৰ ভাৰত",
+    "listenQuestion": "🔊 প্ৰশ্ন শুনক",
+    "switchToWriteMode": "✍️ উত্তৰ লিখক ম'ড",
+    "switchToOptionMode": "🔘 বিকল্প বাছক ম'ড",
+    "writeAnswerLabel": "আপোনাৰ উত্তৰ লিখক বা কওক:",
+    "restartGame": "↻ ৰাউণ্ড পুনৰ আৰম্ভ কৰক",
+    "score": "স্ক'ৰ",
+    "level": "স্তৰ",
+    "round": "ৰাউণ্ড",
+    "moves": "চাল",
+    "time": "সময়",
+    "option1": "বিকল্প ১",
+    "option2": "বিকল্প ২",
+    "option3": "বিকল্প ৩",
+    "option4": "বিকল্প ৪",
+    "correctFeedback": "✓ শুদ্ধ! বৰ ধুনীয়া।",
+    "tryAgainFeedback": "✗ ভাল প্ৰচেষ্টা! পিছৰটো চাওঁ আহক।",
+    "nextQuestion": "পিছৰ প্ৰশ্ন →",
+    "whichWasShown": "তলৰ কোনটো ছবি দেখুওৱা হৈছিল?",
+    "whichIsNext": "ইয়াৰ পিছৰ ক্ৰমটো কি?",
+    "routineQuestion": "ইয়াৰ পিছৰ স্বাভাৱিক কামটো কি?",
+    "whoIsThisPerson": "এই ব্যক্তিজন কোন?",
+    "whatRelationship": "তেখেতৰ আপোনাৰ সৈতে কি সম্পৰ্ক?",
+    "voiceCommandHelp": "কওক: আৰম্ভ, বিকল্প ১, বিকল্প ২, পুনৰাবৃত্তি, বা হোম",
+    "voiceCommandOn": "🎤 মাত: শুনি থকা হৈছে",
+    "voiceCommandOff": "🎤 মাত: বন্ধ",
+    "voiceUnsupported": "এই ব্ৰাউজাৰত মাত চিনাক্তকৰণ উপলব্ধ নহয়।",
+    "speechSpeed": "মাতৰ গতি",
+    "testVoice": "মাত পৰীক্ষা",
+    "pause": "থামক",
+    "resume": "চলাই নিয়ক",
+    "takeABreak": "অলপ জিৰণি লওক ☕",
+    "practiceRound": "অনুশীলন ৰাউণ্ড",
+    "close": "বন্ধ কৰক",
+    "hidePhotos": "ফটো লুকুৱাওক",
+    "managePhotos": "ফটো পৰিচালনা কৰক",
+    "photoPrivacy": "ফটো এই ডিভাইচতে সুৰক্ষিত থাকে।",
+    "whoIsThis": "এখেত কোন?",
+    "find": "সন্ধান কৰক",
+    "relationship": "সম্পৰ্ক",
+    "nameMatch": "নাম মিলোৱা",
+    "pressStart": "সাজু হ’লে আৰম্ভ টিপক।",
+    "father": "দেউতা",
+    "mother": "মা",
+    "son": "ল’ৰা",
+    "daughter": "জীয়াৰী",
+    "brother": "ভাই",
+    "sister": "ভনী",
+    "grandfather": "ককা",
+    "grandmother": "আইতা",
+    "grandson": "নাতি",
+    "granddaughter": "নাতিনী",
+    "spouse": "স্বামী/পত্নী",
+    "friend": "বন্ধু",
+    "caregiver": "সেৱক",
+    "overviewTab": "অৱলোকন",
+    "progressTab": "প্ৰগতি আৰু বিশ্লেষণ",
+    "safeZoneMapTab": "সুৰক্ষিত মণ্ডল মানচিত্ৰ",
+    "routinesTab": "দৈনন্দিন কাম আৰু সোঁৱৰণী",
+    "playersTab": "খেলুৱৈ আৰু পৰিয়াল",
+    "dailyActivityAnalysis": "দৈনিক কাৰ্যকলাপ বিশ্লেষণ",
+    "activitiesCompleted": "সম্পূৰ্ণ কৰা কাৰ্যকলাপ",
+    "careSummaryReportTitle": "স্মৰণ অভিভাৱক যত্ন সাৰাংশ",
+    "playerLabel": "খেলুৱৈ",
+    "periodLabel": "সময়ছোৱা",
+    "averageAccuracyLabel": "গড় নিখুঁততা",
+    "remindersCompletedLabel": "সম্পূৰ্ণ কৰা সোঁৱৰণী",
+    "dateSessionsScoreAccuracyHeader": "তাৰিখ, সত্র, নম্বৰ, নিখুঁততা",
+    "activitySessionsAvgBestAccuracyHeader": "কাৰ্যকলাপ, সত্র, গড় নম্বৰ, শ্ৰেষ্ঠ নম্বৰ, নিখুঁততা",
+    "medicalDisclaimer": "এই সাৰাংশই কেৱল কাৰ্যকলাপ লিপিবদ্ধ কৰে। এইয়া কোনো চিকিৎসা নিদান নহয়।",
+    "progressReportTitle": "স্মৰণ প্ৰগতি প্ৰতিবেদন",
+    "generatedLabel": "প্ৰস্তুত কৰা তাৰিখ",
+    "combinedProgress14Days": "সামূহিক প্ৰগতি (বিগত ১৪ দিন)",
+    "totalSessionsLabel": "মুঠ সত্র",
+    "overallAvgAccuracyLabel": "সামগ্ৰিক গড় নিখুঁততা",
+    "completedSessionSingle": "সম্পূৰ্ণ সত্র",
+    "completedSessionsPlural": "সম্পূৰ্ণ সত্রসমূহ",
+    "avgPts": "গড় নম্বৰ",
+    "gameGraphsEmpty": "প্ৰত্যেক খেলৰ লেখচিত্ৰ চাবলৈ এটা কাৰ্যকলাপ সম্পূৰ্ণ কৰক।",
+  },
+  "Bengali": {
+    "npcCompanionTap": "স্মরণ সঙ্গী। কথা বলতে স্পর্শ করুন।",
+    "SMARAN companion. Tap to talk.": "স্মরণ সঙ্গী। কথা বলতে স্পর্শ করুন।",
+    "npcGuideHelp": "স্মরণ সহায়ক। সাহায্যের জন্য চাপুন।",
+    "SMARAN guide. Tap for help.": "স্মরণ সহায়ক। সাহায্যের জন্য চাপুন।",
+    "npcUnmute": "সহায়কের শব্দ চালু করুন",
+    "Unmute guide voice": "সহায়কের শব্দ চালু করুন",
+    "npcMute": "সহায়কের শব্দ বন্ধ করুন",
+    "Mute guide voice": "সহায়কের শব্দ বন্ধ করুন",
+    "npcGreeting": "নমস্কার! আমি আপনার স্মরণ সঙ্গী। আজ আপনি কী করতে চান?",
+    "Hello! I am your SMARAN companion. What would you like to do today?": "নমস্কার! আমি আপনার স্মরণ সঙ্গী। আজ আপনি কী করতে চান?",
+    "npcTipHome": "স্মরণে স্বাগতম। একটি সহজ দৈনিক ক্রিয়াকলাপ শুরু করতে এখনই শুরু করুন চাপুন।",
+    "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.": "স্মরণে স্বাগতম। একটি সহজ দৈনিক ক্রিয়াকলাপ শুরু করতে এখনই শুরু করুন চাপুন।",
+    "npcTipPlayer": "আপনার নাম লিখুন, তারপর কার্যকলাপে এগিয়ে যান। আপনি অতিথি হিসাবেও চেষ্টা করতে পারেন।",
+    "Enter your name, then tap Continue to activities. You can also try as a guest.": "আপনার নাম লিখুন, তারপর কার্যকলাপে এগিয়ে যান। আপনি অতিথি হিসাবেও চেষ্টা করতে পারেন।",
+    "npcTipGuardian": "অভিভাবক অংশ আপনাকে ক্রিয়াকলাপ, অনুস্মারক এবং শান্ত অগ্রগতি অনুসরণ করতে সহায়তা করে।",
+    "Guardian space helps you follow activity, reminders, and gentle progress insights.": "অভিভাবক অংশ আপনাকে ক্রিয়াকলাপ, অনুস্মারক এবং শান্ত অগ্রগতি অনুসরণ করতে সহায়তা করে।",
+    "npcTipGames": "খেলার জন্য একটি খেলা বেছে নিন। সময় নিন; প্রতিটি সম্পূর্ণ পর্ব আপনার অগ্রগতিতে সংরক্ষিত হয়।",
+    "Choose a game to play. Take your time; every completed round is saved to your progress.": "খেলার জন্য একটি খেলা বেছে নিন। সময় নিন; প্রতিটি সম্পূর্ণ পর্ব আপনার অগ্রগতিতে সংরক্ষিত হয়।",
+    "npcTipVisual": "ভিজ্যুয়াল মেমরি: ছবিগুলো মনে রাখুন, তারপর প্রতিটি মিল থাকা জোড়া খুঁজুন।",
+    "Visual Memory: remember the pictures, then find each matching pair.": "ভিজ্যুয়াল মেমরি: ছবিগুলো মনে রাখুন, তারপর প্রতিটি মিল থাকা জোড়া খুঁজুন।",
+    "npcTipSequence": "ক্রম স্মরণ: সংখ্যাগুলো মনোযোগ দিয়ে দেখুন, তারপর একই ক্রমে পুনরাবৃত্তি করুন।",
+    "Sequence Recall: watch the numbers, then repeat them in the same order.": "ক্রম স্মরণ: সংখ্যাগুলো মনোযোগ দিয়ে দেখুন, তারপর একই ক্রমে পুনরাবৃত্তি করুন।",
+    "npcTipFamily": "পারিবারিক স্মৃতি: ব্যক্তিগত অনুভূতির জন্য পরিবারের পরিচিত ছবি ব্যবহার করুন।",
+    "Family Memory: use familiar family photos to make memory practice feel personal.": "পারিবারিক স্মৃতি: ব্যক্তিগত অনুভূতির জন্য পরিবারের পরিচিত ছবি ব্যবহার করুন।",
+    "npcTipPattern": "প্যাটার্ন ফোকাস: সাবধানে দেখুন এবং আলাদা আকারটি বেছে নিন।",
+    "Pattern Focus: look carefully and choose the shape that is different.": "প্যাটার্ন ফোকাস: সাবধানে দেখুন এবং আলাদা আকারটি বেছে নিন।",
+    "npcTipRoutine": "দৈনন্দিন রুটিন স্মরণ: চা, ওষুধ এবং খাবারের মতো পরিচিত মুহূর্তগুলি ক্রমে সাজান।",
+    "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.": "দৈনন্দিন রুটিন স্মরণ: চা, ওষুধ এবং খাবারের মতো পরিচিত মুহূর্তগুলি ক্রমে সাজান।",
+    "npcTipSur": "সুর-স্মরণ: সুর শুনুন এবং সঠিক সুর বাজান।",
+    "Sur-Smaran: listen to the melody and play the matching notes.": "সুর-স্মরণ: সুর শুনুন এবং সঠিক সুর বাজান।",
+    "npcTipFestivals": "আঞ্চলিক উৎসব: আমাদের প্রিয় সাংস্কৃতিক উৎসব সম্পর্কে প্রশ্নের উত্তর দিন।",
+    "Regional Festivals: answer questions about our cherished cultural festivals.": "আঞ্চলিক উৎসব: আমাদের প্রিয় সাংস্কৃতিক উৎসব সম্পর্কে প্রশ্নের উত্তর দিন।",
+    "npcTipReminders": "অনুস্মারক ওষুধ, জল, ক্রিয়াকলাপ এবং সাক্ষাতের সময় সহায়তা করে।",
+    "Reminders can help with medicines, water, activities, and appointments.": "অনুস্মারক ওষুধ, জল, ক্রিয়াকলাপ এবং সাক্ষাতের সময় সহায়তা করে।",
+    "npcTipProgress": "আপনার অগ্রগতিতে সম্পন্ন ক্রিয়াকলাপ এবং শান্ত উন্নতির প্রবণতা দেখা যায়।",
+    "Your progress shows completed activities and gentle performance trends.": "আপনার অগ্রগতিতে সম্পন্ন ক্রিয়াকলাপ এবং শান্ত উন্নতির প্রবণতা দেখা যায়।",
+
+    "listen": "শুনুন",
+    "reminders": "অনুস্মারক",
+    "back": "ফিরুন",
+    "addReminder": "অনুস্মারক যোগ করুন",
+    "complete": "সম্পন্ন",
+    "delete": "মুছুন",
+    "noReminders": "এখনও কোনো অনুস্মারক নেই।",
+    "save": "অনুস্মারক সংরক্ষণ করুন",
+    "medicine": "ওষুধ",
+    "hydration": "পানি",
+    "activity": "কার্যকলাপ",
+    "appointment": "সাক্ষাৎ",
+    "language": "ভাষা",
+    "offlineSaved": "তথ্য নিরাপদে রাখা হয়েছে। অনলাইনে এলে সিঙ্ক হবে।",
+    "startNow": "এখনই শুরু করুন",
+    "guardianAccess": "অভিভাবক প্রবেশ",
+    "howItHelps": "এটি কীভাবে সাহায্য করে",
+    "playerSpace": "খেলোয়াড়ের স্থান",
+    "readyToPlay": "খেলতে প্রস্তুত?",
+    "startPlaying": "খেলা শুরু করুন",
+    "tryGuest": "অতিথি হিসেবে চেষ্টা করুন",
+    "welcomeBack": "আবার স্বাগতম",
+    "yourName": "আপনার নাম",
+    "continueActivities": "কার্যকলাপে যান",
+    "myProgress": "আমার অগ্রগতি",
+    "chooseActivity": "একটি কার্যকলাপ বেছে নিন",
+    "playActivity": "কার্যকলাপ খেলুন",
+    "backHome": "হোমে যান",
+    "gamesPlayed": "খেলা হয়েছে",
+    "averageAccuracy": "গড় নির্ভুলতা",
+    "gameHistory": "খেলার ইতিহাস",
+    "progressByActivity": "কার্যকলাপভিত্তিক অগ্রগতি",
+    "loading": "লোড হচ্ছে...",
+    "noGames": "এখনও কোনো খেলা হয়নি।",
+    "completeActivityProgress": "খেলাভিত্তিক অগ্রগতি দেখতে একটি কার্যকলাপ সম্পূর্ণ করুন।",
+    "unableProgress": "অগ্রগতি লোড করা যায়নি।",
+    "players": "খেলোয়াড়",
+    "addPlayer": "খেলোয়াড় যোগ করুন",
+    "playerName": "খেলোয়াড়ের নাম",
+    "createPlayer": "খেলোয়াড় তৈরি করুন",
+    "logOut": "লগ আউট",
+    "refresh": "রিফ্রেশ",
+    "enterName": "অনুগ্রহ করে আপনার অভিভাবকের তৈরি করা নামটি লিখুন।",
+    "unableToStart": "এখন শুরু করা যাচ্ছে না।",
+    "chooseDifferent": "আলাদা আকৃতিটি বেছে নিন।",
+    "wellDone": "খুব ভালো!",
+    "tryNextPattern": "ওটি অন্যগুলির মতো। পরের প্যাটার্নটি চেষ্টা করুন।",
+    "activityComplete": "কার্যক্রম সম্পূর্ণ।",
+    "nextLevel": "পরের স্তর",
+    "watchSequence": "ক্রমটি দেখুন…",
+    "enterSequence": "সংখ্যাগুলি একই ক্রমে দিন। সময় নিন।",
+    "enterNumbersFirst": "আগে সংখ্যাগুলি দিন।",
+    "correctSequence": "সঠিক ক্রম! খুব ভালো।",
+    "sequenceWas": "ক্রমটি ছিল",
+    "reminderSaved": "অনুস্মারক সংরক্ষিত হয়েছে।",
+    "reminderDeleted": "অনুস্মারক মুছে ফেলা হয়েছে।",
+    "reminderComplete": "অনুস্মারক সম্পূর্ণ হয়েছে।",
+    "deleteReminderConfirm": "এই অনুস্মারকটি মুছবেন?",
+    "offlineReminders": "অফলাইনে অনুস্মারক লোড করা যায়নি।",
+    "chooseFirst": "প্রথমে যা হয় তা বেছে নিন, তারপর ক্রম চালিয়ে যান।",
+    "routinePlaced": "আপনি",
+    "of": "টির মধ্যে",
+    "stepsInOrder": "ধাপ সঠিক ক্রমে রেখেছেন।",
+    "nextLevelIs": "আপনার পরের স্তর",
+    "home": "হোম",
+    "or": "অথবা",
+    "login": "লগ ইন",
+    "createAccount": "অ্যাকাউন্ট তৈরি করুন",
+    "guardianSpace": "অভিভাবক স্থান",
+    "guardianDashboard": "অভিভাবক ড্যাশবোর্ড",
+    "supportProgress": "তাদের অগ্রগতি স্পষ্টতার সাথে সমর্থন করুন।",
+    "guardianIntro": "প্রতিটি খেলোয়াড়ের কার্যকলাপ ও কৃতিত্ব দেখার এক শান্ত স্থান।",
+    "secureCode": "আমরা আপনার Gmail-এ একটি সুরক্ষিত কোড পাঠাব।",
+    "gmailAddress": "Gmail ঠিকানা",
+    "sendCode": "যাচাইকরণ কোড পাঠান",
+    "verificationCode": "৬-সংখ্যার যাচাইকরণ কোড",
+    "verifyLogin": "যাচাই করে লগ ইন করুন",
+    "resendCode": "কোড আবার পাঠান",
+    "createAccountIntro": "মনে রাখার জন্য কোনো পাসওয়ার্ড নেই। Gmail OTP দিয়ে নিরাপদে সাইন ইন করুন।",
+    "fullName": "আপনার পুরো নাম",
+    "verifyCreate": "যাচাই করুন এবং অ্যাকাউন্ট তৈরি করুন",
+    "dashboardGreeting": "আপনাকে দেখে ভালো লাগলো,",
+    "dashboardIntro": "এখানে আপনার খেলোয়াড়দের সাম্প্রতিক কার্যকলাপ রয়েছে।",
+    "progressRecords": "অগ্রগতি রেকর্ড",
+    "performanceIntro": "এক স্থানে পারফরম্যান্স এবং সাম্প্রতিক কার্যকলাপ।",
+    "playersLogin": "খেলোয়াড়রা কেবল তাদের নাম ব্যবহার করে লগ ইন করে।",
+    "optional": "ঐচ্ছিক",
+    "loadingProgress": "লোড হচ্ছে…",
+    "loginName": "লগইন:",
+    "games": "খেলা",
+    "aiInsight": "AI কার্যকলাপ বিশ্লেষণ",
+    "activityInsight": "কিছু সেশনের পর কার্যকলাপ বিশ্লেষণ দেখা যাবে।",
+    "noPlayers": "এখনও কোনো খেলোয়াড় নেই। অগ্রগতি দেখতে খেলোয়াড় যোগ করুন।",
+    "observationIntro": "এই খেলোয়াড়ের জন্য বাস্তব জীবনের একটি সংক্ষিপ্ত নোট সংরক্ষণ করুন।",
+    "goodMood": "ভালো মেজাজ",
+    "seemedTired": "ক্লান্ত মনে হয়েছে",
+    "neededHelp": "সাহায্য দরকার ছিল",
+    "forgotRoutine": "রুটিন ভুলে গেছে",
+    "moreEngaged": "স্বাভাবিকের চেয়ে বেশি আগ্রহী",
+    "observationExample": "উদাহরণ: আজ একটি কাজ শুরু করতে সাহায্যের প্রয়োজন ছিল।",
+    "chooseObservation": "প্রথমে একটি পর্যবেক্ষণ নির্বাচন করুন।",
+    "careAlert": "যত্ন সতর্কতা:",
+    "couldNotLoad": "অগ্রগতি লোড করা যায়নি।",
+    "couldNotSaveObservation": "পর্যবেক্ষণ সংরক্ষণ করা যায়নি।",
+    "couldNotPrepareSummary": "যত্নের সারাংশ তৈরি করা যায়নি।",
+    "couldNotDownloadSummary": "সারাংশ ডাউনলোড করা যায়নি।",
+    "sessionExpired": "আপনার সেশনের সময় শেষ। অনুগ্রহ করে আবার লগ ইন করুন।",
+    "somethingWrong": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।",
+    "playerLogin": "খেলোয়াড় স্থান",
+    "playerIntro": "সময় নিন। আপনার অভিভাবকের তৈরি নাম প্রবেশ করান।",
+    "passwordNote": "মনে রাখার জন্য কোনো পাসওয়ার্ড নেই।",
+    "exampleMeera": "উদাহরণ, মীরা",
+    "activityProgress": "আপনার কার্যকলাপের অগ্রগতি",
+    "activityAcross": "সমস্ত SMARAN খেলায় আপনার অগ্রগতি।",
+    "guestSetupFailed": "গেস্ট সেটআপ ব্যর্থ হয়েছে",
+    "cognitiveActivity": "মানসিক কার্যক্রম",
+    "startRoutine": "রুটিন শুরু করুন",
+    "checkOrder": "আমার ক্রম যাচাই করুন",
+    "writeSequence": "আপনার সংখ্যার ক্রম লিখুন",
+    "exampleSequence": "উদাহরণ: ১২৩",
+    "watchFirst": "আগে দেখুন। আপনার পালা এলে লেখার স্থান খুলে যাবে।",
+    "clear": "মুছুন",
+    "checkAnswer": "আমার উত্তর যাচাই করুন",
+    "patternIntro": "মনোযোগ দিয়ে দেখুন এবং আলাদা আকৃতিটি বেছে নিন।",
+    "visualIntro": "ছবিগুলি মনে রাখুন এবং তাদের জোড়া খুঁজুন।",
+    "rememberPictures": "ছবিগুলি মনে রাখুন!",
+    "findPictures": "মিল থাকা ছবি খুঁজুন!",
+    "gameSaveFailed": "খেলা শেষ হয়েছে, কিন্তু ফলাফল সংরক্ষণ করা যায়নি।",
+    "memoryActivities": "স্মৃতি কার্যক্রম",
+    "gamesIntro": "সময় নিন। প্রতিটি সম্পন্ন রাউন্ড আপনার অগ্রগতিতে সংরক্ষিত হয়।",
+    "memoryMatch": "স্মৃতি মেলা",
+    "findPairs": "ছবিগুলির জোড়া খুঁজুন।",
+    "orderFocus": "ক্রম ও মনোযোগ",
+    "repeatSequence": "সংখ্যার ক্রম মনে রাখুন এবং পুনরাবৃত্তি করুন।",
+    "familiarFaces": "পরিচিত মুখ",
+    "familyIntro": "প্রিয়জনদের যোগ করুন এবং তাদের ছবি নিয়ে খেলুন।",
+    "attentionPatterns": "মনোযোগ ও প্যাটার্ন",
+    "findDifferent": "আলাদা আকৃতিটি খুঁজে বের করুন।",
+    "familiarRoutines": "পরিচিত রুটিন",
+    "routineIntro": "দিনের পরিচিত মুহূর্তগুলি ক্রমে সাজান।",
+    "dailyIntro": "দিনের পরিচিত মুহূর্তগুলি ক্রমে সাজান। সময় নিন; কোনো তাড়াহুড়ো নেই।",
+    "routineNote": "প্রতিটি বাড়ির রুটিন আলাদা হতে পারে। চা, খাবার ও যত্নের বিষয় এতে রয়েছে।",
+    "sequenceGuide": "সংখ্যাগুলি দেখুন। তারপর একই ক্রমে লিখুন।",
+    "visualGuide": "ছবিগুলি মনে রাখুন এবং তাদের জোড়া খুঁজুন।",
+    "patternGuide": "মনোযোগ দিয়ে দেখুন এবং আলাদা আকৃতিটি বেছে নিন।",
+    "startWhenReady": "প্রস্তুত হলে শুরু চাপুন।",
+    "inactivityReminder": "সহজ অনুস্মারক: একটি ছোট কাজ করতে প্রস্তুত?",
+    "dailyReminders": "দৈনিক অনুস্মারক",
+    "remindersIntro": "ওষুধ, পানি, কাজ ও সাক্ষাতের একটি সহজ তালিকা।",
+    "whatRemember": "আপনি কী মনে রাখতে চান?",
+    "exampleReminder": "উদাহরণ: সকালের ওষুধ নিন",
+    "reminderType": "অনুস্মারকের ধরন",
+    "dateTime": "তারিখ ও সময়",
+    "backToActivities": "← কার্যকলাপে ফিরে যান",
+    "recentPerformance": "সাম্প্রতিক পারফরম্যান্স",
+    "culturalRegion": "সাংস্কৃতিক অঞ্চল",
+    "customRoutineBuilder": "কাস্টম রুটিন বিল্ডার",
+    "customRoutineIntro": "ভয়েস সঙ্গীর জন্য কাস্টম দৈনিক সময়সূচী সেট করুন।",
+    "routineTitle": "রুটিনের শিরোনাম",
+    "routineTitleExample": "যেমন: বিপি ওষুধ নিন",
+    "routineTime": "সময়",
+    "routineTimeExample": "যেমন: সকাল ১০:০০ টা",
+    "saveCustomRoutine": "কাস্টম রুটিন সংরক্ষণ করুন",
+    "heroEyebrow": "একটি সহজ দৈনিক সঙ্গী",
+    "heroTitle": "প্রতিটি দিনের জন্য কিছুটা সাহায্য।",
+    "heroDesc": "আপনার নিজস্ব গতিতে স্মৃতি, রুটিন ও আত্মবিশ্বাস বাড়াতে সহজ কাজ।",
+    "heroStone": "ছোট পদক্ষেপ উজ্জ্বল দিন",
+    "stayActive": "সক্রিয় থাকুন",
+    "feelConnected": "সংযুক্ত থাকুন",
+    "seeProgress": "অগ্রগতি দেখুন",
+    "everyMemoryMatters": "কারণ প্রতিটি স্মৃতি গুরুত্বপূর্ণ।",
+    "chooseSpace": "আপনার স্থান বেছে নিন",
+    "howUseSmaran": "আপনি SMARAN কীভাবে ব্যবহার করতে চান?",
+    "imPlayer": "আমি একজন খেলোয়াড়",
+    "playerCardDesc": "সহজ কাজ খেলুন এবং মন সক্রিয় রাখুন।",
+    "startAsPlayer": "খেলোয়াড় হিসেবে শুরু করুন →",
+    "imGuardian": "আমি একজন অভিভাবক",
+    "guardianCardDesc": "অগ্রগতি দেখুন, রুটিনে সাহায্য করুন এবং যুক্ত থাকুন।",
+    "guardianAccessCard": "অভিভাবক প্রবেশ →",
+    "howItHelpsEyebrow": "স্মরণ কীভাবে সাহায্য করে",
+    "gentlePractice": "সহজ অনুশীলন, অর্থপূর্ণ সমর্থন।",
+    "supportsMemory": "স্মৃতিশক্তি বাড়ায়",
+    "supportsMemoryDesc": "ছবি মেলানো এবং ক্রম মনে করার মতো সহজ কাজ।",
+    "encouragesAttention": "মনোযোগ বৃদ্ধি করে",
+    "encouragesAttentionDesc": "মনোযোগ দিতে সাহায্য করে এমন ছোট আনন্দদায়ক কাজ।",
+    "buildsConnection": "সম্পর্ক গড়ে তোলে",
+    "buildsConnectionDesc": "পরিচিত মুখ ও রুটিনের সাথে খেলুন।",
+    "tracksProgress": "অগ্রগতি ট্র্যাক করে",
+    "tracksProgressDesc": "অভিভাবকরা সময়ের সাথে অগ্রগতি দেখতে পারেন।",
+    "footerText": "ছোট ছোট কাজ। সুন্দর এক আগামী।",
+    "whatCallYou": "আমরা আপনাকে কী নামে ডাকব?",
+    "playerDialogSub": "অভিভাবকের তৈরি নাম দিন, বা অতিথি হিসেবে শুরু করুন।",
+    "retroNostalgia": "৭০-৮০ দশকের স্মৃতিমন্থন",
+    "surSmaranTitle": "সুর-স্মরণ",
+    "surSmaranIntro": "সদালাই সুৰ শুনুন এবং ক্লাসিক গান মেলান।",
+    "regionalHeritage": "আঞ্চলিক ঐতিহ্য",
+    "regionalFestivals": "আঞ্চলিক উৎসব",
+    "festivalsIntro": "বিহু, দুর্গাপূজা ও অন্যান্য উৎসবের ঐতিহ্য স্মরণ করুন।",
+    "memoryTag": "স্মৃতি",
+    "orderTag": "ক্রম",
+    "familyTag": "পরিবার",
+    "patternTag": "প্যাটার্ন",
+    "routineTag": "রুটিন",
+    "musicTag": "সঙ্গীত",
+    "cultureTag": "সংস্কৃতি",
+    "reminiscenceTherapy": "স্মৃতিমন্থন থেরাপি",
+    "surSmaranHeader": "সুর-স্মরণ (৭০-৮০ দশক গান স্মৃতি)",
+    "surSmaranDesc": "পুরানো সুর শুনুন এবং ভারতীয় সঙ্গীতের স্বর্ণযুগের শিল্পীদের চিনুন।",
+    "playRetroMelody": "সুর বাজান",
+    "audioHint": "সুর শুনতে বোতামে ক্লিক করুন।",
+    "nextMelody": "পরের উৎসব →",
+    "culturalReminiscence": "সাংস্কৃতিক স্মৃতিমন্থন",
+    "regionalFestivalsHeader": "আঞ্চলিক উৎসব স্মরণ",
+    "regionalFestivalsDesc": "আসাম, বেঙ্গল, মেঘালয় ও ভারতের সংস্কৃতি ও উৎসবের সাথে যুক্ত হন।",
+    "nextFestival": "পরের উৎসব →",
+    "selectRegionLabel": "🌏 সাংস্কৃতিক অঞ্চল বেছে নিন:",
+    "allRegionsOption": "সব অঞ্চল / সমগ্র ভারত",
+    "listenQuestion": "🔊 প্রশ্ন শুনুন",
+    "switchToWriteMode": "✍️ উত্তর লিখুন মোড",
+    "switchToOptionMode": "🔘 বিকল্প নির্বাচন মোড",
+    "writeAnswerLabel": "আপনার উত্তর লিখুন বা বলুন:",
+    "restartGame": "↻ রাউন্ড পুনরায় শুরু করুন",
+    "score": "স্কোর",
+    "level": "স্তর",
+    "round": "রাউন্ড",
+    "moves": "চাল",
+    "time": "সময়",
+    "option1": "বিকল্প ১",
+    "option2": "বিকল্প ২",
+    "option3": "বিকল্প ৩",
+    "option4": "বিকল্প ৪",
+    "correctFeedback": "✓ সঠিক! দারুণ হয়েছে।",
+    "tryAgainFeedback": "✗ ভালো চেষ্টা! পরেরটি একসাথে চেষ্টা করি।",
+    "nextQuestion": "পরের প্রশ্ন →",
+    "whichWasShown": "কোন ছবিটি দেখানো হয়েছিল?",
+    "whichIsNext": "পরের সঠিক ক্রম কোনটি?",
+    "routineQuestion": "এর পরের স্বাভাবিক রুটিন কোনটি?",
+    "whoIsThisPerson": "ইনি কে?",
+    "whatRelationship": "আপনার সাথে ওনার কী সম্পর্ক?",
+    "voiceCommandHelp": "বলুন: শুরু, বিকল্প ১, বিকল্প ২, আবার বলুন, বা হোম",
+    "voiceCommandOn": "🎤 ভয়েস: শুনছি",
+    "voiceCommandOff": "🎤 ভয়েস: বন্ধ",
+    "voiceUnsupported": "এই ব্রাউজারে ভয়েস রিকগনিশন সমর্থিত নয়।",
+    "speechSpeed": "ভয়েস গতি",
+    "testVoice": "ভয়েস পরীক্ষা",
+    "pause": "থামুন",
+    "resume": "চালিয়ে যান",
+    "takeABreak": "কিছুক্ষণ বিশ্রাম নিন ☕",
+    "practiceRound": "অনুশীলন রাউন্ড",
+    "close": "বন্ধ করুন",
+    "hidePhotos": "ছবি লুকান",
+    "managePhotos": "ছবি পরিচালনা",
+    "photoPrivacy": "ছবি কেবল এই ডিভাইসেই সুরক্ষিত থাকে।",
+    "whoIsThis": "ইনি কে?",
+    "find": "খুঁজুন",
+    "relationship": "সম্পর্ক",
+    "nameMatch": "নাম মেলানো",
+    "pressStart": "প্রস্তুত হলে শুরু চাপুন।",
+    "father": "বাবা",
+    "mother": "মা",
+    "son": "ছেলে",
+    "daughter": "মেয়ে",
+    "brother": "ভাই",
+    "sister": "বোন",
+    "grandfather": "দাদু",
+    "grandmother": "দিদিমা",
+    "grandson": "নাতি",
+    "granddaughter": "নাতনি",
+    "spouse": "জীবনসঙ্গী",
+    "friend": "বন্ধু",
+    "caregiver": "সেবিকা",
+    "overviewTab": "সংক্ষিপ্ত বিবরণ",
+    "progressTab": "অগ্রগতি ও বিশ্লেষণ",
+    "safeZoneMapTab": "নিরাপদ অঞ্চল মানচিত্র",
+    "routinesTab": "দৈনন্দিন কাজ ও অনুস্মারক",
+    "playersTab": "খেলোয়াড় ও পরিবার",
+    "dailyActivityAnalysis": "দৈনিক কার্যকলাপ বিশ্লেষণ",
+    "activitiesCompleted": "সম্পূর্ণ কার্যকলাপ",
+    "careSummaryReportTitle": "স্মরণ অভিভাবক যত্ন সারাংশ",
+    "playerLabel": "খেলোয়াড়",
+    "periodLabel": "সময়কাল",
+    "averageAccuracyLabel": "গড় নির্ভুলতা",
+    "remindersCompletedLabel": "সম্পূর্ণ অনুস্মারক",
+    "dateSessionsScoreAccuracyHeader": "তারিখ, সেশন, স্কোর, নির্ভুলতা",
+    "activitySessionsAvgBestAccuracyHeader": "কার্যকলাপ, সেশন, গড় স্কোর, সেরা স্কোর, নির্ভুলতা",
+    "medicalDisclaimer": "এই সারাংশটি কেবল কার্যকলাপ রেকর্ড করে। এটি কোনও চিকিৎসা নির্ণয় নয়।",
+    "progressReportTitle": "স্মরণ অগ্রগতি প্রতিবেদন",
+    "generatedLabel": "প্রস্তুত",
+    "combinedProgress14Days": "সম্মিলিত অগ্রগতি (গত ১৪ দিন)",
+    "totalSessionsLabel": "মোট সেশন",
+    "overallAvgAccuracyLabel": "সামগ্রিক গড় নির্ভুলতা",
+    "completedSessionSingle": "সম্পূর্ণ সেশন",
+    "completedSessionsPlural": "সম্পূর্ণ সেশনসমূহ",
+    "avgPts": "গড় পয়েন্ট",
+    "gameGraphsEmpty": "পৃথক গেমের গ্রাফ দেখতে একটি কার্যকলাপ সম্পন্ন করুন।",
+  },
+  "Nepali": {
+    "npcCompanionTap": "स्मरण साथी। कुरा गर्न थिच्नुहोस्।",
+    "SMARAN companion. Tap to talk.": "स्मरण साथी। कुरा गर्न थिच्नुहोस्।",
+    "npcGuideHelp": "स्मरण सहयोगी। मद्दतको लागि थिच्नुहोस्।",
+    "SMARAN guide. Tap for help.": "स्मरण सहयोगी। मद्दतको लागि थिच्नुहोस्।",
+    "npcUnmute": "आवाज सुचारु गर्नुहोस्",
+    "Unmute guide voice": "आवाज सुचारु गर्नुहोस्",
+    "npcMute": "आवाज बन्द गर्नुहोस्",
+    "Mute guide voice": "आवाज बन्द गर्नुहोस्",
+    "npcGreeting": "नमस्ते! म तपाईंको स्मरण साथी हुँ। आज तपाईं के गर्न चाहनुहुन्छ?",
+    "Hello! I am your SMARAN companion. What would you like to do today?": "नमस्ते! म तपाईंको स्मरण साथी हुँ। आज तपाईं के गर्न चाहनुहुन्छ?",
+    "npcTipHome": "स्मरणमा स्वागत छ। एक सहज दैनिक गतिविधि सुरु गर्न अहिले सुरु गर्नुहोस् थिच्नुहोस्।",
+    "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.": "स्मरणमा स्वागत छ। एक सहज दैनिक गतिविधि सुरु गर्न अहिले सुरु गर्नुहोस् थिच्नुहोस्।",
+    "npcTipPlayer": "आफ्नो नाम प्रविष्ट गर्नुहोस्, त्यसपछि गतिविधिहरूमा जानुहोस्। तपाईं पाहुनाको रूपमा पनि खेल्न सक्नुहुन्छ।",
+    "Enter your name, then tap Continue to activities. You can also try as a guest.": "आफ्नो नाम प्रविष्ट गर्नुहोस्, त्यसपछि गतिविधिहरूमा जानुहोस्। तपाईं पाहुनाको रूपमा पनि खेल्न सक्नुहुन्छ।",
+    "npcTipGuardian": "अभिभावक क्षेत्रले तपाईंलाई गतिविधि, सम्झौनाहरू र प्रगति ट्र्याक गर्न मद्दत गर्दछ।",
+    "Guardian space helps you follow activity, reminders, and gentle progress insights.": "अभिभावक क्षेत्रले तपाईंलाई गतिविधि, सम्झौनाहरू र प्रगति ट्र्याक गर्न मद्दत गर्दछ।",
+    "npcTipGames": "खेल्नको लागि खेल छान्नुहोस्। समय लिनुहोस्; हरेक पूरा चरण तपाईंको प्रगतिमा सुरक्षित हुन्छ।",
+    "Choose a game to play. Take your time; every completed round is saved to your progress.": "खेल्नको लागि खेल छान्नुहोस्। समय लिनुहोस्; हरेक पूरा चरण तपाईंको प्रगतिमा सुरक्षित हुन्छ।",
+    "npcTipVisual": "दृश्य स्मरण: चित्रहरू सम्झनुहोस्, त्यसपछि सही जोडी खोज्नुहोस्।",
+    "Visual Memory: remember the pictures, then find each matching pair.": "दृश्य स्मरण: चित्रहरू सम्झनुहोस्, त्यसपछि सही जोडी खोज्नुहोस्।",
+    "npcTipSequence": "क्रम स्मरण: नम्बरहरू हेर्नुहोस्, त्यसपछि उही क्रममा दोहोर्याउनुहोस्।",
+    "Sequence Recall: watch the numbers, then repeat them in the same order.": "क्रम स्मरण: नम्बरहरू हेर्नुहोस्, त्यसपछि उही क्रममा दोहोर्याउनुहोस्।",
+    "npcTipFamily": "पारिवारिक स्मरण: आत्मीय अभ्यासको लागि परिवारका तस्बिरहरू प्रयोग गर्नुहोस्।",
+    "Family Memory: use familiar family photos to make memory practice feel personal.": "पारिवारिक स्मरण: आत्मीय अभ्यासको लागि परिवारका तस्बिरहरू प्रयोग गर्नुहोस्।",
+    "npcTipPattern": "आकृति ध्यान: ध्यान दिएर हेर्नुहोस् र फरक आकार छान्नुहोस्।",
+    "Pattern Focus: look carefully and choose the shape that is different.": "आकृति ध्यान: ध्यान दिएर हेर्नुहोस् र फरक आकार छान्नुहोस्।",
+    "npcTipRoutine": "दैनिक दिनचर्या स्मरण: चिया, औषधि र खाना जस्ता क्षणहरूलाई क्रममा राख्नुहोस्।",
+    "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.": "दैनिक दिनचर्या स्मरण: चिया, औषधि र खाना जस्ता क्षणहरूलाई क्रममा राख्नुहोस्।",
+    "npcTipSur": "सुर-स्मरण: धुन सुन्नुहोस् र मिल्दो सुर बजाउनुहोस्।",
+    "Sur-Smaran: listen to the melody and play the matching notes.": "सुर-स्मरण: धुन सुन्नुहोस् र मिल्दो सुर बजाउनुहोस्।",
+    "npcTipFestivals": "क्षेत्रीय चाडपर्व: हाम्रा प्यारा सांस्कृतिक चाडपर्वहरू सम्बन्धी प्रश्नहरूको जवाफ दिनुहोस्।",
+    "Regional Festivals: answer questions about our cherished cultural festivals.": "क्षेत्रीय चाडपर्व: हाम्रा प्यारा सांस्कृतिक चाडपर्वहरू सम्बन्धी प्रश्नहरूको जवाफ दिनुहोस्।",
+    "npcTipReminders": "सम्झौनाले औषधि, पानी, गतिविधि र भेटघाटमा मद्दत गर्छ।",
+    "Reminders can help with medicines, water, activities, and appointments.": "सम्झौनाले औषधि, पानी, गतिविधि र भेटघाटमा मद्दत गर्छ।",
+    "npcTipProgress": "तपाईंको प्रगतिले पूरा भएका गतिविधिहरू र सहज सुधार देखाउँछ।",
+    "Your progress shows completed activities and gentle performance trends.": "तपाईंको प्रगतिले पूरा भएका गतिविधिहरू र सहज सुधार देखाउँछ।",
+
+    "listen": "सुन्नुहोस्",
+    "reminders": "रिमाइन्डरहरू",
+    "back": "पछाडि",
+    "addReminder": "रिमाइन्डर थप्नुहोस्",
+    "complete": "सम्पन्न गर्नुहोस्",
+    "delete": "मेटाउनुहोस्",
+    "noReminders": "अहिलेसम्म कुनै रिमाइन्डर छैन।",
+    "save": "बचत गर्नुहोस्",
+    "medicine": "औषधि",
+    "hydration": "पानी पिउनुहोस्",
+    "activity": "गतिविधि",
+    "appointment": "भेटघाट",
+    "language": "भाषा",
+    "offlineSaved": "यन्त्रमा सुरक्षित राखियो। अनलाइन भएपछि सिंक हुनेछ।",
+    "startNow": "अहिले सुरु गर्नुहोस्",
+    "guardianAccess": "अभिभावक पहुँच",
+    "howItHelps": "यसले कसरी मद्दत गर्छ",
+    "playerSpace": "खेलाडी कक्ष",
+    "readyToPlay": "खेल्न तयार हुनुहुन्छ?",
+    "startPlaying": "खेल्न सुरु गर्नुहोस्",
+    "tryGuest": "पाहुना भई प्रयास गर्नुहोस्",
+    "welcomeBack": "स्वागत छ",
+    "yourName": "तपाईंको नाम",
+    "continueActivities": "गतिविधिहरू जारी राख्नुहोस्",
+    "myProgress": "मेरो प्रगति",
+    "chooseActivity": "गतिविधि छान्नुहोस्",
+    "playActivity": "गतिविधि खेल्नुहोस्",
+    "backHome": "गृहपृष्ठमा फर्कनुहोस्",
+    "gamesPlayed": "खेलिएका खेलहरू",
+    "averageAccuracy": "औसत शुद्धता",
+    "gameHistory": "खेल इतिहास",
+    "progressByActivity": "गतिविधि अनुसार प्रगति",
+    "loading": "लोड हुँदैछ...",
+    "noGames": "अहिलेसम्म कुनै खेल खेलिएको छैन।",
+    "completeActivityProgress": "प्रगति हेर्न एक खेल पूरा गर्नुहोस्।",
+    "unableProgress": "प्रगति लोड गर्न सकिएन।",
+    "players": "खेलाडीहरू",
+    "addPlayer": "खेलाडी थप्नुहोस्",
+    "playerName": "खेलाडीको नाम",
+    "createPlayer": "खेलाडी बनाउनुहोस्",
+    "logOut": "लगआउट",
+    "refresh": "ताजा गर्नुहोस्",
+    "enterName": "कृपया अभिभावकले दिएको नाम लेख्नुहोस्।",
+    "unableToStart": "अहिले सुरु गर्न सकिएन।",
+    "chooseDifferent": "फरक आकृति छान्नुहोस्।",
+    "wellDone": "धेरै राम्रो!",
+    "tryNextPattern": "अर्को ढाँचा प्रयास गरौं।",
+    "activityComplete": "गतिविधि पूरा भयो।",
+    "nextLevel": "अर्को तह",
+    "watchSequence": "क्रम हेर्नुहोस्…",
+    "enterSequence": "संख्याहरू त्यही क्रममा लेख्नुहोस्। आरामले गर्नुहोस्।",
+    "enterNumbersFirst": "पहिले संख्याहरू लेख्नुहोस्।",
+    "correctSequence": "सही क्रम! धेरै राम्रो।",
+    "sequenceWas": "क्रम थियो",
+    "reminderSaved": "रिमाइन्डर बचत गरियो।",
+    "reminderDeleted": "रिमाइन्डर मेटाइयो।",
+    "reminderComplete": "रिमाइन्डर पूरा भयो।",
+    "deleteReminderConfirm": "के यो रिमाइन्डर मेटाउने?",
+    "offlineReminders": "ऑफ़लाइन होने पर रिमाइंडर लोड नहीं हो सके।",
+    "chooseFirst": "सुरुमा हुने काम छान्नुहोस्, त्यसपछि क्रम मिलाउनुहोस्।",
+    "routinePlaced": "आपने",
+    "of": "में से",
+    "stepsInOrder": "कदम सही क्रम में रखे।",
+    "nextLevelIs": "आपका अगला स्तर है",
+    "home": "गृह",
+    "or": "वा",
+    "login": "लगइन",
+    "createAccount": "खाता खोल्नुहोस्",
+    "guardianSpace": "अभिभावक कक्ष",
+    "guardianDashboard": "अभिभावक ड्यासबोर्ड",
+    "supportProgress": "उहाँहरूको प्रगतिको साथ दिनुहोस्।",
+    "guardianIntro": "हर खिलाड़ी की गतिविधि और उपलब्धियों को देखने की एक शांत जगह।",
+    "secureCode": "हम आपके Gmail पर सुरक्षित कोड भेजेंगे।",
+    "gmailAddress": "Gmail पता",
+    "sendCode": "सत्यापन कोड भेजें",
+    "verificationCode": "6-अंकीय सत्यापन कोड",
+    "verifyLogin": "सत्यापित करें और लॉग इन करें",
+    "resendCode": "कोड फिर भेजें",
+    "createAccountIntro": "याद रखने के लिए कोई पासवर्ड नहीं। Gmail OTP से सुरक्षित साइन इन करें।",
+    "fullName": "तपाईंको पूरा नाम",
+    "verifyCreate": "सत्यापित करें और खाता बनाएँ",
+    "dashboardGreeting": "आपको देखकर अच्छा लगा,",
+    "dashboardIntro": "यहाँ आपके खिलाड़ियों की नवीनतम गतिविधि है।",
+    "progressRecords": "प्रगति रिकॉर्ड",
+    "performanceIntro": "एक जगह प्रदर्शन और हाल की गतिविधियाँ।",
+    "playersLogin": "खिलाड़ी केवल अपने नाम से लॉग इन करते हैं।",
+    "optional": "वैकल्पिक",
+    "loadingProgress": "प्रगति लोड हो रही है…",
+    "loginName": "लॉगिन:",
+    "games": "खेल",
+    "aiInsight": "AI गतिविधि जानकारी",
+    "activityInsight": "कुछ सत्रों के बाद गतिविधि जानकारी दिखाई देगी।",
+    "noPlayers": "अभी कोई खिलाड़ी नहीं। प्रगति देखने के लिए खिलाड़ी जोड़ें।",
+    "observationIntro": "इस खिलाड़ी के लिए वास्तविक जीवन का छोटा संदर्भ नोट सहेजें।",
+    "goodMood": "राम्रो मुड",
+    "seemedTired": "थकित देखिनुभयो",
+    "neededHelp": "सहयोग चाहियो",
+    "forgotRoutine": "दिनचर्या बिर्सनुभयो",
+    "moreEngaged": "सामान्य से अधिक जुड़े हुए",
+    "observationExample": "उदाहरण: आज गतिविधि शुरू करने में मदद चाहिए थी।",
+    "chooseObservation": "पहले एक अवलोकन विकल्प चुनें।",
+    "careAlert": "देखभाल चेतावनी:",
+    "couldNotLoad": "प्रगति लोड नहीं हो सकी।",
+    "couldNotSaveObservation": "अवलोकन सहेजा नहीं जा सका।",
+    "couldNotPrepareSummary": "देखभाल सारांश तैयार नहीं हो सका।",
+    "couldNotDownloadSummary": "सारांश डाउनलोड नहीं हो सका।",
+    "sessionExpired": "आपका सत्र समाप्त हो गया। कृपया फिर लॉग इन करें।",
+    "somethingWrong": "कुछ गलत हुआ। फिर प्रयास करें।",
+    "playerLogin": "खिलाड़ी स्थान",
+    "playerIntro": "आराम से करें। अपने अभिभावक द्वारा बनाया नाम लिखें।",
+    "passwordNote": "याद रखने के लिए कोई पासवर्ड नहीं है।",
+    "exampleMeera": "उदाहरण, मीरा",
+    "activityProgress": "आपकी गतिविधि प्रगति",
+    "activityAcross": "सभी SMARAN खेलों में आपकी गतिविधि।",
+    "guestSetupFailed": "अतिथि सेटअप विफल हुआ",
+    "cognitiveActivity": "मानसिक गतिविधि",
+    "startRoutine": "दिनचर्या शुरू करें",
+    "checkOrder": "मेरा क्रम जाँचें",
+    "writeSequence": "अपना संख्या क्रम लिखें",
+    "exampleSequence": "उदाहरण: 123",
+    "watchFirst": "पहले देखें। आपकी बारी आने पर लिखने की जगह खुलेगी।",
+    "clear": "साफ़ करें",
+    "checkAnswer": "मेरा उत्तर जाँचें",
+    "patternIntro": "ध्यान से देखें और अलग आकृति चुनें।",
+    "visualIntro": "तस्वीरें याद रखें और उनके जोड़े खोजें।",
+    "rememberPictures": "तस्वीरें याद रखें!",
+    "findPictures": "मिलती तस्वीरें खोजें!",
+    "gameSaveFailed": "खेल पूरा हुआ, पर परिणाम सहेजा नहीं जा सका।",
+    "memoryActivities": "स्मृति खेलहरू",
+    "gamesIntro": "आराम से करें। हर पूरा राउंड आपकी प्रगति में सहेजा जाता है।",
+    "memoryMatch": "स्मृति मिलान",
+    "findPairs": "मिलती तस्वीरों के जोड़े खोजें।",
+    "orderFocus": "क्रम र ध्यान",
+    "repeatSequence": "संख्या क्रम याद रखें और दोहराएँ।",
+    "familiarFaces": "परिचित अनुहारहरू",
+    "familyIntro": "प्रियजनों को जोड़ें और उनकी तस्वीरों से खेलें।",
+    "attentionPatterns": "ध्यान र ढाँचाहरू",
+    "findDifferent": "वह आकृति खोजें जो मेल नहीं खाती।",
+    "familiarRoutines": "परिचित दिनचर्या",
+    "routineIntro": "दिन के परिचित पलों को क्रम में रखें।",
+    "dailyIntro": "दिन के परिचित पलों को क्रम में रखें। आराम से करें; कोई जल्दी नहीं है।",
+    "routineNote": "हर घर की दिनचर्या अलग हो सकती है। इन उदाहरणों में चाय, भोजन, परिवार और रोज़ की देखभाल शामिल है।",
+    "sequenceGuide": "संख्याएँ देखें। फिर उन्हें उसी क्रम में लिखें।",
+    "visualGuide": "तस्वीरें याद रखें और उनके जोड़े खोजें।",
+    "patternGuide": "ध्यान से देखें और अलग आकृति चुनें।",
+    "startWhenReady": "तयार भएपछि सुरु थिच्नुहोस्।",
+    "inactivityReminder": "हल्का स्मरण: क्या आप एक छोटी गतिविधि के लिए तैयार हैं?",
+    "dailyReminders": "दैनिक रिमाइन्डरहरू",
+    "remindersIntro": "दवा, पानी, गतिविधियों और अपॉइंटमेंट की एक सरल सूची।",
+    "whatRemember": "आप क्या याद रखना चाहते हैं?",
+    "exampleReminder": "उदाहरण: सुबह की दवा लें",
+    "reminderType": "रिमाइंडर प्रकार",
+    "dateTime": "दिनांक और समय",
+    "backToActivities": "← गतिविधियों पर वापस जाएँ",
+    "recentPerformance": "हाल का प्रदर्शन",
+    "culturalRegion": "सांस्कृतिक क्षेत्र",
+    "customRoutineBuilder": "कस्टम रूटीन बिल्डर",
+    "customRoutineIntro": "एनपीसी आवाज साथी के लिए कस्टम दैनिक कार्यक्रम निर्धारित करें।",
+    "routineTitle": "रूटीन शीर्षक",
+    "routineTitleExample": "उदा. बीपी दवा लें",
+    "routineTime": "समय सीमा",
+    "routineTimeExample": "उदा. सुबह 10:00 बजे",
+    "saveCustomRoutine": "कस्टम रूटीन सहेजें",
+    "heroEyebrow": "एक सौम्य दैनिक साथी",
+    "heroTitle": "हर दिन के लिए थोड़ी सी मदद।",
+    "heroDesc": "अपनी गति से स्मृति, दिनचर्या और आत्मविश्वास का समर्थन करने वाली सरल गतिविधियाँ।",
+    "heroStone": "छोटे कदम उज्ज्वल दिन",
+    "stayActive": "सक्रिय रहें",
+    "feelConnected": "जुड़े रहें",
+    "seeProgress": "प्रगति देखें",
+    "everyMemoryMatters": "क्योंकि हर याद मायने रखती है।",
+    "chooseSpace": "अपना स्थान चुनें",
+    "howUseSmaran": "आप SMARAN का उपयोग कैसे करना चाहेंगे?",
+    "imPlayer": "मैं एक खिलाड़ी हूँ",
+    "playerCardDesc": "सरल गतिविधियाँ खेलें और अपने दिमाग को सक्रिय रखें।",
+    "startAsPlayer": "खिलाड़ी के रूप में शुरू करें →",
+    "imGuardian": "मैं एक अभिभावक हूँ",
+    "guardianCardDesc": "प्रगति देखें, दैनिक दिनचर्या का समर्थन करें और जुड़े रहें।",
+    "guardianAccessCard": "अभिभावक प्रवेश →",
+    "howItHelpsEyebrow": "स्मरण कैसे मदद करता है",
+    "gentlePractice": "सौम्य अभ्यास, सार्थक समर्थन।",
+    "supportsMemory": "स्मृति का समर्थन करता है",
+    "supportsMemoryDesc": "चित्र मिलान और क्रम स्मरण जैसी सरल गतिविधियाँ।",
+    "encouragesAttention": "ध्यान को बढ़ावा देता है",
+    "encouragesAttentionDesc": "छोटे, सुखद कार्य जो ध्यान केंद्रित करने में मदद करते हैं।",
+    "buildsConnection": "संबंध बनाता है",
+    "buildsConnectionDesc": "परिचित चेहरों और दिनचर्या के साथ खेलें।",
+    "tracksProgress": "प्रगति को ट्रैक करता है",
+    "tracksProgressDesc": "अभिभावक समय के साथ गतिविधि और प्रगति देख सकते हैं।",
+    "footerText": "छोटी गतिविधियाँ। एक उज्ज्वल कल।",
+    "whatCallYou": "हम आपको क्या कहें?",
+    "playerDialogSub": "अपने अभिभावक द्वारा बनाया गया नाम दर्ज करें, या अतिथि गतिविधि शुरू करें।",
+    "retroNostalgia": "70-80 के दशक का संगीतमय सफर",
+    "surSmaranTitle": "सुर-स्मरण",
+    "surSmaranIntro": "सदाबहार धुनें सुनें और क्लासिक संगीत का मिलान करें।",
+    "regionalHeritage": "क्षेत्रीय विरासत",
+    "regionalFestivals": "क्षेत्रीय त्योहार",
+    "festivalsIntro": "बिहू, दुर्गा पूजा और शाद सुक मायन्सिएम की परंपराओं को याद करें।",
+    "memoryTag": "स्मृति",
+    "orderTag": "क्रम",
+    "familyTag": "परिवार",
+    "patternTag": "पैटर्न",
+    "routineTag": "दिनचर्या",
+    "musicTag": "संगीत",
+    "cultureTag": "संस्कृति",
+    "reminiscenceTherapy": "संस्मरण थेरेपी",
+    "surSmaranHeader": "सुर-स्मरण (70-80 दशक संगीत स्मरण)",
+    "surSmaranDesc": "रेट्रो धुनें सुनें और भारतीय संगीत के स्वर्ण युग के गायकों और धुनों को पहचानें।",
+    "playRetroMelody": "रेट्रो धुन बजाएं",
+    "audioHint": "रेट्रो धुन सुनने के लिए बटन पर क्लिक करें।",
+    "nextMelody": "अगला त्योहार →",
+    "culturalReminiscence": "सांस्कृतिक संस्मरण",
+    "regionalFestivalsHeader": "क्षेत्रीय त्योहार स्मरण",
+    "regionalFestivalsDesc": "असम, बंगाल, मेघालय और भारत की परंपराओं और त्योहारों से जुड़ें।",
+    "nextFestival": "अगला त्योहार →",
+    "selectRegionLabel": "🌏 सांस्कृतिक क्षेत्र चुनें:",
+    "allRegionsOption": "सभी क्षेत्र / संपूर्ण भारत",
+    "listenQuestion": "🔊 प्रश्न सुन्नुहोस्",
+    "switchToWriteMode": "✍️ उत्तर लिखें मोड",
+    "switchToOptionMode": "🔘 विकल्प चुनें मोड",
+    "writeAnswerLabel": "अपना उत्तर लिखें या बोलें:",
+    "restartGame": "↻ राउंड पुनः शुरू करें",
+    "score": "अङ्क",
+    "level": "तह",
+    "round": "चरण",
+    "moves": "चालहरू",
+    "time": "समय",
+    "option1": "विकल्प १",
+    "option2": "विकल्प २",
+    "option3": "विकल्प ३",
+    "option4": "विकल्प ४",
+    "correctFeedback": "✓ सही! धेरै राम्रो।",
+    "tryAgainFeedback": "✗ राम्रो प्रयास! अर्को सँगै प्रयास गरौं।",
+    "nextQuestion": "अर्को प्रश्न →",
+    "whichWasShown": "कुन वस्तु देखाइएको थियो?",
+    "whichIsNext": "अर्को सही क्रम कुन हो?",
+    "routineQuestion": "यसपछि कुन दिनचर्या सही हुन्छ?",
+    "whoIsThisPerson": "यो व्यक्ति को हुनुहुन्छ?",
+    "whatRelationship": "उहाँको तपाईंसँग के नाता छ?",
+    "voiceCommandHelp": "भन्नुहोस्: सुरु, विकल्प १, विकल्प २, फेरि, वा गृह",
+    "voiceCommandOn": "🎤 आवाज: सुन्दैछ",
+    "voiceCommandOff": "🎤 आवाज: बन्द",
+    "voiceUnsupported": "यस ब्राउजरमा आवाज पहिचान उपलब्ध छैन।",
+    "speechSpeed": "आवाजको गति",
+    "testVoice": "आवाज परीक्षण",
+    "pause": "रोक्नुहोस्",
+    "resume": "जारी राख्नुहोस्",
+    "takeABreak": "छोटो विश्राम लिनुहोस् ☕",
+    "practiceRound": "अभ्यास चरण",
+    "close": "बन्द गर्नुहोस्",
+    "hidePhotos": "फ़ोटो छिपाएँ",
+    "managePhotos": "फ़ोटो प्रबंधित करें",
+    "photoPrivacy": "फ़ोटो केवल इस डिवाइस पर सुरक्षित रहती हैं।",
+    "whoIsThis": "यह कौन हैं?",
+    "find": "खोजें",
+    "relationship": "रिश्ता",
+    "nameMatch": "नाम मिलान",
+    "pressStart": "तैयार होने पर शुरू दबाएँ।",
+    "father": "बुबा",
+    "mother": "आमा",
+    "son": "छोरा",
+    "daughter": "छोरी",
+    "brother": "दाजु/भाइ",
+    "sister": "दीदी/बहिनी",
+    "grandfather": "हजुरबुबा",
+    "grandmother": "हजुरआमा",
+    "grandson": "नाति",
+    "granddaughter": "नातिनी",
+    "spouse": "जीवनसाथी",
+    "friend": "साथी",
+    "caregiver": "हेरचाहकर्ता",
+    "overviewTab": "अवलोकन",
+    "progressTab": "प्रगति र विश्लेषण",
+    "safeZoneMapTab": "सुरक्षित क्षेत्र नक्सा",
+    "routinesTab": "दैनिक तालिका र सम्झना",
+    "playersTab": "खेलाडी र परिवार",
+    "dailyActivityAnalysis": "दैनिक गतिविधि विश्लेषण",
+    "activitiesCompleted": "सम्पन्न गतिविधिहरू",
+    "careSummaryReportTitle": "स्मरण अभिभावक हेरचाह सारांश",
+    "playerLabel": "खेलाडी",
+    "periodLabel": "अवधि",
+    "averageAccuracyLabel": "औसत शुद्धता",
+    "remindersCompletedLabel": "सम्पन्न सम्झनाहरू",
+    "dateSessionsScoreAccuracyHeader": "मिति, सत्र, अंक, शुद्धता",
+    "activitySessionsAvgBestAccuracyHeader": "गतिविधि, सत्र, औसत अंक, उत्कृष्ट अंक, शुद्धता",
+    "medicalDisclaimer": "यो सारांशले गतिविधि मात्र रेकर्ड गर्दछ। यो कुनै चिकित्सा निदान होइन।",
+    "progressReportTitle": "स्मरण प्रगति प्रतिवेदन",
+    "generatedLabel": "तयार पारिएको",
+    "combinedProgress14Days": "संयुक्त प्रगति (पछिल्लो १४ दिन)",
+    "totalSessionsLabel": "कुल सत्र",
+    "overallAvgAccuracyLabel": "समग्र औसत शुद्धता",
+    "completedSessionSingle": "सम्पन्न सत्र",
+    "completedSessionsPlural": "सम्पन्न सत्रहरू",
+    "avgPts": "औसत अंक",
+    "gameGraphsEmpty": "व्यक्तिगत खेल ग्राफहरू हेर्न एक गतिविधि पूरा गर्नुहोस्।",
+  },
+  "Khasi": {
+    "npcCompanionTap": "U paralok SMARAN. Kthong ban iakren. (TODO: human review)",
+    "SMARAN companion. Tap to talk.": "U paralok SMARAN. Kthong ban iakren. (TODO: human review)",
+    "npcGuideHelp": "U nongialam SMARAN. Kthong ban ioh jingiarap. (TODO: human review)",
+    "SMARAN guide. Tap for help.": "U nongialam SMARAN. Kthong ban ioh jingiarap. (TODO: human review)",
+    "npcUnmute": "Plie sur (TODO: human review)",
+    "Unmute guide voice": "Plie sur (TODO: human review)",
+    "npcMute": "Khang sur (TODO: human review)",
+    "Mute guide voice": "Khang sur (TODO: human review)",
+    "npcGreeting": "Khublei! Nga dei u paralok SMARAN jong phi. Kaei kaba phi kwah ban leh mynta? (TODO: human review)",
+    "Hello! I am your SMARAN companion. What would you like to do today?": "Khublei! Nga dei u paralok SMARAN jong phi. Kaei kaba phi kwah ban leh mynta? (TODO: human review)",
+    "npcTipHome": "Pdiang sngewbha sha SMARAN. Kthong sdang mynta ban sdang kam ba jem. (TODO: human review)",
+    "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.": "Pdiang sngewbha sha SMARAN. Kthong sdang mynta ban sdang kam ba jem. (TODO: human review)",
+    "npcTipPlayer": "Thep kyrteng jong phi, nangta bteng sha ki kam. Phi lah ruh ban pyrshang kum u nongwei. (TODO: human review)",
+    "Enter your name, then tap Continue to activities. You can also try as a guest.": "Thep kyrteng jong phi, nangta bteng sha ki kam. Phi lah ruh ban pyrshang kum u nongwei. (TODO: human review)",
+    "npcTipGuardian": "Ka jaka nongsumar ka iarap ban bud ia ki kam, ki jingkynmaw bad ka jingkiew shaphrang. (TODO: human review)",
+    "Guardian space helps you follow activity, reminders, and gentle progress insights.": "Ka jaka nongsumar ka iarap ban bud ia ki kam, ki jingkynmaw bad ka jingkiew shaphrang. (TODO: human review)",
+    "npcTipGames": "Jied kawei ka jingialehkai. Shim por; man la ka bynta ba la dep la kynshew ha ka jingkiew jong phi. (TODO: human review)",
+    "Choose a game to play. Take your time; every completed round is saved to your progress.": "Jied kawei ka jingialehkai. Shim por; man la ka bynta ba la dep la kynshew ha ka jingkiew jong phi. (TODO: human review)",
+    "npcTipVisual": "Jingkynmaw dur: kynmaw ia ki dur, nangta wad ia ki shijur ba iasyriem. (TODO: human review)",
+    "Visual Memory: remember the pictures, then find each matching pair.": "Jingkynmaw dur: kynmaw ia ki dur, nangta wad ia ki shijur ba iasyriem. (TODO: human review)",
+    "npcTipSequence": "Kynmaw ryntih: peit ia ki dak jingkhein, nangta pule biang ha kajuh ka rukom. (TODO: human review)",
+    "Sequence Recall: watch the numbers, then repeat them in the same order.": "Kynmaw ryntih: peit ia ki dak jingkhein, nangta pule biang ha kajuh ka rukom. (TODO: human review)",
+    "npcTipFamily": "Jingkynmaw iing: pyndonkam dur kiba ithuh ban pynlong ka jingpule kaba sngewjan. (TODO: human review)",
+    "Family Memory: use familiar family photos to make memory practice feel personal.": "Jingkynmaw iing: pyndonkam dur kiba ithuh ban pynlong ka jingpule kaba sngewjan. (TODO: human review)",
+    "npcTipPattern": "Pynleit jingmut: peit bniah bad jied ia ka dur kaba pher. (TODO: human review)",
+    "Pattern Focus: look carefully and choose the shape that is different.": "Pynleit jingmut: peit bniah bad jied ia ka dur kaba pher. (TODO: human review)",
+    "npcTipRoutine": "Ryntih man ka sngi: buh ryntih ia ka sha, dawai bad jingbam. (TODO: human review)",
+    "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.": "Ryntih man ka sngi: buh ryntih ia ka sha, dawai bad jingbam. (TODO: human review)",
+    "npcTipSur": "Sur-Smaran: sngap ia ka sur bad tem ia ki sur ba iadei. (TODO: human review)",
+    "Sur-Smaran: listen to the melody and play the matching notes.": "Sur-Smaran: sngap ia ka sur bad tem ia ki sur ba iadei. (TODO: human review)",
+    "npcTipFestivals": "Lehniam shnong: jubab ia ki jingkylli shaphang ki lehniam kiba kordor. (TODO: human review)",
+    "Regional Festivals: answer questions about our cherished cultural festivals.": "Lehniam shnong: jubab ia ki jingkylli shaphang ki lehniam kiba kordor. (TODO: human review)",
+    "npcTipReminders": "Ki jingkynmaw ki iarap ia ki dawai, um, kam bad jingiakynduh. (TODO: human review)",
+    "Reminders can help with medicines, water, activities, and appointments.": "Ki jingkynmaw ki iarap ia ki dawai, um, kam bad jingiakynduh. (TODO: human review)",
+    "npcTipProgress": "Ka jingkiew jong phi ka pyni ia ki kam ba la dep bad ki rukom kiew. (TODO: human review)",
+    "Your progress shows completed activities and gentle performance trends.": "Ka jingkiew jong phi ka pyni ia ki kam ba la dep bad ki rukom kiew. (TODO: human review)",
+
+    "listen": "Sngap",
+    "reminders": "Ki jingkynmaw",
+    "back": "Phai",
+    "addReminder": "Byntang jingkynmaw",
+    "complete": "La dep",
+    "delete": "Noh",
+    "noReminders": "Ym pat don jingkynmaw.",
+    "save": "Pynneh jingkynmaw",
+    "medicine": "Dawai",
+    "hydration": "Um",
+    "activity": "Kam",
+    "appointment": "Jingialang",
+    "language": "Ktien",
+    "offlineSaved": "La pynneh bha ha kane ka device. Kan sync haba phi online.",
+    "startNow": "Sdang mynta",
+    "guardianAccess": "Rung jingïarap",
+    "howItHelps": "Kumno ka jingïarap",
+    "playerSpace": "Ka bynta jingïalehkai",
+    "readyToPlay": "Phi la jylla ban lehkai?",
+    "startPlaying": "Sdang jingïalehkai",
+    "tryGuest": "Pyrshang kum u nongwan",
+    "welcomeBack": "Pdiang sngewbha biang",
+    "yourName": "Ka kyrteng jong phi",
+    "continueActivities": "Leit sha ki kam",
+    "myProgress": "Ka jingïaid shaphrang jong nga",
+    "chooseActivity": "Jied ïa ka kam",
+    "playActivity": "Lehkai ïa ka kam",
+    "backHome": "Leit sha Home",
+    "gamesPlayed": "Ki jingïalehkai ba la dep",
+    "averageAccuracy": "Ka jingïadei paidbah",
+    "gameHistory": "Ka jingïathuh jingïalehkai",
+    "progressByActivity": "Ka jingïaid shaphrang katkum ka kam",
+    "loading": "Dang load...",
+    "noGames": "Ym pat don jingkynmaw.",
+    "selectRegionLabel": "🌏 Jied Jylla:",
+    "allRegionsOption": "Baroh ki Jylla / India",
+    "listenQuestion": "🔊 Sngap Jingkylli",
+    "switchToWriteMode": "✍️ Thoh Jubab Mode",
+    "switchToOptionMode": "🔘 Jied Mode",
+    "writeAnswerLabel": "Thoh ne kren ïa ka jubab:",
+    "restartGame": "↻ Sdang biang",
+    "completeActivityProgress": "Complete an activity to see game-by-game progress.",
+    "unableProgress": "Unable to load progress.",
+    "players": "Players",
+    "addPlayer": "Add a player",
+    "playerName": "Player name",
+    "createPlayer": "Create player",
+    "logOut": "Log out",
+    "refresh": "Refresh",
+    "enterName": "Please enter the name created by your guardian.",
+    "unableToStart": "Unable to start right now.",
+    "chooseDifferent": "Choose the different shape.",
+    "wellDone": "Well done!",
+    "tryNextPattern": "That one matches. Let us try the next pattern.",
+    "activityComplete": "Activity complete.",
+    "nextLevel": "Next level",
+    "watchSequence": "Watch the sequence…",
+    "enterSequence": "Enter the numbers in the same order. Take your time.",
+    "enterNumbersFirst": "Please enter the numbers first.",
+    "correctSequence": "Correct sequence! Well done.",
+    "sequenceWas": "The sequence was",
+    "reminderSaved": "Reminder saved.",
+    "reminderDeleted": "Reminder deleted.",
+    "reminderComplete": "Reminder marked complete.",
+    "deleteReminderConfirm": "Delete this reminder?",
+    "offlineReminders": "Unable to load reminders while offline.",
+    "chooseFirst": "Choose what happens first, then continue in order.",
+    "routinePlaced": "You placed",
+    "of": "of",
+    "stepsInOrder": "steps in order.",
+    "nextLevelIs": "Your next level is",
+    "home": "Home",
+    "or": "or",
+    "login": "Log in",
+    "createAccount": "Create account",
+    "guardianSpace": "GUARDIAN SPACE",
+    "guardianDashboard": "GUARDIAN DASHBOARD",
+    "supportProgress": "Support their progress, with clarity.",
+    "guardianIntro": "One calm place to follow every player’s activity and achievements.",
+    "secureCode": "We’ll send a secure code to your Gmail.",
+    "gmailAddress": "Gmail address",
+    "sendCode": "Send verification code",
+    "verificationCode": "6-digit verification code",
+    "verifyLogin": "Verify and log in",
+    "resendCode": "Resend code",
+    "createAccountIntro": "No password to remember. Sign in safely with Gmail OTP.",
+    "fullName": "Your full name",
+    "verifyCreate": "Verify and create account",
+    "dashboardGreeting": "Good to see you,",
+    "dashboardIntro": "Here is the latest activity across your players.",
+    "progressRecords": "Progress records",
+    "performanceIntro": "Performance and recent activities in one view.",
+    "playersLogin": "Players use only their name to log in.",
+    "optional": "optional",
+    "loadingProgress": "Loading progress…",
+    "loginName": "Login:",
+    "games": "games",
+    "aiInsight": "AI activity insight",
+    "activityInsight": "Activity insight will appear after a few sessions.",
+    "noPlayers": "No players yet. Add a player to start following their progress.",
+    "observationIntro": "Save a short real-life context note for this player.",
+    "goodMood": "Good mood",
+    "seemedTired": "Seemed tired",
+    "neededHelp": "Needed help",
+    "forgotRoutine": "Forgot routine",
+    "moreEngaged": "More engaged than usual",
+    "observationExample": "For example: Needed help starting an activity today.",
+    "chooseObservation": "Choose one observation option first.",
+    "careAlert": "Care alert:",
+    "couldNotLoad": "Could not load progress.",
+    "couldNotSaveObservation": "Could not save the observation.",
+    "couldNotPrepareSummary": "Could not prepare the care summary.",
+    "couldNotDownloadSummary": "Could not download the care summary.",
+    "sessionExpired": "Your session expired. Please log in again.",
+    "somethingWrong": "Something went wrong. Please try again.",
+    "playerLogin": "PLAYER SPACE",
+    "playerIntro": "Take your time. Enter the name your guardian created for you.",
+    "passwordNote": "There is no password to remember.",
+    "exampleMeera": "For example, Meera",
+    "activityProgress": "Your Activity Progress",
+    "activityAcross": "Your activity across all SMARAN games.",
+    "guestSetupFailed": "Guest setup failed",
+    "cognitiveActivity": "COGNITIVE ACTIVITY",
+    "startRoutine": "Start routine",
+    "checkOrder": "Check my order",
+    "writeSequence": "Write your number sequence",
+    "exampleSequence": "Example: 123",
+    "watchFirst": "Watch first. The writing space will open automatically when it is your turn.",
+    "clear": "Clear",
+    "checkAnswer": "Check my answer",
+    "patternIntro": "Look carefully and choose the shape that is different.",
+    "visualIntro": "Remember the pictures and find their pairs.",
+    "rememberPictures": "Remember the pictures!",
+    "findPictures": "Find the matching pictures!",
+    "gameSaveFailed": "Game finished, but result could not be saved.",
+    "memoryActivities": "MEMORY ACTIVITIES",
+    "gamesIntro": "Take your time. Every completed round is saved to your progress record.",
+    "memoryMatch": "MEMORY MATCH",
+    "findPairs": "Find matching picture pairs.",
+    "orderFocus": "ORDER & FOCUS",
+    "repeatSequence": "Remember and repeat the number sequence.",
+    "familiarFaces": "FAMILIAR FACES",
+    "familyIntro": "Add loved ones and play with their photos.",
+    "attentionPatterns": "ATTENTION & PATTERNS",
+    "findDifferent": "Find the shape that does not match.",
+    "familiarRoutines": "FAMILIAR ROUTINES",
+    "routineIntro": "Put familiar moments of the day in order.",
+    "dailyIntro": "Put familiar moments of the day in order. Take your time; there is no rush.",
+    "routineNote": "Routines can be different in every home. These gentle examples include tea, meals, family, and everyday care.",
+    "sequenceGuide": "Watch the numbers. Then type them in the same order.",
+    "visualGuide": "Remember the pictures and find their pairs.",
+    "patternGuide": "Look carefully and choose the shape that is different.",
+    "startWhenReady": "Press Start when you feel ready.",
+    "inactivityReminder": "Gentle nudge: Ready to try a quick activity?",
+    "dailyReminders": "Daily reminders",
+    "remindersIntro": "A simple list for medicines, water, activities, and appointments.",
+    "whatRemember": "What would you like to remember?",
+    "exampleReminder": "For example: Take morning medicine",
+    "reminderType": "Reminder type",
+    "dateTime": "Date and time",
+    "backToActivities": "← Back to activities",
+    "recentPerformance": "Recent performance",
+    "culturalRegion": "Cultural Region",
+    "customRoutineBuilder": "Custom Routine Builder",
+    "customRoutineIntro": "Set custom daily events & prompts for NPC voice companion.",
+    "routineTitle": "Routine Title",
+    "routineTitleExample": "e.g. Take BP Medicine",
+    "routineTime": "Time Slot",
+    "routineTimeExample": "e.g. 10:00 AM",
+    "saveCustomRoutine": "Save Custom Routine",
+    "heroEyebrow": "A GENTLE DAILY COMPANION",
+    "heroTitle": "A little help for every day.",
+    "heroDesc": "Simple activities to support memory, routine and confidence — at your own pace.",
+    "heroStone": "Small Steps Brighter Days",
+    "stayActive": "Stay Active",
+    "feelConnected": "Feel Connected",
+    "seeProgress": "See Progress",
+    "everyMemoryMatters": "Because every memory matters.",
+    "chooseSpace": "CHOOSE YOUR SPACE",
+    "howUseSmaran": "How would you like to use SMARAN?",
+    "imPlayer": "I'm a Player",
+    "playerCardDesc": "Play simple activities and keep your mind active.",
+    "startAsPlayer": "Start as Player →",
+    "imGuardian": "I'm a Guardian",
+    "guardianCardDesc": "View progress, support daily routine and stay connected.",
+    "guardianAccessCard": "Guardian Access →",
+    "howItHelpsEyebrow": "HOW SMARAN HELPS",
+    "gentlePractice": "Gentle practice, meaningful support.",
+    "supportsMemory": "Supports memory",
+    "supportsMemoryDesc": "Simple activities like picture matching and sequence recall.",
+    "encouragesAttention": "Encourages attention",
+    "encouragesAttentionDesc": "Short, enjoyable tasks that help focus.",
+    "buildsConnection": "Builds connection",
+    "buildsConnectionDesc": "Play with familiar faces and routines.",
+    "tracksProgress": "Tracks progress",
+    "tracksProgressDesc": "Guardians can see activity and progress over time.",
+    "footerText": "Small activities. A brighter tomorrow.",
+    "whatCallYou": "What should we call you?",
+    "playerDialogSub": "Enter the name your guardian created, or start a guest activity.",
+    "retroNostalgia": "70s-80s RETRO NOSTALGIA",
+    "surSmaranTitle": "Sur-Smaran",
+    "surSmaranIntro": "Listen to iconic tunes & match classic melodies.",
+    "regionalHeritage": "REGIONAL HERITAGE",
+    "regionalFestivals": "Regional Festivals",
+    "festivalsIntro": "Recall traditions of Bihu, Durga Puja, & Shad Suk Mynsiem.",
+    "memoryTag": "Memory",
+    "orderTag": "Order",
+    "familyTag": "Family",
+    "patternTag": "Pattern",
+    "routineTag": "Routine",
+    "musicTag": "Music",
+    "cultureTag": "Culture",
+    "reminiscenceTherapy": "REMINISCENCE THERAPY",
+    "surSmaranHeader": "Sur-Smaran (70s–80s Music Memory)",
+    "surSmaranDesc": "Listen to retro melodies and identify iconic singers & tunes from the golden era of Indian music.",
+    "playRetroMelody": "Play Retro Melody",
+    "audioHint": "Click the button to listen to the retro melody chime.",
+    "nextMelody": "Next Melody →",
+    "culturalReminiscence": "CULTURAL REMINISCENCE",
+    "regionalFestivalsHeader": "Regional Festivals Recall",
+    "regionalFestivalsDesc": "Connect cherished traditions, seasonal celebrations, and cultural heritage across Assam, Bengal, Meghalaya, and India.",
+    "nextFestival": "Next Festival →",
+    "score": "Score",
+    "level": "Level",
+    "round": "Round",
+    "moves": "Jingkhih",
+    "time": "Por",
+    "option1": "Option 1",
+    "option2": "Option 2",
+    "option3": "Option 3",
+    "option4": "Option 4",
+    "correctFeedback": "✓ Deiti! Bha bha.",
+    "tryAgainFeedback": "✗ Pyrshang bha! Nang pyrshang biang.",
+    "nextQuestion": "Jingkylli ba bud →",
+    "whichWasShown": "Kano ka dur ba la pyni?",
+    "whichIsNext": "Kano ka jingbuh ryntih kaba bud?",
+    "routineQuestion": "Kaei ka kam ba dei ban leh nangne?",
+    "whoIsThisPerson": "Uei/Kano kane?",
+    "whatRelationship": "Kumno phi ïadei bad u/ka?",
+    "voiceCommandHelp": "Kren: Sdang, Option 1, Option 2, Biang, ne Home",
+    "voiceCommandOn": "🎤 Ktien: Sngap",
+    "voiceCommandOff": "🎤 Ktien: Khang",
+    "voiceUnsupported": "Ym don jingithuh ktien ha kane ka browser.",
+    "speechSpeed": "Ka jingstet ktien",
+    "testVoice": "Pyrshang ktien",
+    "pause": "Sangeh",
+    "resume": "Bteng",
+    "takeABreak": "Shongthait khyndiat ☕",
+    "practiceRound": "Gynrong pyrshang",
+    "close": "Khang",
+    "hidePhotos": "Hide Photos",
+    "managePhotos": "Manage Photos",
+    "photoPrivacy": "Photos are kept private on this device.",
+    "whoIsThis": "Who is this?",
+    "find": "Find",
+    "relationship": "Relationship",
+    "nameMatch": "Name match",
+    "pressStart": "Press Start when you feel ready.",
+    "father": "Kpa",
+    "mother": "Kmie",
+    "son": "Khun shynrang",
+    "daughter": "Khun kynthei",
+    "brother": "Hynmen shynrang",
+    "sister": "Hynmen kynthei",
+    "grandfather": "Kpa radha",
+    "grandmother": "Kmie radha",
+    "grandson": "Ksu shynrang",
+    "granddaughter": "Ksu kynthei",
+    "spouse": "Tnga",
+    "friend": "Lok",
+    "caregiver": "Nongïarap",
+    // TODO: human review for NE language precision
+    "overviewTab": "Ka Jingpeit kyllum",
+    "progressTab": "Ka Jingiaid shaphrang & Jingbishar",
+    "safeZoneMapTab": "Ka Map Shnong ba Shngain",
+    "routinesTab": "Ki Rukom leh & Jingkynmaw",
+    "playersTab": "Ki Nongialehkai & Ka Iing",
+    "dailyActivityAnalysis": "Ka jingbishar ia ka jingtrei sngi",
+    "activitiesCompleted": "Ki kam ba la dep",
+    "careSummaryReportTitle": "SMARAN Ka Jingpynkut Jingri Sumar",
+    "playerLabel": "U/Ka Nongialehkai",
+    "periodLabel": "Ka Samoi",
+    "averageAccuracyLabel": "Ka Jingbiang Bha",
+    "remindersCompletedLabel": "Ki Jingkynmaw ba la dep",
+    "dateSessionsScoreAccuracyHeader": "Tarik, Ki Session, Marks, Jingbiang",
+    "activitySessionsAvgBestAccuracyHeader": "Ka Kam, Ki Session, Marks Bha, Tam Bha, Jingbiang",
+    "medicalDisclaimer": "Kane ka jingpynkut ka kynmaw tang ia ki kam. Kam dei ka dawai ne jingbishar doktor.",
+    "progressReportTitle": "SMARAN Ka Kaiphod Jingiaid Shaphrang",
+    "generatedLabel": "La pynmih",
+    "combinedProgress14Days": "Ka jingiaid lang (14 sngi ba la leit)",
+    "totalSessionsLabel": "Baroh ki session",
+    "overallAvgAccuracyLabel": "Ka jingbiang kyllum",
+    "completedSessionSingle": "ka session ba la dep",
+    "completedSessionsPlural": "ki session ba la dep",
+    "avgPts": "marks kyllum",
+    "gameGraphsEmpty": "Pyndep ia kawei ka kam ban iohi ia ki dur graph.",
+  },
+  "Manipuri": {
+    "npcCompanionTap": "স্মরণ খোঙলোই। ৱারী শানবা নম্বীয়ু। (TODO: human review)",
+    "SMARAN companion. Tap to talk.": "স্মরণ খোঙলোই। ৱারী শানবা নম্বীয়ু। (TODO: human review)",
+    "npcGuideHelp": "স্মরণ লমজিংবা। মতেংগীদমক নম্বীয়ু। (TODO: human review)",
+    "SMARAN guide. Tap for help.": "স্মরণ লমজিংবা। মতেংগীদমক নম্বীয়ু। (TODO: human review)",
+    "npcUnmute": "খোন্থোক হাংদোকউ (TODO: human review)",
+    "Unmute guide voice": "খোন্থোক হাংদোকউ (TODO: human review)",
+    "npcMute": "খোন্থোক থিংজিনউ (TODO: human review)",
+    "Mute guide voice": "খোন্থোক থিংজিনউ (TODO: human review)",
+    "npcGreeting": "খুরুমজরি! ঐহাক নহাক্কী স্মরণ খোঙলোইনি। ঙসি নহাক করি তৌবা পাম্বগে? (TODO: human review)",
+    "Hello! I am your SMARAN companion. What would you like to do today?": "খুরুমজরি! ঐহাক নহাক্কী স্মরণ খোঙলোইনি। ঙসি নহাক করি তৌবা পাম্বগে? (TODO: human review)",
+    "npcTipHome": "স্মরণদা তরাম্না ওকচরি। নুমিৎ খুদিংগী থবক হৌনবা হৌজিক হৌবা নম্বীয়ু। (TODO: human review)",
+    "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.": "স্মরণদা তরাম্না ওকচরি। নুমিৎ খুদিংগী থবক হৌনবা হৌজিক হৌবা নম্বীয়ু। (TODO: human review)",
+    "npcTipPlayer": "নহাক্কী মিং ইবীয়ু, অদুগা থবক্তা মখা চত্থীয়ু। নহাক্না গেষ্ট ওইনাসু য়াগনি। (TODO: human review)",
+    "Enter your name, then tap Continue to activities. You can also try as a guest.": "নহাক্কী মিং ইবীয়ু, অদুগা থবক্তা মখা চত্থীয়ু। নহাক্না গেষ্ট ওইনাসু য়াগনি। (TODO: human review)",
+    "npcTipGuardian": "য়োকখৎপগী মফম অসিনা থবক, নীংশিংবা অমসুং চাউখৎপদা মতেং পাংই। (TODO: human review)",
+    "Guardian space helps you follow activity, reminders, and gentle progress insights.": "য়োকখৎপগী মফম অসিনা থবক, নীংশিংবা অমসুং চাউখৎপদা মতেং পাংই। (TODO: human review)",
+    "npcTipGames": "শাননবা শান্নপোৎ অমা খনবীয়ু। মতম লৌবীয়ু; লোইশিনখিবা খুদিংমক সেভ তৌই। (TODO: human review)",
+    "Choose a game to play. Take your time; every completed round is saved to your progress.": "শাননবা শান্নপোৎ অমা খনবীয়ু। মতম লৌবীয়ু; লোইশিনখিবা খুদিংমক সেভ তৌই। (TODO: human review)",
+    "npcTipVisual": "মমি নীংশিংবা: ফোতোশিং নীংশিংবীয়ু, অদুগা মান্নবা যোড়া থিবীয়ু। (TODO: human review)",
+    "Visual Memory: remember the pictures, then find each matching pair.": "মমি নীংশিংবা: ফোতোশিং নীংশিংবীয়ু, অদুগা মান্নবা যোড়া থিবীয়ু। (TODO: human review)",
+    "npcTipSequence": "অনুক্ৰম নীংশিংবা: মশীংশিং য়েংবীয়ু, অদুগা মতুং ইন্না নৌহৌনা নম্বীয়ু। (TODO: human review)",
+    "Sequence Recall: watch the numbers, then repeat them in the same order.": "অনুক্ৰম নীংশিংবা: মশীংশিং য়েংবীয়ু, অদুগা মতুং ইন্না নৌহৌনা নম্বীয়ু। (TODO: human review)",
+    "npcTipFamily": "ইমুংগী নীংশিংবা: ইমুংগী ফোতোশিং শিজিন্নদুনা নীংশিংবদা মতেং পাংউ। (TODO: human review)",
+    "Family Memory: use familiar family photos to make memory practice feel personal.": "ইমুংগী নীংশিংবা: ইমুংগী ফোতোশিং শিজিন্নদুনা নীংশিংবদা মতেং পাংউ। (TODO: human review)",
+    "npcTipPattern": "প্যাটার্ন মীৎয়েং: চপ চানা য়েংবীয়ু অমসুং তোঙানবা শক্তম খনবীয়ু। (TODO: human review)",
+    "Pattern Focus: look carefully and choose the shape that is different.": "প্যাটার্ন মীৎয়েং: চপ চানা য়েংবীয়ু অমসুং তোঙানবা শক্তম খনবীয়ু। (TODO: human review)",
+    "npcTipRoutine": "নুমিৎ খুদিংগী থবক নীংশিংবা: চা, হিদাক অমসুং চাক চাবা মতুং ইন্না থম্বীয়ু। (TODO: human review)",
+    "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.": "নুমিৎ খুদিংগী থবক নীংশিংবা: চা, হিদাক অমসুং চাক চাবা মতুং ইন্না থম্বীয়ু। (TODO: human review)",
+    "npcTipSur": "সুর-স্মরণ: সুর তারগা মান্নবা সুর কাইবীয়ু। (TODO: human review)",
+    "Sur-Smaran: listen to the melody and play the matching notes.": "সুর-স্মরণ: সুর তারগা মান্নবা সুর কাইবীয়ু। (TODO: human review)",
+    "npcTipFestivals": "লমদমগী কুহ্মেই: ঐখোয়গী কুহ্মেইগী মতাংদা পাউখুম পীবীয়ু। (TODO: human review)",
+    "Regional Festivals: answer questions about our cherished cultural festivals.": "লমদমগী কুহ্মেই: ঐখোয়গী কুহ্মেইগী মতাংদা পাউখুম পীবীয়ু। (TODO: human review)",
+    "npcTipReminders": "নীংশিংবনা হিদাক, ঈশিং, থবক অমসুং উনবদা মতেং ওই। (TODO: human review)",
+    "Reminders can help with medicines, water, activities, and appointments.": "নীংশিংবনা হিদাক, ঈশিং, থবক অমসুং উনবদা মতেং ওই। (TODO: human review)",
+    "npcTipProgress": "নহাক্কী চাউখৎপনা লোইশিনখিবা থবকশিং অমসুং ফগৎলকপা উৎলি। (TODO: human review)",
+    "Your progress shows completed activities and gentle performance trends.": "নহাক্কী চাউখৎপনা লোইশিনখিবা থবকশিং অমসুং ফগৎলকপা উৎলি। (TODO: human review)",
+
+    "listen": "তৌবা শুনগনি",
+    "reminders": "নিংশিংবা",
+    "back": "হল্লকপা",
+    "addReminder": "নিংশিংবা হাাপচিনবা",
+    "complete": "লোইরে",
+    "delete": "মুতথোকপা",
+    "selectRegionLabel": "🌏 লমদম খনবিয়ু:",
+    "allRegionsOption": "পুম্নমক / ভারত",
+    "listenQuestion": "🔊 ৱাহং শুনবিয়ু",
+    "switchToWriteMode": "✍️ উত্তর ইবা মোদ",
+    "switchToOptionMode": "🔘 অপাম্বা মোদ",
+    "writeAnswerLabel": "নহাকগী উত্তর ইবিয়ু:",
+    "restartGame": "↻ অমুক হৌগনি",
+    "noReminders": "এখনও কোনো অনুস্মারক নেই।",
+    "save": "অনুস্মারক সংরক্ষণ করুন",
+    "medicine": "ওষুধ",
+    "hydration": "পানি",
+    "activity": "কার্যকলাপ",
+    "appointment": "সাক্ষাৎ",
+    "language": "ভাষা",
+    "offlineSaved": "তথ্য নিরাপদে রাখা হয়েছে। অনলাইনে এলে সিঙ্ক হবে।",
+    "startNow": "এখনই শুরু করুন",
+    "guardianAccess": "অভিভাবক প্রবেশ",
+    "howItHelps": "এটি কীভাবে সাহায্য করে",
+    "playerSpace": "খেলোয়াড়ের স্থান",
+    "readyToPlay": "খেলতে প্রস্তুত?",
+    "startPlaying": "খেলা শুরু করুন",
+    "tryGuest": "অতিথি হিসেবে চেষ্টা করুন",
+    "welcomeBack": "আবার স্বাগতম",
+    "yourName": "আপনার নাম",
+    "continueActivities": "কার্যকলাপে যান",
+    "myProgress": "আমার অগ্রগতি",
+    "chooseActivity": "একটি কার্যকলাপ বেছে নিন",
+    "playActivity": "কার্যকলাপ খেলুন",
+    "backHome": "হোমে যান",
+    "gamesPlayed": "খেলা হয়েছে",
+    "averageAccuracy": "গড় নির্ভুলতা",
+    "gameHistory": "খেলার ইতিহাস",
+    "progressByActivity": "কার্যকলাপভিত্তিক অগ্রগতি",
+    "loading": "লোড হচ্ছে...",
+    "noGames": "এখনও কোনো খেলা হয়নি।",
+    "completeActivityProgress": "খেলাভিত্তিক অগ্রগতি দেখতে একটি কার্যকলাপ সম্পূর্ণ করুন।",
+    "unableProgress": "অগ্রগতি লোড করা যায়নি।",
+    "players": "খেলোয়াড়",
+    "addPlayer": "খেলোয়াড় যোগ করুন",
+    "playerName": "খেলোয়াড়ের নাম",
+    "createPlayer": "খেলোয়াড় তৈরি করুন",
+    "logOut": "লগ আউট",
+    "refresh": "রিফ্রেশ",
+    "enterName": "অনুগ্রহ করে আপনার অভিভাবকের তৈরি করা নামটি লিখুন।",
+    "unableToStart": "এখন শুরু করা যাচ্ছে না।",
+    "chooseDifferent": "আলাদা আকৃতিটি বেছে নিন।",
+    "wellDone": "খুব ভালো!",
+    "tryNextPattern": "ওটি অন্যগুলির মতো। পরের প্যাটার্নটি চেষ্টা করুন।",
+    "activityComplete": "কার্যক্রম সম্পূর্ণ।",
+    "nextLevel": "পরের স্তর",
+    "watchSequence": "ক্রমটি দেখুন…",
+    "enterSequence": "সংখ্যাগুলি একই ক্রমে দিন। সময় নিন।",
+    "enterNumbersFirst": "আগে সংখ্যাগুলি দিন।",
+    "correctSequence": "সঠিক ক্রম! খুব ভালো।",
+    "sequenceWas": "ক্রমটি ছিল",
+    "reminderSaved": "অনুস্মারক সংরক্ষিত হয়েছে।",
+    "reminderDeleted": "অনুস্মারক মুছে ফেলা হয়েছে।",
+    "reminderComplete": "অনুস্মারক সম্পূর্ণ হয়েছে।",
+    "deleteReminderConfirm": "এই অনুস্মারকটি মুছবেন?",
+    "offlineReminders": "অফলাইনে অনুস্মারক লোড করা যায়নি।",
+    "chooseFirst": "প্রথমে যা হয় তা বেছে নিন, তারপর ক্রম চালিয়ে যান।",
+    "routinePlaced": "আপনি",
+    "of": "টির মধ্যে",
+    "stepsInOrder": "ধাপ সঠিক ক্রমে রেখেছেন।",
+    "nextLevelIs": "আপনার পরের স্তর",
+    "home": "হোম",
+    "or": "অথবা",
+    "login": "লগ ইন",
+    "createAccount": "অ্যাকাউন্ট তৈরি করুন",
+    "guardianSpace": "অভিভাবক স্থান",
+    "guardianDashboard": "অভিভাবক ড্যাশবোর্ড",
+    "supportProgress": "তাদের অগ্রগতি স্পষ্টতার সাথে সমর্থন করুন।",
+    "guardianIntro": "প্রতিটি খেলোয়াড়ের কার্যকলাপ ও কৃতিত্ব দেখার এক শান্ত স্থান।",
+    "secureCode": "আমরা আপনার Gmail-এ একটি সুরক্ষিত কোড পাঠাব।",
+    "gmailAddress": "Gmail ঠিকানা",
+    "sendCode": "যাচাইকরণ কোড পাঠান",
+    "verificationCode": "৬-সংখ্যার যাচাইকরণ কোড",
+    "verifyLogin": "যাচাই করে লগ ইন করুন",
+    "resendCode": "কোড আবার পাঠান",
+    "createAccountIntro": "মনে রাখার জন্য কোনো পাসওয়ার্ড নেই। Gmail OTP দিয়ে নিরাপদে সাইন ইন করুন।",
+    "fullName": "আপনার পুরো নাম",
+    "verifyCreate": "যাচাই করুন এবং অ্যাকাউন্ট তৈরি করুন",
+    "dashboardGreeting": "আপনাকে দেখে ভালো লাগলো,",
+    "dashboardIntro": "এখানে আপনার খেলোয়াড়দের সাম্প্রতিক কার্যকলাপ রয়েছে।",
+    "progressRecords": "অগ্রগতি রেকর্ড",
+    "performanceIntro": "এক স্থানে পারফরম্যান্স এবং সাম্প্রতিক কার্যকলাপ।",
+    "playersLogin": "খেলোয়াড়রা কেবল তাদের নাম ব্যবহার করে লগ ইন করে।",
+    "optional": "ঐচ্ছিক",
+    "loadingProgress": "লোড হচ্ছে…",
+    "loginName": "লগইন:",
+    "games": "খেলা",
+    "aiInsight": "AI কার্যকলাপ বিশ্লেষণ",
+    "activityInsight": "কিছু সেশনের পর কার্যকলাপ বিশ্লেষণ দেখা যাবে।",
+    "noPlayers": "এখনও কোনো খেলোয়াড় নেই। অগ্রগতি দেখতে খেলোয়াড় যোগ করুন।",
+    "observationIntro": "এই খেলোয়াড়ের জন্য বাস্তব জীবনের একটি সংক্ষিপ্ত নোট সংরক্ষণ করুন।",
+    "goodMood": "ভালো মেজাজ",
+    "seemedTired": "ক্লান্ত মনে হয়েছে",
+    "neededHelp": "সাহায্য দরকার ছিল",
+    "forgotRoutine": "রুটিন ভুলে গেছে",
+    "moreEngaged": "স্বাভাবিকের চেয়ে বেশি আগ্রহী",
+    "observationExample": "উদাহরণ: আজ একটি কাজ শুরু করতে সাহায্যের প্রয়োজন ছিল।",
+    "chooseObservation": "প্রথমে একটি পর্যবেক্ষণ নির্বাচন করুন।",
+    "careAlert": "যত্ন সতর্কতা:",
+    "couldNotLoad": "অগ্রগতি লোড করা যায়নি।",
+    "couldNotSaveObservation": "পর্যবেক্ষণ সংরক্ষণ করা যায়নি।",
+    "couldNotPrepareSummary": "যত্নের সারাংশ তৈরি করা যায়নি।",
+    "couldNotDownloadSummary": "সারাংশ ডাউনলোড করা যায়নি।",
+    "sessionExpired": "আপনার সেশনের সময় শেষ। অনুগ্রহ করে আবার লগ ইন করুন।",
+    "somethingWrong": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।",
+    "playerLogin": "খেলোয়াড় স্থান",
+    "playerIntro": "সময় নিন। আপনার অভিভাবকের তৈরি নাম প্রবেশ করান।",
+    "passwordNote": "মনে রাখার জন্য কোনো পাসওয়ার্ড নেই।",
+    "exampleMeera": "উদাহরণ, মীরা",
+    "activityProgress": "আপনার কার্যকলাপের অগ্রগতি",
+    "activityAcross": "সমস্ত SMARAN খেলায় আপনার অগ্রগতি।",
+    "guestSetupFailed": "গেস্ট সেটআপ ব্যর্থ হয়েছে",
+    "cognitiveActivity": "মানসিক কার্যক্রম",
+    "startRoutine": "রুটিন শুরু করুন",
+    "checkOrder": "আমার ক্রম যাচাই করুন",
+    "writeSequence": "আপনার সংখ্যার ক্রম লিখুন",
+    "exampleSequence": "উদাহরণ: ১২৩",
+    "watchFirst": "আগে দেখুন। আপনার পালা এলে লেখার স্থান খুলে যাবে।",
+    "clear": "মুছুন",
+    "checkAnswer": "আমার উত্তর যাচাই করুন",
+    "patternIntro": "মনোযোগ দিয়ে দেখুন এবং আলাদা আকৃতিটি বেছে নিন।",
+    "visualIntro": "ছবিগুলি মনে রাখুন এবং তাদের জোড়া খুঁজুন।",
+    "rememberPictures": "ছবিগুলি মনে রাখুন!",
+    "findPictures": "মিল থাকা ছবি খুঁজুন!",
+    "gameSaveFailed": "খেলা শেষ হয়েছে, কিন্তু ফলাফল সংরক্ষণ করা যায়নি।",
+    "memoryActivities": "স্মৃতি কার্যক্রম",
+    "gamesIntro": "সময় নিন। প্রতিটি সম্পন্ন রাউন্ড আপনার অগ্রগতিতে সংরক্ষিত হয়।",
+    "memoryMatch": "স্মৃতি মেলা",
+    "findPairs": "ছবিগুলির জোড়া খুঁজুন।",
+    "orderFocus": "ক্রম ও মনোযোগ",
+    "repeatSequence": "সংখ্যার ক্রম মনে রাখুন এবং পুনরাবৃত্তি করুন।",
+    "familiarFaces": "পরিচিত মুখ",
+    "familyIntro": "প্রিয়জনদের যোগ করুন এবং তাদের ছবি নিয়ে খেলুন।",
+    "attentionPatterns": "মনোযোগ ও প্যাটার্ন",
+    "findDifferent": "আলাদা আকৃতিটি খুঁজে বের করুন।",
+    "familiarRoutines": "পরিচিত রুটিন",
+    "routineIntro": "দিনের পরিচিত মুহূর্তগুলি ক্রমে সাজান।",
+    "dailyIntro": "দিনের পরিচিত মুহূর্তগুলি ক্রমে সাজান। সময় নিন; কোনো তাড়াহুড়ো নেই।",
+    "routineNote": "প্রতিটি বাড়ির রুটিন আলাদা হতে পারে। চা, খাবার ও যত্নের বিষয় এতে রয়েছে।",
+    "sequenceGuide": "সংখ্যাগুলি দেখুন। তারপর একই ক্রমে লিখুন।",
+    "visualGuide": "ছবিগুলি মনে রাখুন এবং তাদের জোড়া খুঁজুন।",
+    "patternGuide": "মনোযোগ দিয়ে দেখুন এবং আলাদা আকৃতিটি বেছে নিন।",
+    "startWhenReady": "প্রস্তুত হলে শুরু চাপুন।",
+    "inactivityReminder": "সহজ অনুস্মারক: একটি ছোট কাজ করতে প্রস্তুত?",
+    "dailyReminders": "দৈনিক অনুস্মারক",
+    "remindersIntro": "ওষুধ, পানি, কাজ ও সাক্ষাতের একটি সহজ তালিকা।",
+    "whatRemember": "আপনি কী মনে রাখতে চান?",
+    "exampleReminder": "উদাহরণ: সকালের ওষুধ নিন",
+    "reminderType": "অনুস্মারকের ধরন",
+    "dateTime": "তারিখ ও সময়",
+    "backToActivities": "← কার্যকলাপে ফিরে যান",
+    "recentPerformance": "সাম্প্রতিক পারফরম্যান্স",
+    "culturalRegion": "সাংস্কৃতিক অঞ্চল",
+    "customRoutineBuilder": "কাস্টম রুটিন বিল্ডার",
+    "customRoutineIntro": "ভয়েস সঙ্গীর জন্য কাস্টম দৈনিক সময়সূচী সেট করুন।",
+    "routineTitle": "রুটিনের শিরোনাম",
+    "routineTitleExample": "যেমন: বিপি ওষুধ নিন",
+    "routineTime": "সময়",
+    "routineTimeExample": "যেমন: সকাল ১০:০০ টা",
+    "saveCustomRoutine": "কাস্টম রুটিন সংরক্ষণ করুন",
+    "heroEyebrow": "একটি সহজ দৈনিক সঙ্গী",
+    "heroTitle": "প্রতিটি দিনের জন্য কিছুটা সাহায্য।",
+    "heroDesc": "আপনার নিজস্ব গতিতে স্মৃতি, রুটিন ও আত্মবিশ্বাস বাড়াতে সহজ কাজ।",
+    "heroStone": "ছোট পদক্ষেপ উজ্জ্বল দিন",
+    "stayActive": "সক্রিয় থাকুন",
+    "feelConnected": "সংযুক্ত থাকুন",
+    "seeProgress": "অগ্রগতি দেখুন",
+    "everyMemoryMatters": "কারণ প্রতিটি স্মৃতি গুরুত্বপূর্ণ।",
+    "chooseSpace": "আপনার স্থান বেছে নিন",
+    "howUseSmaran": "আপনি SMARAN কীভাবে ব্যবহার করতে চান?",
+    "imPlayer": "আমি একজন খেলোয়াড়",
+    "playerCardDesc": "সহজ কাজ খেলুন এবং মন সক্রিয় রাখুন।",
+    "startAsPlayer": "খেলোয়াড় হিসেবে শুরু করুন →",
+    "imGuardian": "আমি একজন অভিভাবক",
+    "guardianCardDesc": "অগ্রগতি দেখুন, রুটিনে সাহায্য করুন এবং যুক্ত থাকুন।",
+    "guardianAccessCard": "অভিভাবক প্রবেশ →",
+    "howItHelpsEyebrow": "স্মরণ কীভাবে সাহায্য করে",
+    "gentlePractice": "সহজ অনুশীলন, অর্থপূর্ণ সমর্থন।",
+    "supportsMemory": "স্মৃতিশক্তি বাড়ায়",
+    "supportsMemoryDesc": "ছবি মেলানো এবং ক্রম মনে করার মতো সহজ কাজ।",
+    "encouragesAttention": "মনোযোগ বৃদ্ধি করে",
+    "encouragesAttentionDesc": "মনোযোগ দিতে সাহায্য করে এমন ছোট আনন্দদায়ক কাজ।",
+    "buildsConnection": "সম্পর্ক গড়ে তোলে",
+    "buildsConnectionDesc": "পরিচিত মুখ ও রুটিনের সাথে খেলুন।",
+    "tracksProgress": "অগ্রগতি ট্র্যাক করে",
+    "tracksProgressDesc": "অভিভাবকরা সময়ের সাথে অগ্রগতি দেখতে পারেন।",
+    "footerText": "ছোট ছোট কাজ। সুন্দর এক আগামী।",
+    "whatCallYou": "আমরা আপনাকে কী নামে ডাকব?",
+    "playerDialogSub": "অভিভাবকের তৈরি নাম দিন, বা অতিথি হিসেবে শুরু করুন।",
+    "retroNostalgia": "৭০-৮০ দশকের স্মৃতিমন্থন",
+    "surSmaranTitle": "সুর-স্মরণ",
+    "surSmaranIntro": "সদালাই সুৰ শুনুন এবং ক্লাসিক গান মেলান।",
+    "regionalHeritage": "আঞ্চলিক ঐতিহ্য",
+    "regionalFestivals": "আঞ্চলিক উৎসব",
+    "festivalsIntro": "বিহু, দুর্গাপূজা ও অন্যান্য উৎসবের ঐতিহ্য স্মরণ করুন।",
+    "memoryTag": "স্মৃতি",
+    "orderTag": "ক্রম",
+    "familyTag": "পরিবার",
+    "patternTag": "প্যাটার্ন",
+    "routineTag": "রুটিন",
+    "musicTag": "সঙ্গীত",
+    "cultureTag": "সংস্কৃতি",
+    "reminiscenceTherapy": "স্মৃতিমন্থন থেরাপি",
+    "surSmaranHeader": "সুর-স্মরণ (৭০-৮০ দশক গান স্মৃতি)",
+    "surSmaranDesc": "পুরানো সুর শুনুন এবং ভারতীয় সঙ্গীতের স্বর্ণযুগের শিল্পীদের চিনুন।",
+    "playRetroMelody": "সুর বাজান",
+    "audioHint": "সুর শুনতে বোতামে ক্লিক করুন।",
+    "nextMelody": "পরের উৎসব →",
+    "culturalReminiscence": "সাংস্কৃতিক স্মৃতিমন্থন",
+    "regionalFestivalsHeader": "আঞ্চলিক উৎসব স্মরণ",
+    "regionalFestivalsDesc": "আসাম, বেঙ্গল, মেঘালয় ও ভারতের সংস্কৃতি ও উৎসবের সাথে যুক্ত হন।",
+    "nextFestival": "পরের উৎসব →",
+    "score": "স্কোর",
+    "level": "থাক্তা",
+    "round": "তাংকক",
+    "moves": "খোঙথাং",
+    "time": "মতৌ",
+    "option1": "অপাম্বা ১",
+    "option2": "অপাম্বা ২",
+    "option3": "অপাম্বা ৩",
+    "option4": "অপাম্বা ৪",
+    "correctFeedback": "✓ অচুম্বা! য়াম্না ফরে।",
+    "tryAgainFeedback": "✗ হোৎনবা ফরে! মথংগী য়েংসি।",
+    "nextQuestion": "মথংগী ৱাহং →",
+    "whichWasShown": "কাদৌবা পোত উৎখিবা?",
+    "whichIsNext": "মথংগী পরিং অসি করিনো?",
+    "routineQuestion": "মসিগী মতুংদা তৌগদবা থবক করিনো?",
+    "whoIsThisPerson": "মী অসি কনানো?",
+    "whatRelationship": "নহাক্কা মহাক্কী করিনো মরুপ/মরী?",
+    "voiceCommandHelp": "হাইবিয়ু: হৌরো, অপাম্বা ১, অপাম্বা ২, অমুক, নত্রগা হোম",
+    "voiceCommandOn": "🎤 খোন্থোক: তারে",
+    "voiceCommandOff": "🎤 খোন্থোক: লোইরে",
+    "voiceUnsupported": "ব্রাউজারসিদা খোন্থোক খঙবা য়াওদে।",
+    "speechSpeed": "খোন্থোক্কী য়াংশিনবা",
+    "testVoice": "খোন্থোক চাংয়েং",
+    "pause": "লেপখরো",
+    "resume": "মখাতানা চত্থরো",
+    "takeABreak": "পোথাবিয়ু ☕",
+    "practiceRound": "চাংয়েং তাংকক",
+    "close": "থিংশিনবা",
+    "hidePhotos": "ছবি লুকান",
+    "managePhotos": "ছবি পরিচালনা",
+    "photoPrivacy": "ছবি কেবল এই ডিভাইসেই সুরক্ষিত থাকে।",
+    "whoIsThis": "ইনি কে?",
+    "find": "খুঁজুন",
+    "relationship": "সম্পর্ক",
+    "nameMatch": "নাম মেলানো",
+    "pressStart": "প্রস্তুত হলে শুরু চাপুন।",
+    "father": "ইপা",
+    "mother": "ইমা",
+    "son": "ইবুংঙো",
+    "daughter": "ইবেম্মো",
+    "brother": "ইচিন-ইনাও",
+    "sister": "ইচেন-ইচল",
+    "grandfather": "ইপু",
+    "grandmother": "ইবেল",
+    "grandson": "ইশু নুপা",
+    "granddaughter": "ইশু নুপী",
+    "spouse": "নুংশিবা/নুংশিবী",
+    "friend": "মরুপ",
+    "caregiver": "তেংবাংবা",
+    // TODO: human review for NE language precision
+    "overviewTab": "য়েন্থোকপা",
+    "progressTab": "চাউখৎপা অমসুং নৈনবা",
+    "safeZoneMapTab": "শেংলবা লমফম মেপ",
+    "routinesTab": "নুমিৎখুদিংগী থবক অমসুং নিংশিংবা",
+    "playersTab": "শান্নরোয় অমসুং ইমুং",
+    "dailyActivityAnalysis": "নুমিৎখুদিংগী থবক নৈনবা",
+    "activitiesCompleted": "লোইশিনখ্রবা থবকশিং",
+    "careSummaryReportTitle": "স্মরণ য়োকখৎপগী ৱারোল",
+    "playerLabel": "শান্নরোয়",
+    "periodLabel": "মতমনুং",
+    "averageAccuracyLabel": "চাংচৎ চুম্বা",
+    "remindersCompletedLabel": "লোইশিনখ্রবা নিংশিংবা",
+    "dateSessionsScoreAccuracyHeader": "তারিখ, সেসন, স্কোর, চুম্বা",
+    "activitySessionsAvgBestAccuracyHeader": "থবক, সেসন, চাংচৎ স্কোর, খ্বাইদগী ফবা, চুম্বা",
+    "medicalDisclaimer": "মসিগী ৱারোল অসিনা থবকশিং খক্তমক নিংশিংই। মসি লাইয়েংগী ৱারেপ নত্তে।",
+    "progressReportTitle": "স্মরণ চাউখৎপগী পাউদম",
+    "generatedLabel": "শেমখিবা",
+    "combinedProgress14Days": "পুনশিল্লবা চাউখৎপা (অরোইবা নুমিৎ ১৪)",
+    "totalSessionsLabel": "অপুনবা সেসন",
+    "overallAvgAccuracyLabel": "অপুনবা চাংচৎ চুম্বা",
+    "completedSessionSingle": "লোইশিনখ্রবা সেসন",
+    "completedSessionsPlural": "লোইশিনখ্রবা সেসনশিং",
+    "avgPts": "চাংচৎ পোইন্ট",
+    "gameGraphsEmpty": "শান্নবগী গ্রাফ উনবগীদমক থবক অমা লোইশিনবীয়ু।",
+  },
+  "Mizo": {
+    "npcCompanionTap": "SMARAN thian. Biak nan hmet rawh. (TODO: human review)",
+    "SMARAN companion. Tap to talk.": "SMARAN thian. Biak nan hmet rawh. (TODO: human review)",
+    "npcGuideHelp": "SMARAN kaihruaitu. Puihna atan hmet rawh. (TODO: human review)",
+    "SMARAN guide. Tap for help.": "SMARAN kaihruaitu. Puihna atan hmet rawh. (TODO: human review)",
+    "npcUnmute": "Aw on rawh (TODO: human review)",
+    "Unmute guide voice": "Aw on rawh (TODO: human review)",
+    "npcMute": "Aw off rawh (TODO: human review)",
+    "Mute guide voice": "Aw off rawh (TODO: human review)",
+    "npcGreeting": "Chibai! I SMARAN thian ka ni e. Vawiinah enge tih i duh ang? (TODO: human review)",
+    "Hello! I am your SMARAN companion. What would you like to do today?": "Chibai! I SMARAN thian ka ni e. Vawiinah enge tih i duh ang? (TODO: human review)",
+    "npcTipHome": "SMARAN-ah kan lo lawm a che. Ni tin thiltih awlsam tak tan nan Tan rawh hmet rawh. (TODO: human review)",
+    "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.": "SMARAN-ah kan lo lawm a che. Ni tin thiltih awlsam tak tan nan Tan rawh hmet rawh. (TODO: human review)",
+    "npcTipPlayer": "I hming ziak la, chumi hnuah thiltih-ah kal rawh. Mikhual angin i ti thei bawk. (TODO: human review)",
+    "Enter your name, then tap Continue to activities. You can also try as a guest.": "I hming ziak la, chumi hnuah thiltih-ah kal rawh. Mikhual angin i ti thei bawk. (TODO: human review)",
+    "npcTipGuardian": "Enkawltu hmun hian thiltih, hriattirna leh hmasawnna en zui turin a pui che. (TODO: human review)",
+    "Guardian space helps you follow activity, reminders, and gentle progress insights.": "Enkawltu hmun hian thiltih, hriattirna leh hmasawnna en zui turin a pui che. (TODO: human review)",
+    "npcTipGames": "Game khelh tur thlang rawh. Hmanhmawh suh; i zawh apiang chu vawn that a ni. (TODO: human review)",
+    "Choose a game to play. Take your time; every completed round is saved to your progress.": "Game khelh tur thlang rawh. Hmanhmawh suh; i zawh apiang chu vawn that a ni. (TODO: human review)",
+    "npcTipVisual": "Thlalak Hriatrengna: thlalakte hi hre reng la, a inang zawng rawh. (TODO: human review)",
+    "Visual Memory: remember the pictures, then find each matching pair.": "Thlalak Hriatrengna: thlalakte hi hre reng la, a inang zawng rawh. (TODO: human review)",
+    "npcTipSequence": "Indawt Hriatna: number-te hi en la, an indawt dan ang chiahin sawi rawh. (TODO: human review)",
+    "Sequence Recall: watch the numbers, then repeat them in the same order.": "Indawt Hriatna: number-te hi en la, an indawt dan ang chiahin sawi rawh. (TODO: human review)",
+    "npcTipFamily": "Chhungkua Hriatrengna: chhungkaw thlalak hriat lar takte hmang rawh. (TODO: human review)",
+    "Family Memory: use familiar family photos to make memory practice feel personal.": "Chhungkua Hriatrengna: chhungkaw thlalak hriat lar takte hmang rawh. (TODO: human review)",
+    "npcTipPattern": "Daan Ngaihtuahna: ngun takin en la, a danglam thlang rawh. (TODO: human review)",
+    "Pattern Focus: look carefully and choose the shape that is different.": "Daan Ngaihtuahna: ngun takin en la, a danglam thlang rawh. (TODO: human review)",
+    "npcTipRoutine": "Ni Tin Dan Hriatna: thingpui, damdawi leh chawte an indawt danin rem rawh. (TODO: human review)",
+    "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.": "Ni Tin Dan Hriatna: thingpui, damdawi leh chawte an indawt danin rem rawh. (TODO: human review)",
+    "npcTipSur": "Sur-Smaran: thluk ngaithla la, a ri inmil tum rawh. (TODO: human review)",
+    "Sur-Smaran: listen to the melody and play the matching notes.": "Sur-Smaran: thluk ngaithla la, a ri inmil tum rawh. (TODO: human review)",
+    "npcTipFestivals": "Kut Hrang Hrang: kan kut hlutakte chanchin chhang rawh. (TODO: human review)",
+    "Regional Festivals: answer questions about our cherished cultural festivals.": "Kut Hrang Hrang: kan kut hlutakte chanchin chhang rawh. (TODO: human review)",
+    "npcTipReminders": "Hriattirna hian damdawi, tui, thiltih leh inhmukhawmah a pui thei che. (TODO: human review)",
+    "Reminders can help with medicines, water, activities, and appointments.": "Hriattirna hian damdawi, tui, thiltih leh inhmukhawmah a pui thei che. (TODO: human review)",
+    "npcTipProgress": "I hmasawnna hian i thiltih zawh tawhte a entir. (TODO: human review)",
+    "Your progress shows completed activities and gentle performance trends.": "I hmasawnna hian i thiltih zawh tawhte a entir. (TODO: human review)",
+
+    "listen": "Ngaihna",
+    "reminders": "Hre rengna",
+    "back": "Kir leh",
+    "selectRegionLabel": "🌏 Region Thlang rawh:",
+    "allRegionsOption": "All Regions / Whole India",
+    "listenQuestion": "🔊 Sngap rawh",
+    "switchToWriteMode": "✍️ Write Answer Mode",
+    "switchToOptionMode": "🔘 Option Mode",
+    "writeAnswerLabel": "I jawhna ziak rawh:",
+    "restartGame": "↻ Restart Round",
+    "addReminder": "Add reminder",
+    "complete": "Complete",
+    "delete": "Delete",
+    "noReminders": "No reminders yet.",
+    "save": "Save reminder",
+    "medicine": "Medicine",
+    "hydration": "Hydration",
+    "activity": "Activity",
+    "appointment": "Appointment",
+    "language": "Language",
+    "offlineSaved": "Saved safely on this device. It will sync when online.",
+    "startNow": "Start now",
+    "guardianAccess": "Guardian access",
+    "howItHelps": "How it helps",
+    "playerSpace": "PLAYER SPACE",
+    "readyToPlay": "Ready to play?",
+    "startPlaying": "Start playing",
+    "tryGuest": "Try as a guest",
+    "welcomeBack": "Welcome back",
+    "yourName": "Your name",
+    "continueActivities": "Continue to activities",
+    "myProgress": "My progress",
+    "chooseActivity": "Choose an activity",
+    "playActivity": "Play activity",
+    "backHome": "Back to home",
+    "gamesPlayed": "Games played",
+    "averageAccuracy": "Average accuracy",
+    "gameHistory": "Game History",
+    "progressByActivity": "Progress by activity",
+    "loading": "Loading...",
+    "noGames": "No games played yet.",
+    "completeActivityProgress": "Complete an activity to see game-by-game progress.",
+    "unableProgress": "Unable to load progress.",
+    "players": "Players",
+    "addPlayer": "Add a player",
+    "playerName": "Player name",
+    "createPlayer": "Create player",
+    "logOut": "Log out",
+    "refresh": "Refresh",
+    "enterName": "Please enter the name created by your guardian.",
+    "unableToStart": "Unable to start right now.",
+    "chooseDifferent": "Choose the different shape.",
+    "wellDone": "Well done!",
+    "tryNextPattern": "That one matches. Let us try the next pattern.",
+    "activityComplete": "Activity complete.",
+    "nextLevel": "Next level",
+    "watchSequence": "Watch the sequence…",
+    "enterSequence": "Enter the numbers in the same order. Take your time.",
+    "enterNumbersFirst": "Please enter the numbers first.",
+    "correctSequence": "Correct sequence! Well done.",
+    "sequenceWas": "The sequence was",
+    "reminderSaved": "Reminder saved.",
+    "reminderDeleted": "Reminder deleted.",
+    "reminderComplete": "Reminder marked complete.",
+    "deleteReminderConfirm": "Delete this reminder?",
+    "offlineReminders": "Unable to load reminders while offline.",
+    "chooseFirst": "Choose what happens first, then continue in order.",
+    "routinePlaced": "You placed",
+    "of": "of",
+    "stepsInOrder": "steps in order.",
+    "nextLevelIs": "Your next level is",
+    "home": "Home",
+    "or": "or",
+    "login": "Log in",
+    "createAccount": "Create account",
+    "guardianSpace": "GUARDIAN SPACE",
+    "guardianDashboard": "GUARDIAN DASHBOARD",
+    "supportProgress": "Support their progress, with clarity.",
+    "guardianIntro": "One calm place to follow every player’s activity and achievements.",
+    "secureCode": "We’ll send a secure code to your Gmail.",
+    "gmailAddress": "Gmail address",
+    "sendCode": "Send verification code",
+    "verificationCode": "6-digit verification code",
+    "verifyLogin": "Verify and log in",
+    "resendCode": "Resend code",
+    "createAccountIntro": "No password to remember. Sign in safely with Gmail OTP.",
+    "fullName": "Your full name",
+    "verifyCreate": "Verify and create account",
+    "dashboardGreeting": "Good to see you,",
+    "dashboardIntro": "Here is the latest activity across your players.",
+    "progressRecords": "Progress records",
+    "performanceIntro": "Performance and recent activities in one view.",
+    "playersLogin": "Players use only their name to log in.",
+    "optional": "optional",
+    "loadingProgress": "Loading progress…",
+    "loginName": "Login:",
+    "games": "games",
+    "aiInsight": "AI activity insight",
+    "activityInsight": "Activity insight will appear after a few sessions.",
+    "noPlayers": "No players yet. Add a player to start following their progress.",
+    "observationIntro": "Save a short real-life context note for this player.",
+    "goodMood": "Good mood",
+    "seemedTired": "Seemed tired",
+    "neededHelp": "Needed help",
+    "forgotRoutine": "Forgot routine",
+    "moreEngaged": "More engaged than usual",
+    "observationExample": "For example: Needed help starting an activity today.",
+    "chooseObservation": "Choose one observation option first.",
+    "careAlert": "Care alert:",
+    "couldNotLoad": "Could not load progress.",
+    "couldNotSaveObservation": "Could not save the observation.",
+    "couldNotPrepareSummary": "Could not prepare the care summary.",
+    "couldNotDownloadSummary": "Could not download the care summary.",
+    "sessionExpired": "Your session expired. Please log in again.",
+    "somethingWrong": "Something went wrong. Please try again.",
+    "playerLogin": "PLAYER SPACE",
+    "playerIntro": "Take your time. Enter the name your guardian created for you.",
+    "passwordNote": "There is no password to remember.",
+    "exampleMeera": "For example, Meera",
+    "activityProgress": "Your Activity Progress",
+    "activityAcross": "Your activity across all SMARAN games.",
+    "guestSetupFailed": "Guest setup failed",
+    "cognitiveActivity": "COGNITIVE ACTIVITY",
+    "startRoutine": "Start routine",
+    "checkOrder": "Check my order",
+    "writeSequence": "Write your number sequence",
+    "exampleSequence": "Example: 123",
+    "watchFirst": "Watch first. The writing space will open automatically when it is your turn.",
+    "clear": "Clear",
+    "checkAnswer": "Check my answer",
+    "patternIntro": "Look carefully and choose the shape that is different.",
+    "visualIntro": "Remember the pictures and find their pairs.",
+    "rememberPictures": "Remember the pictures!",
+    "findPictures": "Find the matching pictures!",
+    "gameSaveFailed": "Game finished, but result could not be saved.",
+    "memoryActivities": "MEMORY ACTIVITIES",
+    "gamesIntro": "Take your time. Every completed round is saved to your progress record.",
+    "memoryMatch": "MEMORY MATCH",
+    "findPairs": "Find matching picture pairs.",
+    "orderFocus": "ORDER & FOCUS",
+    "repeatSequence": "Remember and repeat the number sequence.",
+    "familiarFaces": "FAMILIAR FACES",
+    "familyIntro": "Add loved ones and play with their photos.",
+    "attentionPatterns": "ATTENTION & PATTERNS",
+    "findDifferent": "Find the shape that does not match.",
+    "familiarRoutines": "FAMILIAR ROUTINES",
+    "routineIntro": "Put familiar moments of the day in order.",
+    "dailyIntro": "Put familiar moments of the day in order. Take your time; there is no rush.",
+    "routineNote": "Routines can be different in every home. These gentle examples include tea, meals, family, and everyday care.",
+    "sequenceGuide": "Watch the numbers. Then type them in the same order.",
+    "visualGuide": "Remember the pictures and find their pairs.",
+    "patternGuide": "Look carefully and choose the shape that is different.",
+    "startWhenReady": "Press Start when you feel ready.",
+    "inactivityReminder": "Gentle nudge: Ready to try a quick activity?",
+    "dailyReminders": "Daily reminders",
+    "remindersIntro": "A simple list for medicines, water, activities, and appointments.",
+    "whatRemember": "What would you like to remember?",
+    "exampleReminder": "For example: Take morning medicine",
+    "reminderType": "Reminder type",
+    "dateTime": "Date and time",
+    "backToActivities": "← Back to activities",
+    "recentPerformance": "Recent performance",
+    "culturalRegion": "Cultural Region",
+    "customRoutineBuilder": "Custom Routine Builder",
+    "customRoutineIntro": "Set custom daily events & prompts for NPC voice companion.",
+    "routineTitle": "Routine Title",
+    "routineTitleExample": "e.g. Take BP Medicine",
+    "routineTime": "Time Slot",
+    "routineTimeExample": "e.g. 10:00 AM",
+    "saveCustomRoutine": "Save Custom Routine",
+    "heroEyebrow": "A GENTLE DAILY COMPANION",
+    "heroTitle": "A little help for every day.",
+    "heroDesc": "Simple activities to support memory, routine and confidence — at your own pace.",
+    "heroStone": "Small Steps Brighter Days",
+    "stayActive": "Stay Active",
+    "feelConnected": "Feel Connected",
+    "seeProgress": "See Progress",
+    "everyMemoryMatters": "Because every memory matters.",
+    "chooseSpace": "CHOOSE YOUR SPACE",
+    "howUseSmaran": "How would you like to use SMARAN?",
+    "imPlayer": "I'm a Player",
+    "playerCardDesc": "Play simple activities and keep your mind active.",
+    "startAsPlayer": "Start as Player →",
+    "imGuardian": "I'm a Guardian",
+    "guardianCardDesc": "View progress, support daily routine and stay connected.",
+    "guardianAccessCard": "Guardian Access →",
+    "howItHelpsEyebrow": "HOW SMARAN HELPS",
+    "gentlePractice": "Gentle practice, meaningful support.",
+    "supportsMemory": "Supports memory",
+    "supportsMemoryDesc": "Simple activities like picture matching and sequence recall.",
+    "encouragesAttention": "Encourages attention",
+    "encouragesAttentionDesc": "Short, enjoyable tasks that help focus.",
+    "buildsConnection": "Builds connection",
+    "buildsConnectionDesc": "Play with familiar faces and routines.",
+    "tracksProgress": "Tracks progress",
+    "tracksProgressDesc": "Guardians can see activity and progress over time.",
+    "footerText": "Small activities. A brighter tomorrow.",
+    "whatCallYou": "What should we call you?",
+    "playerDialogSub": "Enter the name your guardian created, or start a guest activity.",
+    "retroNostalgia": "70s-80s RETRO NOSTALGIA",
+    "surSmaranTitle": "Sur-Smaran",
+    "surSmaranIntro": "Listen to iconic tunes & match classic melodies.",
+    "regionalHeritage": "REGIONAL HERITAGE",
+    "regionalFestivals": "Regional Festivals",
+    "festivalsIntro": "Recall traditions of Bihu, Durga Puja, & Shad Suk Mynsiem.",
+    "memoryTag": "Memory",
+    "orderTag": "Order",
+    "familyTag": "Family",
+    "patternTag": "Pattern",
+    "routineTag": "Routine",
+    "musicTag": "Music",
+    "cultureTag": "Culture",
+    "reminiscenceTherapy": "REMINISCENCE THERAPY",
+    "surSmaranHeader": "Sur-Smaran (70s–80s Music Memory)",
+    "surSmaranDesc": "Listen to retro melodies and identify iconic singers & tunes from the golden era of Indian music.",
+    "playRetroMelody": "Play Retro Melody",
+    "audioHint": "Click the button to listen to the retro melody chime.",
+    "nextMelody": "Next Melody →",
+    "culturalReminiscence": "CULTURAL REMINISCENCE",
+    "regionalFestivalsHeader": "Regional Festivals Recall",
+    "regionalFestivalsDesc": "Connect cherished traditions, seasonal celebrations, and cultural heritage across Assam, Bengal, Meghalaya, and India.",
+    "nextFestival": "Next Festival →",
+    "score": "Score",
+    "level": "Level",
+    "round": "Round",
+    "moves": "Chetdan",
+    "time": "Hun",
+    "option1": "Option 1",
+    "option2": "Option 2",
+    "option3": "Option 3",
+    "option4": "Option 4",
+    "correctFeedback": "✓ A dik e! A va tha em.",
+    "tryAgainFeedback": "✗ A tha e! A dawtleh i ti ang.",
+    "nextQuestion": "Zawhna dawtleh →",
+    "whichWasShown": "Eng thil nge tarlan a nih?",
+    "whichIsNext": "A dawtleh chu eng nge ni?",
+    "routineQuestion": "A dawtleh atan eng nge tha ber?",
+    "whoIsThisPerson": "Tunge a nih?",
+    "whatRelationship": "Eng nge in inlaichinna?",
+    "voiceCommandHelp": "Sawi rawh: Tan rawh, Option 1, Option 2, Sawi nawn, emaw Home",
+    "voiceCommandOn": "🎤 Tawng: Ngaithla mek",
+    "voiceCommandOff": "🎤 Tawng: Off",
+    "voiceUnsupported": "Browser-ah aw hriat theihna a awm lo.",
+    "speechSpeed": "Tawng ran zawng",
+    "testVoice": "Aw chhinna",
+    "pause": "Chawl rih",
+    "resume": "Chhunzawm rawh",
+    "takeABreak": "Chawl hahdam rawh ☕",
+    "practiceRound": "Inzirna round",
+    "close": "Khar rawh",
+    "hidePhotos": "Hide Photos",
+    "managePhotos": "Manage Photos",
+    "photoPrivacy": "Photos are kept private on this device.",
+    "whoIsThis": "Who is this?",
+    "find": "Find",
+    "relationship": "Relationship",
+    "nameMatch": "Name match",
+    "pressStart": "Press Start when you feel ready.",
+    "father": "Pa",
+    "mother": "Nu",
+    "son": "Fapa",
+    "daughter": "Fanu",
+    "brother": "Unaupa",
+    "sister": "Unaunu",
+    "grandfather": "Pu",
+    "grandmother": "Pi",
+    "grandson": "Tu mipa",
+    "granddaughter": "Tu hmeichhia",
+    "spouse": "Kawppui",
+    "friend": "Thian",
+    "caregiver": "Enkawltu",
+    // TODO: human review for NE language precision
+    "overviewTab": "Tlangpui Thlirna",
+    "progressTab": "Hmasawnna & Zirchianna",
+    "safeZoneMapTab": "Hmun Him Map",
+    "routinesTab": "Nitin Kalhmang & Hriattirna",
+    "playersTab": "Mite & Chhungkua",
+    "dailyActivityAnalysis": "Nitin thiltih zirchianna",
+    "activitiesCompleted": "Thiltih zawh tawh zat",
+    "careSummaryReportTitle": "SMARAN Enkawltu Tlangpui Hriattirna",
+    "playerLabel": "Infiamtu",
+    "periodLabel": "Hun Chhung",
+    "averageAccuracyLabel": "Diktak Chawhrual",
+    "remindersCompletedLabel": "Hriattirna zawh tawhte",
+    "dateSessionsScoreAccuracyHeader": "Ni, Hun hman zat, Hmuh zat, Dik zat",
+    "activitySessionsAvgBestAccuracyHeader": "Thiltih, Hun hman zat, Hmuh chawhrual, Hmuh sang ber, Dik zat",
+    "medicalDisclaimer": "He hriattirna hian thiltih chauh a chhinchhiah. Doctor thuchhuah a ni lo.",
+    "progressReportTitle": "SMARAN Hmasawnna Report",
+    "generatedLabel": "Siam hun",
+    "combinedProgress14Days": "Hmasawnna zawng zawng (Ni 14 kalta)",
+    "totalSessionsLabel": "Hun hman zawng zawng",
+    "overallAvgAccuracyLabel": "Diktak chawhrual pumpui",
+    "completedSessionSingle": "hun zawh tawh",
+    "completedSessionsPlural": "hun zawh tawhte",
+    "avgPts": "mark chawhrual",
+    "gameGraphsEmpty": "Thiltih pakhat tal ti zo rawh lehkha graph hmuh theih nan.",
+  },
+  "Bodo": {
+    "npcCompanionTap": "स्मरण लोगो। रायलायनो थु। (TODO: human review)",
+    "SMARAN companion. Tap to talk.": "स्मरण लोगो। रायलायनो थु। (TODO: human review)",
+    "npcGuideHelp": "स्मरण दैदेनगिरि। हेफाजाबनि थाखाय थु। (TODO: human review)",
+    "SMARAN guide. Tap for help.": "स्मरण दैदेनगिरि। हेफाजाबनि थाखाय थु। (TODO: human review)",
+    "npcUnmute": "रां ओंखारहो (TODO: human review)",
+    "Unmute guide voice": "रां ओंखारहो (TODO: human review)",
+    "npcMute": "रां बन्द खालाम (TODO: human review)",
+    "Mute guide voice": "रां बन्द खालाम (TODO: human review)",
+    "npcGreeting": "खुलुमबाय! आं नोंनि स्मरण लोगो। दिनै नों मा खालामनो लुबैयो? (TODO: human review)",
+    "Hello! I am your SMARAN companion. What would you like to do today?": "खुलुमबाय! आं नोंनि स्मरण लोगो। दिनै नों मा खालामनो लुबैयो? (TODO: human review)",
+    "npcTipHome": "स्मरणआव बरायबाय। गोरलै सानफ्रोमबोनि हाबा जायनो दा जाग्रो थु। (TODO: human review)",
+    "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.": "स्मरणआव बरायबाय। गोरलै सानफ्रोमबोनि हाबा जायनो दा जाग्रो थु। (TODO: human review)",
+    "npcTipPlayer": "नोंनि मुं लिर, बेनि उनाव हाबायाव थां। नों आलासि महरैबो गेलेनो हागौ। (TODO: human review)",
+    "Enter your name, then tap Continue to activities. You can also try as a guest.": "नोंनि मुं लिर, बेनि उनाव हाबायाव थां। नों आलासि महरैबो गेलेनो हागौ। (TODO: human review)",
+    "npcTipGuardian": "सामलायगिरि जायगाया नोंखौ हाबा, गोसोखांथि आरो दावगानाय नायनो हेफाजाब होयो। (TODO: human review)",
+    "Guardian space helps you follow activity, reminders, and gentle progress insights.": "सामलायगिरि जायगाया नोंखौ हाबा, गोसोखांथि आरो दावगानाय नायनो हेफाजाब होयो। (TODO: human review)",
+    "npcTipGames": "गेलेनो मोनसे गेलेमु सायख'। सम ला; जोबनाय मोनफ्रोमबो बाहागोआ नोंनि दावगानायाव दोनथुम जायो। (TODO: human review)",
+    "Choose a game to play. Take your time; every completed round is saved to your progress.": "गेलेनो मोनसे गेलेमु सायख'। सम ला; जोबनाय मोनफ्रोमबो बाहागोआ नोंनि दावगानायाव दोनथुम जायो। (TODO: human review)",
+    "npcTipVisual": "नोजोर गोसोखांथि: सावगारिफोरखौ गोसोआव लाखि, बेनि उनाव जोरा दिहुन। (TODO: human review)",
+    "Visual Memory: remember the pictures, then find each matching pair.": "नोजोर गोसोखांथि: सावगारिफोरखौ गोसोआव लाखि, बेनि उनाव जोरा दिहुन। (TODO: human review)",
+    "npcTipSequence": "फारि गोसोखांथि: अनजिमाफोरखौ मोजाङै नाय, बेनि उनाव फारियै हो। (TODO: human review)",
+    "Sequence Recall: watch the numbers, then repeat them in the same order.": "फारि गोसोखांथि: अनजिमाफोरखौ मोजाङै नाय, बेनि उनाव फारियै हो। (TODO: human review)",
+    "npcTipFamily": "नखर गोसोखांथि: नखरनि सावगारिजों गोसोआव लाखिनाय खालाम। (TODO: human review)",
+    "Family Memory: use familiar family photos to make memory practice feel personal.": "नखर गोसोखांथि: नखरनि सावगारिजों गोसोआव लाखिनाय खालाम। (TODO: human review)",
+    "npcTipPattern": "नुथाय गोसोहोनाय: मोजाङै नाय आरो जुदा महरखौ सायख'। (TODO: human review)",
+    "Pattern Focus: look carefully and choose the shape that is different.": "नुथाय गोसोहोनाय: मोजाङै नाय आरो जुदा महरखौ सायख'। (TODO: human review)",
+    "npcTipRoutine": "सानफ्रोमबोनि फारि गोसोखांथि: साहा, मुलुग आरो ओंखामखौ फारियै साजाय। (TODO: human review)",
+    "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.": "सानफ्रोमबोनि फारि गोसोखांथि: साहा, मुलुग आरो ओंखामखौ फारियै साजाय। (TODO: human review)",
+    "npcTipSur": "सुर-स्मरण: सुर खोनासं आरो मान्नाय सुर दाम। (TODO: human review)",
+    "Sur-Smaran: listen to the melody and play the matching notes.": "सुर-स्मरण: सुर खोनासं आरो मान्नाय सुर दाम। (TODO: human review)",
+    "npcTipFestivals": "ओनसोलारि फोरबो: जोंनि मोजां मोननाय हारिमुआरि फोरबोनि सोंथि सों। (TODO: human review)",
+    "Regional Festivals: answer questions about our cherished cultural festivals.": "ओनसोलारि फोरबो: जोंनि मोजां मोननाय हारिमुआरि फोरबोनि सोंथि सों। (TODO: human review)",
+    "npcTipReminders": "गोसोखांथिया मुलुग, दै, हाबा आरो लोगो हमनायाव हेफाजाब होयो। (TODO: human review)",
+    "Reminders can help with medicines, water, activities, and appointments.": "गोसोखांथिया मुलुग, दै, हाबा आरो लोगो हमनायाव हेफाजाब होयो। (TODO: human review)",
+    "npcTipProgress": "नोंनि दावगानाया जोबनाय हाबा आरो दावगानाय दिन्थियो। (TODO: human review)",
+    "Your progress shows completed activities and gentle performance trends.": "नोंनि दावगानाया जोबनाय हाबा आरो दावगानाय दिन्थियो। (TODO: human review)",
+
+    "listen": "खोनासंबो",
+    "reminders": "गोसोखांफैनाइ",
+    "back": "फैफिननाइ",
+    "selectRegionLabel": "🌏 जायगा सायख':",
+    "allRegionsOption": "गौबौ जायगा / भारत",
+    "listenQuestion": "🔊 सोंनाइ खोनासं",
+    "switchToWriteMode": "✍️ फिननाइ लिरनाइ मोद",
+    "switchToOptionMode": "🔘 सायख'नाइ मोद",
+    "writeAnswerLabel": "नोंनि फिननाइ लिर एबा बुं:",
+    "restartGame": "↻ फिन जागाय",
+    "addReminder": "रिमाइंडर जोड़ें",
+    "complete": "पूरा करें",
+    "delete": "हटाएं",
+    "noReminders": "अभी कोई रिमाइंडर नहीं है।",
+    "save": "रिमाइंडर सहेजें",
+    "medicine": "दवा",
+    "hydration": "पानी",
+    "activity": "गतिविधि",
+    "appointment": "मुलाकात",
+    "language": "भाषा",
+    "offlineSaved": "आपकी जानकारी सुरक्षित है। ऑनलाइन होने पर सिंक होगी।",
+    "startNow": "अभी शुरू करें",
+    "guardianAccess": "अभिभावक प्रवेश",
+    "howItHelps": "यह कैसे मदद करता है",
+    "playerSpace": "खिलाड़ी स्थान",
+    "readyToPlay": "खेलने के लिए तैयार हैं?",
+    "startPlaying": "खेलना शुरू करें",
+    "tryGuest": "अतिथि के रूप में प्रयास करें",
+    "welcomeBack": "वापसी पर स्वागत है",
+    "yourName": "आपका नाम",
+    "continueActivities": "गतिविधियों पर जाएँ",
+    "myProgress": "मेरी प्रगति",
+    "chooseActivity": "गतिविधि चुनें",
+    "playActivity": "गतिविधि खेलें",
+    "backHome": "होम पर जाएँ",
+    "gamesPlayed": "खेले गए खेल",
+    "averageAccuracy": "औसत सटीकता",
+    "gameHistory": "खेल इतिहास",
+    "progressByActivity": "गतिविधि अनुसार प्रगति",
+    "loading": "लोड हो रहा है...",
+    "noGames": "अभी कोई खेल नहीं खेला गया।",
+    "completeActivityProgress": "खेल-दर-खेल प्रगति देखने के लिए एक गतिविधि पूरी करें।",
+    "unableProgress": "प्रगति लोड नहीं हो सकी।",
+    "players": "खिलाड़ी",
+    "addPlayer": "खिलाड़ी जोड़ें",
+    "playerName": "खिलाड़ी का नाम",
+    "createPlayer": "खिलाड़ी बनाएँ",
+    "logOut": "लॉग आउट",
+    "refresh": "रीफ़्रेश",
+    "enterName": "कृपया अपने अभिभावक द्वारा बनाया गया नाम लिखें।",
+    "unableToStart": "अभी शुरू नहीं हो सका।",
+    "chooseDifferent": "अलग आकृति चुनें।",
+    "wellDone": "बहुत अच्छा!",
+    "tryNextPattern": "यह दूसरी आकृतियों जैसा है। अगला पैटर्न आज़माएँ।",
+    "activityComplete": "गतिविधि पूरी हुई।",
+    "nextLevel": "अगला स्तर",
+    "watchSequence": "क्रम देखें…",
+    "enterSequence": "संख्याएँ उसी क्रम में लिखें। आराम से करें।",
+    "enterNumbersFirst": "पहले संख्याएँ लिखें।",
+    "correctSequence": "सही क्रम! बहुत अच्छा।",
+    "sequenceWas": "क्रम था",
+    "reminderSaved": "रिमाइंडर सहेजा गया।",
+    "reminderDeleted": "रिमाइंडर हटाया गया।",
+    "reminderComplete": "रिमाइंडर पूरा हुआ।",
+    "deleteReminderConfirm": "क्या यह रिमाइंडर हटाएँ?",
+    "offlineReminders": "ऑफ़लाइन होने पर रिमाइंडर लोड नहीं हो सके।",
+    "chooseFirst": "पहले होने वाला काम चुनें, फिर क्रम जारी रखें।",
+    "routinePlaced": "आपने",
+    "of": "में से",
+    "stepsInOrder": "कदम सही क्रम में रखे।",
+    "nextLevelIs": "आपका अगला स्तर है",
+    "home": "होम",
+    "or": "या",
+    "login": "लॉग इन",
+    "createAccount": "खाता बनाएँ",
+    "guardianSpace": "अभिभावक स्थान",
+    "guardianDashboard": "अभिभावक डैशबोर्ड",
+    "supportProgress": "उनकी प्रगति को स्पष्टता से सहारा दें।",
+    "guardianIntro": "हर खिलाड़ी की गतिविधि और उपलब्धियों को देखने की एक शांत जगह।",
+    "secureCode": "हम आपके Gmail पर सुरक्षित कोड भेजेंगे।",
+    "gmailAddress": "Gmail पता",
+    "sendCode": "सत्यापन कोड भेजें",
+    "verificationCode": "6-अंकीय सत्यापन कोड",
+    "verifyLogin": "सत्यापित करें और लॉग इन करें",
+    "resendCode": "कोड फिर भेजें",
+    "createAccountIntro": "याद रखने के लिए कोई पासवर्ड नहीं। Gmail OTP से सुरक्षित साइन इन करें।",
+    "fullName": "आपका पूरा नाम",
+    "verifyCreate": "सत्यापित करें और खाता बनाएँ",
+    "dashboardGreeting": "आपको देखकर अच्छा लगा,",
+    "dashboardIntro": "यहाँ आपके खिलाड़ियों की नवीनतम गतिविधि है।",
+    "progressRecords": "प्रगति रिकॉर्ड",
+    "performanceIntro": "एक जगह प्रदर्शन और हाल की गतिविधियाँ।",
+    "playersLogin": "खिलाड़ी केवल अपने नाम से लॉग इन करते हैं।",
+    "optional": "वैकल्पिक",
+    "loadingProgress": "प्रगति लोड हो रही है…",
+    "loginName": "लॉगिन:",
+    "games": "खेल",
+    "aiInsight": "AI गतिविधि जानकारी",
+    "activityInsight": "कुछ सत्रों के बाद गतिविधि जानकारी दिखाई देगी।",
+    "noPlayers": "अभी कोई खिलाड़ी नहीं। प्रगति देखने के लिए खिलाड़ी जोड़ें।",
+    "observationIntro": "इस खिलाड़ी के लिए वास्तविक जीवन का छोटा संदर्भ नोट सहेजें।",
+    "goodMood": "अच्छा मूड",
+    "seemedTired": "थके हुए लगे",
+    "neededHelp": "मदद चाहिए थी",
+    "forgotRoutine": "दिनचर्या भूल गए",
+    "moreEngaged": "सामान्य से अधिक जुड़े हुए",
+    "observationExample": "उदाहरण: आज गतिविधि शुरू करने में मदद चाहिए थी।",
+    "chooseObservation": "पहले एक अवलोकन विकल्प चुनें।",
+    "careAlert": "देखभाल चेतावनी:",
+    "couldNotLoad": "प्रगति लोड नहीं हो सकी।",
+    "couldNotSaveObservation": "अवलोकन सहेजा नहीं जा सका।",
+    "couldNotPrepareSummary": "देखभाल सारांश तैयार नहीं हो सका।",
+    "couldNotDownloadSummary": "सारांश डाउनलोड नहीं हो सका।",
+    "sessionExpired": "आपका सत्र समाप्त हो गया। कृपया फिर लॉग इन करें।",
+    "somethingWrong": "कुछ गलत हुआ। फिर प्रयास करें।",
+    "playerLogin": "खिलाड़ी स्थान",
+    "playerIntro": "आराम से करें। अपने अभिभावक द्वारा बनाया नाम लिखें।",
+    "passwordNote": "याद रखने के लिए कोई पासवर्ड नहीं है।",
+    "exampleMeera": "उदाहरण, मीरा",
+    "activityProgress": "आपकी गतिविधि प्रगति",
+    "activityAcross": "सभी SMARAN खेलों में आपकी गतिविधि।",
+    "guestSetupFailed": "अतिथि सेटअप विफल हुआ",
+    "cognitiveActivity": "मानसिक गतिविधि",
+    "startRoutine": "दिनचर्या शुरू करें",
+    "checkOrder": "मेरा क्रम जाँचें",
+    "writeSequence": "अपना संख्या क्रम लिखें",
+    "exampleSequence": "उदाहरण: 123",
+    "watchFirst": "पहले देखें। आपकी बारी आने पर लिखने की जगह खुलेगी।",
+    "clear": "साफ़ करें",
+    "checkAnswer": "मेरा उत्तर जाँचें",
+    "patternIntro": "ध्यान से देखें और अलग आकृति चुनें।",
+    "visualIntro": "तस्वीरें याद रखें और उनके जोड़े खोजें।",
+    "rememberPictures": "तस्वीरें याद रखें!",
+    "findPictures": "मिलती तस्वीरें खोजें!",
+    "gameSaveFailed": "खेल पूरा हुआ, पर परिणाम सहेजा नहीं जा सका।",
+    "memoryActivities": "स्मृति गतिविधियाँ",
+    "gamesIntro": "आराम से करें। हर पूरा राउंड आपकी प्रगति में सहेजा जाता है।",
+    "memoryMatch": "स्मृति मिलान",
+    "findPairs": "मिलती तस्वीरों के जोड़े खोजें।",
+    "orderFocus": "क्रम और ध्यान",
+    "repeatSequence": "संख्या क्रम याद रखें और दोहराएँ।",
+    "familiarFaces": "परिचित चेहरे",
+    "familyIntro": "प्रियजनों को जोड़ें और उनकी तस्वीरों से खेलें।",
+    "attentionPatterns": "ध्यान और पैटर्न",
+    "findDifferent": "वह आकृति खोजें जो मेल नहीं खाती।",
+    "familiarRoutines": "परिचित दिनचर्याएँ",
+    "routineIntro": "दिन के परिचित पलों को क्रम में रखें।",
+    "dailyIntro": "दिन के परिचित पलों को क्रम में रखें। आराम से करें; कोई जल्दी नहीं है।",
+    "routineNote": "हर घर की दिनचर्या अलग हो सकती है। इन उदाहरणों में चाय, भोजन, परिवार और रोज़ की देखभाल शामिल है।",
+    "sequenceGuide": "संख्याएँ देखें। फिर उन्हें उसी क्रम में लिखें।",
+    "visualGuide": "तस्वीरें याद रखें और उनके जोड़े खोजें।",
+    "patternGuide": "ध्यान से देखें और अलग आकृति चुनें।",
+    "startWhenReady": "तैयार होने पर शुरू दबाएँ।",
+    "inactivityReminder": "हल्का स्मरण: क्या आप एक छोटी गतिविधि के लिए तैयार हैं?",
+    "dailyReminders": "दैनिक रिमाइंडर",
+    "remindersIntro": "दवा, पानी, गतिविधियों और अपॉइंटमेंट की एक सरल सूची।",
+    "whatRemember": "आप क्या याद रखना चाहते हैं?",
+    "exampleReminder": "उदाहरण: सुबह की दवा लें",
+    "reminderType": "रिमाइंडर प्रकार",
+    "dateTime": "दिनांक और समय",
+    "backToActivities": "← गतिविधियों पर वापस जाएँ",
+    "recentPerformance": "हाल का प्रदर्शन",
+    "culturalRegion": "सांस्कृतिक क्षेत्र",
+    "customRoutineBuilder": "कस्टम रूटीन बिल्डर",
+    "customRoutineIntro": "एनपीसी आवाज साथी के लिए कस्टम दैनिक कार्यक्रम निर्धारित करें।",
+    "routineTitle": "रूटीन शीर्षक",
+    "routineTitleExample": "उदा. बीपी दवा लें",
+    "routineTime": "समय सीमा",
+    "routineTimeExample": "उदा. सुबह 10:00 बजे",
+    "saveCustomRoutine": "कस्टम रूटीन सहेजें",
+    "heroEyebrow": "एक सौम्य दैनिक साथी",
+    "heroTitle": "हर दिन के लिए थोड़ी सी मदद।",
+    "heroDesc": "अपनी गति से स्मृति, दिनचर्या और आत्मविश्वास का समर्थन करने वाली सरल गतिविधियाँ।",
+    "heroStone": "छोटे कदम उज्ज्वल दिन",
+    "stayActive": "सक्रिय रहें",
+    "feelConnected": "जुड़े रहें",
+    "seeProgress": "प्रगति देखें",
+    "everyMemoryMatters": "क्योंकि हर याद मायने रखती है।",
+    "chooseSpace": "अपना स्थान चुनें",
+    "howUseSmaran": "आप SMARAN का उपयोग कैसे करना चाहेंगे?",
+    "imPlayer": "मैं एक खिलाड़ी हूँ",
+    "playerCardDesc": "सरल गतिविधियाँ खेलें और अपने दिमाग को सक्रिय रखें।",
+    "startAsPlayer": "खिलाड़ी के रूप में शुरू करें →",
+    "imGuardian": "मैं एक अभिभावक हूँ",
+    "guardianCardDesc": "प्रगति देखें, दैनिक दिनचर्या का समर्थन करें और जुड़े रहें।",
+    "guardianAccessCard": "अभिभावक प्रवेश →",
+    "howItHelpsEyebrow": "स्मरण कैसे मदद करता है",
+    "gentlePractice": "सौम्य अभ्यास, सार्थक समर्थन।",
+    "supportsMemory": "स्मृति का समर्थन करता है",
+    "supportsMemoryDesc": "चित्र मिलान और क्रम स्मरण जैसी सरल गतिविधियाँ।",
+    "encouragesAttention": "ध्यान को बढ़ावा देता है",
+    "encouragesAttentionDesc": "छोटे, सुखद कार्य जो ध्यान केंद्रित करने में मदद करते हैं।",
+    "buildsConnection": "संबंध बनाता है",
+    "buildsConnectionDesc": "परिचित चेहरों और दिनचर्या के साथ खेलें।",
+    "tracksProgress": "प्रगति को ट्रैक करता है",
+    "tracksProgressDesc": "अभिभावक समय के साथ गतिविधि और प्रगति देख सकते हैं।",
+    "footerText": "छोटी गतिविधियाँ। एक उज्ज्वल कल।",
+    "whatCallYou": "हम आपको क्या कहें?",
+    "playerDialogSub": "अपने अभिभावक द्वारा बनाया गया नाम दर्ज करें, या अतिथि गतिविधि शुरू करें।",
+    "retroNostalgia": "70-80 के दशक का संगीतमय सफर",
+    "surSmaranTitle": "सुर-स्मरण",
+    "surSmaranIntro": "सदाबहार धुनें सुनें और क्लासिक संगीत का मिलान करें।",
+    "regionalHeritage": "क्षेत्रीय विरासत",
+    "regionalFestivals": "क्षेत्रीय त्योहार",
+    "festivalsIntro": "बिहू, दुर्गा पूजा और शाद सुक मायन्सिएम की परंपराओं को याद करें।",
+    "memoryTag": "स्मृति",
+    "orderTag": "क्रम",
+    "familyTag": "परिवार",
+    "patternTag": "पैटर्न",
+    "routineTag": "दिनचर्या",
+    "musicTag": "संगीत",
+    "cultureTag": "संस्कृति",
+    "reminiscenceTherapy": "संस्मरण थेरेपी",
+    "surSmaranHeader": "सुर-स्मरण (70-80 दशक संगीत स्मरण)",
+    "surSmaranDesc": "रेट्रो धुनें सुनें और भारतीय संगीत के स्वर्ण युग के गायकों और धुनों को पहचानें।",
+    "playRetroMelody": "रेट्रो धुन बजाएं",
+    "audioHint": "रेट्रो धुन सुनने के लिए बटन पर क्लिक करें।",
+    "nextMelody": "अगला त्योहार →",
+    "culturalReminiscence": "सांस्कृतिक संस्मरण",
+    "regionalFestivalsHeader": "क्षेत्रीय त्योहार स्मरण",
+    "regionalFestivalsDesc": "असम, बंगाल, मेघालय और भारत की परंपराओं और त्योहारों से जुड़ें।",
+    "nextFestival": "अगला त्योहार →",
+    "score": "अनथाइ",
+    "level": "थाखो",
+    "round": "गेब",
+    "moves": "गांखो",
+    "time": "सम",
+    "option1": "सायख'नाइ १",
+    "option2": "सायख'नाइ २",
+    "option3": "सायख'नाइ ३",
+    "option4": "सायख'नाइ ४",
+    "correctFeedback": "✓ गेबें! जोबोद मोजां।",
+    "tryAgainFeedback": "✗ मोजां नाजानाइ! फै गाबनि नाय।",
+    "nextQuestion": "उननि सोंनाइ →",
+    "whichWasShown": "बबे सिन दिन्थिनाय जादोंमोन?",
+    "whichIsNext": "उननि फारिया बबे?",
+    "routineQuestion": "बेनि उननि मोजां हाबाया बबे?",
+    "whoIsThisPerson": "बे सुबुङा सोर?",
+    "whatRelationship": "नोंजों बेनि मा सोमोन्दो?",
+    "voiceCommandHelp": "बुं: जागाय, सायख'नाइ १, सायख'नाइ २, फिन बुं, एबा न'",
+    "voiceCommandOn": "🎤 राव: खोनासं दं",
+    "voiceCommandOff": "🎤 राव: बन्द",
+    "voiceUnsupported": "बे ब्राउजाराव राव सिन दिन्थिनाय गैया।",
+    "speechSpeed": "राव गोख्रैथि",
+    "testVoice": "राव आनजाद",
+    "pause": "थाथ'हो",
+    "resume": "लांदों",
+    "takeABreak": "जिराय ☕",
+    "practiceRound": "सोलोंनाय गेब",
+    "close": "बन्द खालाम",
+    "hidePhotos": "फ़ोटो छिपाएँ",
+    "managePhotos": "फ़ोटो प्रबंधित करें",
+    "photoPrivacy": "फ़ोटो केवल इस डिवाइस पर सुरक्षित रहती हैं।",
+    "whoIsThis": "यह कौन हैं?",
+    "find": "खोजें",
+    "relationship": "रिश्ता",
+    "nameMatch": "नाम मिलान",
+    "pressStart": "तैयार होने पर शुरू दबाएँ।",
+    "father": "आफा",
+    "mother": "आइ",
+    "son": "फिसाला",
+    "daughter": "फिसाजो",
+    "brother": "बिदा/फंबाय",
+    "sister": "बिब'/फंबायजो",
+    "grandfather": "आबौ",
+    "grandmother": "आबै",
+    "grandson": "उसु फिसाला",
+    "granddaughter": "उसु फिसाजो",
+    "spouse": "बिसि/गोहो",
+    "friend": "लोगो",
+    "caregiver": "हेफाजाबगिरि",
+    // TODO: human review for NE language precision
+    "overviewTab": "गुवारै नायदिंनाय",
+    "progressTab": "जौगानाय आरो बिजिरनाय",
+    "safeZoneMapTab": "रैखाथि जायगानि नक्सा",
+    "routinesTab": "सनि हाबा आरो गोसोखां होनाय",
+    "playersTab": "गेलेग्रा आरो नखर",
+    "dailyActivityAnalysis": "सानफ्रोमबोनि हाबानि बिजिरनाय",
+    "activitiesCompleted": "जोबनाय हाबाफोर",
+    "careSummaryReportTitle": "स्मरण सामलायग्रानि जतन गुवारै",
+    "playerLabel": "गेलेग्रा",
+    "periodLabel": "सम",
+    "averageAccuracyLabel": "सरासनस्रा थारथि",
+    "remindersCompletedLabel": "जोबनाय गोसोखां होनायफोर",
+    "dateSessionsScoreAccuracyHeader": "अक्ट', बाहागो, नम्बर, थारथि",
+    "activitySessionsAvgBestAccuracyHeader": "हाबा, बाहागो, सरासनस्रा नम्बर, जोबोर मोजां, थारथि",
+    "medicalDisclaimer": "बे गुवारै खौरांआ हाबाफोरखौल' दोनथुमदों। बेयो फाहामथाय बिजिरनाय नङा।",
+    "progressReportTitle": "स्मरण जौगानाय फोरमायथि",
+    "generatedLabel": "दानिफ्राय",
+    "combinedProgress14Days": "जयै जौगानाय (थांनाय १४ सान)",
+    "totalSessionsLabel": "गासै बाहागो",
+    "overallAvgAccuracyLabel": "गासै सरासनस्रा थारथि",
+    "completedSessionSingle": "जोबनाय बाहागो",
+    "completedSessionsPlural": "जोबनाय बाहागोफोर",
+    "avgPts": "सरासनस्रा नम्बर",
+    "gameGraphsEmpty": "गेलेमु ग्राफ नायनो मोनसे हाबा जोबथार हो।",
+  },
+  "Nagamese": {
+    "npcCompanionTap": "SMARAN sathi. Kotha koribole dababi. (TODO: human review)",
+    "SMARAN companion. Tap to talk.": "SMARAN sathi. Kotha koribole dababi. (TODO: human review)",
+    "npcGuideHelp": "SMARAN modotdar. Modot karone dababi. (TODO: human review)",
+    "SMARAN guide. Tap for help.": "SMARAN modotdar. Modot karone dababi. (TODO: human review)",
+    "npcUnmute": "Awaz khulibi (TODO: human review)",
+    "Unmute guide voice": "Awaz khulibi (TODO: human review)",
+    "npcMute": "Awaz bondh koribi (TODO: human review)",
+    "Mute guide voice": "Awaz bondh koribi (TODO: human review)",
+    "npcGreeting": "Namaste! Ami apnar SMARAN sathi ase. Aji apuni ki koribole mon ase? (TODO: human review)",
+    "Hello! I am your SMARAN companion. What would you like to do today?": "Namaste! Ami apnar SMARAN sathi ase. Aji apuni ki koribole mon ase? (TODO: human review)",
+    "npcTipHome": "SMARAN te swagotom. Aji laga kaam suru koribole Aji suru koribi dababi. (TODO: human review)",
+    "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.": "SMARAN te swagotom. Aji laga kaam suru koribole Aji suru koribi dababi. (TODO: human review)",
+    "npcTipPlayer": "Apnar naam likhibi, tar piche kaam te jabi. Apuni mehmaan hisabte bi try koribo pare. (TODO: human review)",
+    "Enter your name, then tap Continue to activities. You can also try as a guest.": "Apnar naam likhibi, tar piche kaam te jabi. Apuni mehmaan hisabte bi try koribo pare. (TODO: human review)",
+    "npcTipGuardian": "Guardian jaka apnake kaam, yaad dila aru bhal progress sabole modot kore. (TODO: human review)",
+    "Guardian space helps you follow activity, reminders, and gentle progress insights.": "Guardian jaka apnake kaam, yaad dila aru bhal progress sabole modot kore. (TODO: human review)",
+    "npcTipGames": "Khelibole ekta game chunibi. Somoy lobi; sob sesh kora game progress te save thakibo. (TODO: human review)",
+    "Choose a game to play. Take your time; every completed round is saved to your progress.": "Khelibole ekta game chunibi. Somoy lobi; sob sesh kora game progress te save thakibo. (TODO: human review)",
+    "npcTipVisual": "Photo Yaad: photobur yaad rakhabi, aru mil thaka jora bicharibi. (TODO: human review)",
+    "Visual Memory: remember the pictures, then find each matching pair.": "Photo Yaad: photobur yaad rakhabi, aru mil thaka jora bicharibi. (TODO: human review)",
+    "npcTipSequence": "Number Yaad: numberbur bhal pora sabo, tar piche eki order te repeat koribi. (TODO: human review)",
+    "Sequence Recall: watch the numbers, then repeat them in the same order.": "Number Yaad: numberbur bhal pora sabo, tar piche eki order te repeat koribi. (TODO: human review)",
+    "npcTipFamily": "Poriyal Yaad: ghor laga photo logot practice koribi apun lagibo. (TODO: human review)",
+    "Family Memory: use familiar family photos to make memory practice feel personal.": "Poriyal Yaad: ghor laga photo logot practice koribi apun lagibo. (TODO: human review)",
+    "npcTipPattern": "Dhyan Lagabi: bhal pora sabo aru alag thaka shape chunibi. (TODO: human review)",
+    "Pattern Focus: look carefully and choose the shape that is different.": "Dhyan Lagabi: bhal pora sabo aru alag thaka shape chunibi. (TODO: human review)",
+    "npcTipRoutine": "Roj laga Niyom: cha, dawa aru khana sob niyomte milabi. (TODO: human review)",
+    "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.": "Roj laga Niyom: cha, dawa aru khana sob niyomte milabi. (TODO: human review)",
+    "npcTipSur": "Sur-Smaran: sur sunibi aru eki sur bajabi. (TODO: human review)",
+    "Sur-Smaran: listen to the melody and play the matching notes.": "Sur-Smaran: sur sunibi aru eki sur bajabi. (TODO: human review)",
+    "npcTipFestivals": "Amalaga Utsav: aam laga porob khan laga jawab dibi. (TODO: human review)",
+    "Regional Festivals: answer questions about our cherished cultural festivals.": "Amalaga Utsav: aam laga porob khan laga jawab dibi. (TODO: human review)",
+    "npcTipReminders": "Yaad dila dawa, pani, kaam aru daktar logot milibole modot kore. (TODO: human review)",
+    "Reminders can help with medicines, water, activities, and appointments.": "Yaad dila dawa, pani, kaam aru daktar logot milibole modot kore. (TODO: human review)",
+    "npcTipProgress": "Apnar progress te pura kora kaam aru bhal howa sabo paribo. (TODO: human review)",
+    "Your progress shows completed activities and gentle performance trends.": "Apnar progress te pura kora kaam aru bhal howa sabo paribo. (TODO: human review)",
+
+    "listen": "Huni lobi",
+    "reminders": "Yaad kora",
+    "back": "Wapas",
+    "selectRegionLabel": "🌏 Region Chuno:",
+    "allRegionsOption": "Sob Region / Puro India",
+    "listenQuestion": "🔊 Sawaal huni lobi",
+    "switchToWriteMode": "✍️ Answer Likhibo Mode",
+    "switchToOptionMode": "🔘 Option Chuno Mode",
+    "writeAnswerLabel": "Apne lagaa answer likhibi:",
+    "restartGame": "↻ Restart Round",
+    "English": "en-IN",
+    "Hindi": "hi-IN",
+    "Assamese": "as-IN",
+    "Bengali": "bn-IN",
+    "Khasi": "en",
+    "Manipuri": "mni-IN",
+    "Mizo": "lus-IN",
+    "Bodo": "brx-IN",
+    "Nagamese": "nag-IN",
+    "accent": "#3b5998",
+    "soft": "#edf1f8",
+    "motif": "✷",
+    "addReminder": "Add reminder",
+    "complete": "Complete",
+    "delete": "Delete",
+    "noReminders": "No reminders yet.",
+    "save": "Save reminder",
+    "medicine": "Medicine",
+    "hydration": "Hydration",
+    "activity": "Activity",
+    "appointment": "Appointment",
+    "language": "Language",
+    "offlineSaved": "Saved safely on this device. It will sync when online.",
+    "startNow": "Start now",
+    "guardianAccess": "Guardian access",
+    "howItHelps": "How it helps",
+    "playerSpace": "PLAYER SPACE",
+    "readyToPlay": "Ready to play?",
+    "startPlaying": "Start playing",
+    "tryGuest": "Try as a guest",
+    "welcomeBack": "Welcome back",
+    "yourName": "Your name",
+    "continueActivities": "Continue to activities",
+    "myProgress": "My progress",
+    "chooseActivity": "Choose an activity",
+    "playActivity": "Play activity",
+    "backHome": "Back to home",
+    "gamesPlayed": "Games played",
+    "averageAccuracy": "Average accuracy",
+    "gameHistory": "Game History",
+    "progressByActivity": "Progress by activity",
+    "loading": "Loading...",
+    "noGames": "No games played yet.",
+    "completeActivityProgress": "Complete an activity to see game-by-game progress.",
+    "unableProgress": "Unable to load progress.",
+    "players": "Players",
+    "addPlayer": "Add a player",
+    "playerName": "Player name",
+    "createPlayer": "Create player",
+    "logOut": "Log out",
+    "refresh": "Refresh",
+    "enterName": "Please enter the name created by your guardian.",
+    "unableToStart": "Unable to start right now.",
+    "chooseDifferent": "Choose the different shape.",
+    "wellDone": "Well done!",
+    "tryNextPattern": "That one matches. Let us try the next pattern.",
+    "activityComplete": "Activity complete.",
+    "nextLevel": "Next level",
+    "watchSequence": "Watch the sequence…",
+    "enterSequence": "Enter the numbers in the same order. Take your time.",
+    "enterNumbersFirst": "Please enter the numbers first.",
+    "correctSequence": "Correct sequence! Well done.",
+    "sequenceWas": "The sequence was",
+    "reminderSaved": "Reminder saved.",
+    "reminderDeleted": "Reminder deleted.",
+    "reminderComplete": "Reminder marked complete.",
+    "deleteReminderConfirm": "Delete this reminder?",
+    "offlineReminders": "Unable to load reminders while offline.",
+    "chooseFirst": "Choose what happens first, then continue in order.",
+    "routinePlaced": "You placed",
+    "of": "of",
+    "stepsInOrder": "steps in order.",
+    "nextLevelIs": "Your next level is",
+    "home": "Home",
+    "or": "or",
+    "login": "Log in",
+    "createAccount": "Create account",
+    "guardianSpace": "GUARDIAN SPACE",
+    "guardianDashboard": "GUARDIAN DASHBOARD",
+    "supportProgress": "Support their progress, with clarity.",
+    "guardianIntro": "One calm place to follow every player’s activity and achievements.",
+    "secureCode": "We’ll send a secure code to your Gmail.",
+    "gmailAddress": "Gmail address",
+    "sendCode": "Send verification code",
+    "verificationCode": "6-digit verification code",
+    "verifyLogin": "Verify and log in",
+    "resendCode": "Resend code",
+    "createAccountIntro": "No password to remember. Sign in safely with Gmail OTP.",
+    "fullName": "Your full name",
+    "verifyCreate": "Verify and create account",
+    "dashboardGreeting": "Good to see you,",
+    "dashboardIntro": "Here is the latest activity across your players.",
+    "progressRecords": "Progress records",
+    "performanceIntro": "Performance and recent activities in one view.",
+    "playersLogin": "Players use only their name to log in.",
+    "optional": "optional",
+    "loadingProgress": "Loading progress…",
+    "loginName": "Login:",
+    "games": "games",
+    "aiInsight": "AI activity insight",
+    "activityInsight": "Activity insight will appear after a few sessions.",
+    "noPlayers": "No players yet. Add a player to start following their progress.",
+    "observationIntro": "Save a short real-life context note for this player.",
+    "goodMood": "Good mood",
+    "seemedTired": "Seemed tired",
+    "neededHelp": "Needed help",
+    "forgotRoutine": "Forgot routine",
+    "moreEngaged": "More engaged than usual",
+    "observationExample": "For example: Needed help starting an activity today.",
+    "chooseObservation": "Choose one observation option first.",
+    "careAlert": "Care alert:",
+    "couldNotLoad": "Could not load progress.",
+    "couldNotSaveObservation": "Could not save the observation.",
+    "couldNotPrepareSummary": "Could not prepare the care summary.",
+    "couldNotDownloadSummary": "Could not download the care summary.",
+    "sessionExpired": "Your session expired. Please log in again.",
+    "somethingWrong": "Something went wrong. Please try again.",
+    "playerLogin": "PLAYER SPACE",
+    "playerIntro": "Take your time. Enter the name your guardian created for you.",
+    "passwordNote": "There is no password to remember.",
+    "exampleMeera": "For example, Meera",
+    "activityProgress": "Your Activity Progress",
+    "activityAcross": "Your activity across all SMARAN games.",
+    "guestSetupFailed": "Guest setup failed",
+    "cognitiveActivity": "COGNITIVE ACTIVITY",
+    "startRoutine": "Start routine",
+    "checkOrder": "Check my order",
+    "writeSequence": "Write your number sequence",
+    "exampleSequence": "Example: 123",
+    "watchFirst": "Watch first. The writing space will open automatically when it is your turn.",
+    "clear": "Clear",
+    "checkAnswer": "Check my answer",
+    "patternIntro": "Look carefully and choose the shape that is different.",
+    "visualIntro": "Remember the pictures and find their pairs.",
+    "rememberPictures": "Remember the pictures!",
+    "findPictures": "Find the matching pictures!",
+    "gameSaveFailed": "Game finished, but result could not be saved.",
+    "memoryActivities": "MEMORY ACTIVITIES",
+    "gamesIntro": "Take your time. Every completed round is saved to your progress record.",
+    "memoryMatch": "MEMORY MATCH",
+    "findPairs": "Find matching picture pairs.",
+    "orderFocus": "ORDER & FOCUS",
+    "repeatSequence": "Remember and repeat the number sequence.",
+    "familiarFaces": "FAMILIAR FACES",
+    "familyIntro": "Add loved ones and play with their photos.",
+    "attentionPatterns": "ATTENTION & PATTERNS",
+    "findDifferent": "Find the shape that does not match.",
+    "familiarRoutines": "FAMILIAR ROUTINES",
+    "routineIntro": "Put familiar moments of the day in order.",
+    "dailyIntro": "Put familiar moments of the day in order. Take your time; there is no rush.",
+    "routineNote": "Routines can be different in every home. These gentle examples include tea, meals, family, and everyday care.",
+    "sequenceGuide": "Watch the numbers. Then type them in the same order.",
+    "visualGuide": "Remember the pictures and find their pairs.",
+    "patternGuide": "Look carefully and choose the shape that is different.",
+    "startWhenReady": "Press Start when you feel ready.",
+    "inactivityReminder": "Gentle nudge: Ready to try a quick activity?",
+    "dailyReminders": "Daily reminders",
+    "remindersIntro": "A simple list for medicines, water, activities, and appointments.",
+    "whatRemember": "What would you like to remember?",
+    "exampleReminder": "For example: Take morning medicine",
+    "reminderType": "Reminder type",
+    "dateTime": "Date and time",
+    "backToActivities": "← Back to activities",
+    "recentPerformance": "Recent performance",
+    "culturalRegion": "Cultural Region",
+    "customRoutineBuilder": "Custom Routine Builder",
+    "customRoutineIntro": "Set custom daily events & prompts for NPC voice companion.",
+    "routineTitle": "Routine Title",
+    "routineTitleExample": "e.g. Take BP Medicine",
+    "routineTime": "Time Slot",
+    "routineTimeExample": "e.g. 10:00 AM",
+    "saveCustomRoutine": "Save Custom Routine",
+    "heroEyebrow": "A GENTLE DAILY COMPANION",
+    "heroTitle": "A little help for every day.",
+    "heroDesc": "Simple activities to support memory, routine and confidence — at your own pace.",
+    "heroStone": "Small Steps Brighter Days",
+    "stayActive": "Stay Active",
+    "feelConnected": "Feel Connected",
+    "seeProgress": "See Progress",
+    "everyMemoryMatters": "Because every memory matters.",
+    "chooseSpace": "CHOOSE YOUR SPACE",
+    "howUseSmaran": "How would you like to use SMARAN?",
+    "imPlayer": "I'm a Player",
+    "playerCardDesc": "Play simple activities and keep your mind active.",
+    "startAsPlayer": "Start as Player →",
+    "imGuardian": "I'm a Guardian",
+    "guardianCardDesc": "View progress, support daily routine and stay connected.",
+    "guardianAccessCard": "Guardian Access →",
+    "howItHelpsEyebrow": "HOW SMARAN HELPS",
+    "gentlePractice": "Gentle practice, meaningful support.",
+    "supportsMemory": "Supports memory",
+    "supportsMemoryDesc": "Simple activities like picture matching and sequence recall.",
+    "encouragesAttention": "Encourages attention",
+    "encouragesAttentionDesc": "Short, enjoyable tasks that help focus.",
+    "buildsConnection": "Builds connection",
+    "buildsConnectionDesc": "Play with familiar faces and routines.",
+    "tracksProgress": "Tracks progress",
+    "tracksProgressDesc": "Guardians can see activity and progress over time.",
+    "footerText": "Small activities. A brighter tomorrow.",
+    "whatCallYou": "What should we call you?",
+    "playerDialogSub": "Enter the name your guardian created, or start a guest activity.",
+    "retroNostalgia": "70s-80s RETRO NOSTALGIA",
+    "surSmaranTitle": "Sur-Smaran",
+    "surSmaranIntro": "Listen to iconic tunes & match classic melodies.",
+    "regionalHeritage": "REGIONAL HERITAGE",
+    "regionalFestivals": "Regional Festivals",
+    "festivalsIntro": "Recall traditions of Bihu, Durga Puja, & Shad Suk Mynsiem.",
+    "memoryTag": "Memory",
+    "orderTag": "Order",
+    "familyTag": "Family",
+    "patternTag": "Pattern",
+    "routineTag": "Routine",
+    "musicTag": "Music",
+    "cultureTag": "Culture",
+    "reminiscenceTherapy": "REMINISCENCE THERAPY",
+    "surSmaranHeader": "Sur-Smaran (70s–80s Music Memory)",
+    "surSmaranDesc": "Listen to retro melodies and identify iconic singers & tunes from the golden era of Indian music.",
+    "playRetroMelody": "Play Retro Melody",
+    "audioHint": "Click the button to listen to the retro melody chime.",
+    "nextMelody": "Next Melody →",
+    "culturalReminiscence": "CULTURAL REMINISCENCE",
+    "regionalFestivalsHeader": "Regional Festivals Recall",
+    "regionalFestivalsDesc": "Connect cherished traditions, seasonal celebrations, and cultural heritage across Assam, Bengal, Meghalaya, and India.",
+    "nextFestival": "Next Festival →",
+    "score": "Number",
+    "level": "Level",
+    "round": "Round",
+    "moves": "Move",
+    "time": "Time",
+    "option1": "Option 1",
+    "option2": "Option 2",
+    "option3": "Option 3",
+    "option4": "Option 4",
+    "correctFeedback": "✓ Thik asey! Bhal asey.",
+    "tryAgainFeedback": "✗ Koshish toh bhal thakise! Aaru ekbar try koribi.",
+    "nextQuestion": "Aro sawaal →",
+    "whichWasShown": "Kun tu chobi dikhaise?",
+    "whichIsNext": "Next tu ki ahibo?",
+    "routineQuestion": "Etu pichete ki koribo lage?",
+    "whoIsThisPerson": "Etu manu kun asey?",
+    "whatRelationship": "Etu manu laga relation ki asey?",
+    "voiceCommandHelp": "Kobi: Shuru, Option 1, Option 2, Aaru kobi, ya Home",
+    "voiceCommandOn": "🎤 Awaz: Huni asey",
+    "voiceCommandOff": "🎤 Awaz: Off",
+    "voiceUnsupported": "Etu browser te awaz buja feature nai.",
+    "speechSpeed": "Awaz speed",
+    "testVoice": "Awaz test",
+    "pause": "Rukhibi",
+    "resume": "Aage barhibi",
+    "takeABreak": "Ektukh aaram lobi ☕",
+    "practiceRound": "Practice round",
+    "close": "Bondho koribi",
+    "hidePhotos": "Hide Photos",
+    "managePhotos": "Manage Photos",
+    "photoPrivacy": "Photos are kept private on this device.",
+    "whoIsThis": "Who is this?",
+    "find": "Find",
+    "relationship": "Relationship",
+    "nameMatch": "Name match",
+    "pressStart": "Press Start when you feel ready.",
+    "father": "Deuta",
+    "mother": "Mataji",
+    "son": "Beta",
+    "daughter": "Beti",
+    "brother": "Bhai",
+    "sister": "Bohin",
+    "grandfather": "Dadaji",
+    "grandmother": "Dadiji",
+    "grandson": "Nati",
+    "granddaughter": "Natini",
+    "spouse": "Sathi",
+    "friend": "Dost",
+    "caregiver": "Caregiver",
+    // TODO: human review for NE language precision
+    "overviewTab": "Overview",
+    "progressTab": "Progress aura Analysis",
+    "safeZoneMapTab": "Safe Zone Map",
+    "routinesTab": "Daily Kaam aura Reminder",
+    "playersTab": "Players aura Family",
+    "dailyActivityAnalysis": "Daily activity analysis",
+    "activitiesCompleted": "Kaam khotom kora",
+    "careSummaryReportTitle": "SMARAN Guardian Care Summary",
+    "playerLabel": "Player",
+    "periodLabel": "Time",
+    "averageAccuracyLabel": "Average accuracy",
+    "remindersCompletedLabel": "Khotom kora reminders",
+    "dateSessionsScoreAccuracyHeader": "Date, Sessions, Score, Accuracy",
+    "activitySessionsAvgBestAccuracyHeader": "Activity, Sessions, Average score, Best score, Accuracy",
+    "medicalDisclaimer": "Etu summary toh khali activity record kore. Medical report nohoi.",
+    "progressReportTitle": "SMARAN Progress Report",
+    "generatedLabel": "Banishey",
+    "combinedProgress14Days": "Sob mili kina progress (last 14 days)",
+    "totalSessionsLabel": "Total sessions",
+    "overallAvgAccuracyLabel": "Overall average accuracy",
+    "completedSessionSingle": "khotom kora session",
+    "completedSessionsPlural": "khotom kora sessions",
+    "avgPts": "avg marks",
+    "gameGraphsEmpty": "Game graph sabole ektok kaam khotom koribi.",
+  }
+};
 
   const languageCodes = {
-    English: "en-IN", Hindi: "hi-IN", Assamese: "as-IN", Bengali: "bn-IN",
-    Khasi: "en", Manipuri: "mni-IN", Mizo: "lus-IN", Bodo: "brx-IN", Nagamese: "nag-IN"
+    English: "en-IN",
+    Hindi: "hi-IN",
+    Assamese: "as-IN",
+    Bengali: "bn-IN",
+    Khasi: "en-IN",
+    Nepali: "ne-NP",
+    Bodo: "brx-IN",
+    Manipuri: "mni-IN",
+    Mizo: "lus-IN",
+    Nagamese: "en-IN"
   };
 
-  const voiceFallbacks = Object.freeze({
-    English: ["en-IN", "en-US", "en-GB"],
-    Hindi: ["hi-IN", "hi"],
-    Assamese: ["as-IN", "as", "bn-IN", "bn", "hi-IN", "en-IN"],
-    Bengali: ["bn-IN", "bn", "hi-IN", "en-IN"],
-    Khasi: ["en-IN", "en", "hi-IN"],
-    Manipuri: ["mni-IN", "bn-IN", "hi-IN", "en-IN"],
-    Mizo: ["lus-IN", "en-IN", "hi-IN"],
-    Bodo: ["brx-IN", "hi-IN", "bn-IN", "as-IN", "en-IN"],
-    Nagamese: ["nag-IN", "hi-IN", "as-IN", "bn-IN", "en-IN"]
-  });
+  const languageScripts = {
+    English: "latin",
+    Hindi: "devanagari",
+    Assamese: "bengali",
+    Bengali: "bengali",
+    Khasi: "latin",
+    Nepali: "devanagari",
+    Bodo: "devanagari",
+    Manipuri: "meetei",
+    Mizo: "latin",
+    Nagamese: "latin"
+  };
 
   const regionalThemes = Object.freeze({
     English: { accent: "#167660", soft: "#e8f3ed", motif: "✦" },
@@ -342,46 +3396,62 @@
     Assamese: { accent: "#7c4c9d", soft: "#f3eafa", motif: "✿" },
     Bengali: { accent: "#b64058", soft: "#fff0f2", motif: "❋" },
     Khasi: { accent: "#2f7481", soft: "#e7f4f5", motif: "◈" },
+    Nepali: { accent: "#a33a3a", soft: "#fbeeed", motif: "☸" },
+    Bodo: { accent: "#8c591c", soft: "#faf2e8", motif: "✵" },
     Manipuri: { accent: "#c2593f", soft: "#fdf0ec", motif: "❖" },
     Mizo: { accent: "#267b54", soft: "#eaf6f0", motif: "✦" },
-    Bodo: { accent: "#8c591c", soft: "#faf2e8", motif: "✵" },
     Nagamese: { accent: "#3b5998", soft: "#edf1f8", motif: "✷" }
   });
 
-  const romanTransliterations = {
-    Assamese: {
-      "শুনক": "Shunok", "সোঁৱৰণী": "Soowaroni", "পিছলৈ": "Picholoi", "সোঁৱৰণী যোগ কৰক": "Soowaroni jog korok",
-      "সম্পূৰ্ণ": "Xampurna", "আঁতৰাওক": "Aatoraok", "সোঁৱৰণী সাঁচক": "Soowaroni xaanchok", "ঔষধ": "Oukhadh",
-      "পানী": "Paani", "কাৰ্যকলাপ": "Karyakolap", "সাক্ষাৎ": "Xakxat", "ভাষা": "Bhasha"
-    },
-    Bengali: {
-      "শুনুন": "Shunun", "অনুস্মারক": "Anusmarok", "ফিরুন": "Phirun", "অনুস্মারক যোগ করুন": "Anusmarok songrokkhon",
-      "সম্পন্ন": "Somponno", "মুছুন": "Muchhun", "ওষুধ": "Oshudh", "পানি": "Paani", "কার্যকলাপ": "Karyokrom"
-    }
-  };
+  const voiceFallbacks = Object.freeze({
+    English: ["en-IN", "en-GB", "en-US", "en"],
+    Hindi: ["hi-IN", "hi"],
+    Assamese: ["as-IN", "as", "bn-IN", "bn", "hi-IN", "en-IN"],
+    Bengali: ["bn-IN", "bn", "hi-IN", "en-IN"],
+    Khasi: ["en-IN", "en", "hi-IN"],
+    Nepali: ["ne-NP", "ne", "hi-IN", "en-IN"],
+    Bodo: ["brx-IN", "hi-IN", "bn-IN", "as-IN", "en-IN"],
+    Manipuri: ["mni-IN", "bn-IN", "hi-IN", "en-IN"],
+    Mizo: ["lus-IN", "en-IN", "hi-IN"],
+    Nagamese: ["nag-IN", "hi-IN", "en-IN"]
+  });
 
-  function transliterateToPhonetic(text, lang) {
-    if (!text) return "";
-    const map = romanTransliterations[lang] || {};
-    if (map[text]) return map[text];
-    return text;
-  }
-
-  const speechTranslations = {
-    English: { "SMARAN guide. Tap for help.": "SMARAN guide. Tap for help." },
-    Hindi: { "SMARAN guide. Tap for help.": "स्मरण मार्गदर्शक। सहायता के लिए दबाएँ।" },
-    Assamese: { "SMARAN guide. Tap for help.": "স্মৰণ সহায়ক। সহায়ৰ বাবে টিপক।" },
-    Bengali: { "SMARAN guide. Tap for help.": "স্মরণ সহায়ক। সাহায্যের জন্য চাপুন।" }
-  };
-
+  // State Management
   let voices = [];
   let hasUserInteracted = false;
   let queuedAutoNarration = null;
+  let recognitionInstance = null;
+  let isListening = false;
+  let activeGameHandlers = null;
+
+  function language() {
+    return localStorage.getItem("smaran_language") || localStorage.getItem("language") || "English";
+  }
+
+  function isVoiceEnabled() {
+    return localStorage.getItem("smaran_voice_enabled") !== "false";
+  }
+
+  function getSpeechRate() {
+    return parseFloat(localStorage.getItem("smaran_speech_rate") || "0.88");
+  }
+
+  function t(key) {
+    if (!key) return "";
+    const lang = language();
+    const langDict = dictionary[lang] || dictionary.English;
+    if (langDict && langDict[key] !== undefined) return langDict[key];
+    if (dictionary.English && dictionary.English[key] !== undefined) return dictionary.English[key];
+    return key;
+  }
 
   function refreshVoices() {
-    voices = "speechSynthesis" in window ? window.speechSynthesis.getVoices() : [];
+    if ("speechSynthesis" in window) {
+      voices = window.speechSynthesis.getVoices();
+    }
     updateVoiceStatus();
   }
+
   if ("speechSynthesis" in window) {
     window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
     window.speechSynthesis.onvoiceschanged = refreshVoices;
@@ -397,22 +3467,38 @@
       speak(text);
     }
   }
-  ["click", "keydown", "touchstart"].forEach(evt => window.addEventListener(evt, setUserInteraction, { once: true, capture: true, passive: evt === "touchstart" }));
+  ["click", "keydown", "touchstart"].forEach(evt =>
+    window.addEventListener(evt, setUserInteraction, { once: true, capture: true, passive: evt === "touchstart" })
+  );
 
-  function language() { return localStorage.getItem("smaran_language") || "English"; }
-  function t(key) {
-    const lang = language();
-    const langDict = dictionary[lang] || dictionary.English;
-    return langDict[key] || dictionary.English[key] || key;
-  }
+  function applyLanguage(lang) {
+    if (lang && dictionary[lang]) {
+      localStorage.setItem("smaran_language", lang);
+      localStorage.setItem("language", lang);
+    }
+    const currentLang = language();
+    const code = languageCodes[currentLang] || "en-IN";
+    const script = languageScripts[currentLang] || "latin";
 
-  function updateVoiceStatus(state, detail) {
-    const value = state || ("speechSynthesis" in window && voices.length ? "Voice: On" : "Voice: Unavailable");
-    document.querySelectorAll(".smaran-voice-status").forEach(el => {
-      el.textContent = value; el.title = detail || value;
-      el.setAttribute("aria-label", detail ? `${value}. ${detail}` : value);
-      el.dataset.voiceState = state === "Voice: Off" ? "off" : value.includes("Unavailable") ? "unavailable" : "on";
-    });
+    document.documentElement.lang = code.split("-")[0];
+    document.documentElement.dataset.script = script;
+    document.documentElement.dataset.language = currentLang;
+
+    // Apply font variables and regional styles
+    applyRegionalTheme();
+    translateNode(document);
+    syncAllLanguageDropdowns();
+    refreshVoices();
+
+    // If speech recognition is active, update recognition language
+    if (recognitionInstance && isListening) {
+      try {
+        recognitionInstance.lang = code;
+      } catch (e) {}
+    }
+
+    // Broadcast change to games and dynamic components
+    window.dispatchEvent(new CustomEvent("smaran-language", { detail: { language: currentLang } }));
   }
 
   function applyRegionalTheme() {
@@ -421,20 +3507,6 @@
     document.documentElement.style.setProperty("--smaran-regional-accent", theme.accent);
     document.documentElement.style.setProperty("--smaran-regional-soft", theme.soft);
     document.documentElement.style.setProperty("--smaran-regional-motif", `"${theme.motif}"`);
-  }
-
-  function syncAllLanguageDropdowns() {
-    const currentLang = language();
-    document.querySelectorAll(".language-select, #language select, select.language-select, select#language").forEach(select => {
-      if (select && select.value !== currentLang) select.value = currentLang;
-    });
-  }
-
-  function applyLanguage() {
-    document.documentElement.lang = languageCodes[language()] || "en";
-    applyRegionalTheme();
-    translateNode(document);
-    syncAllLanguageDropdowns();
   }
 
   function translateNode(root) {
@@ -446,6 +3518,13 @@
       if (el.dataset.i18nPlaceholder) el.placeholder = t(el.dataset.i18nPlaceholder);
       if (el.dataset.i18nAriaLabel) el.setAttribute("aria-label", t(el.dataset.i18nAriaLabel));
       if (el.dataset.i18nTitle) el.title = t(el.dataset.i18nTitle);
+    });
+  }
+
+  function syncAllLanguageDropdowns() {
+    const currentLang = language();
+    document.querySelectorAll(".language-select, #language select, select.language-select, select#language").forEach(select => {
+      if (select && select.value !== currentLang) select.value = currentLang;
     });
   }
 
@@ -464,39 +3543,98 @@
     }
     select.value = language();
     select.addEventListener("change", () => {
-      localStorage.setItem("smaran_language", select.value);
-      applyLanguage();
-      window.dispatchEvent(new Event("smaran-language"));
+      applyLanguage(select.value);
     });
-  }
-
-  function speechText(text) {
-    const lang = language();
-    const map = speechTranslations[lang] || {};
-    if (map[text]) return map[text];
-    return t(text) || text;
   }
 
   function matchingVoice() {
     const curLang = language();
-    const lang = (languageCodes[curLang] || "en").toLowerCase();
-    const base = lang.split("-")[0];
-    const exact = voices.find(voice => voice.lang.toLowerCase() === lang);
-    if (exact) return { voice: exact, source: "exact language" };
-    const baseMatch = voices.find(voice => voice.lang.toLowerCase().split("-")[0] === base);
-    if (baseMatch) return { voice: baseMatch, source: "same language family" };
-    const related = voiceFallbacks[curLang] || [];
-    for (const fallback of related) {
-      const fallbackBase = fallback.toLowerCase().split("-")[0];
-      const voice = voices.find(item => item.lang.toLowerCase() === fallback.toLowerCase())
-        || voices.find(item => item.lang.toLowerCase().split("-")[0] === fallbackBase);
-      if (voice) return { voice, source: `related-language fallback (${voice.lang})` };
+    const reqCode = (languageCodes[curLang] || "en-IN").toLowerCase();
+    const baseCode = reqCode.split("-")[0];
+
+    if (!voices.length && "speechSynthesis" in window) {
+      voices = window.speechSynthesis.getVoices();
     }
-    const defaultVoice = voices.find(voice => voice.default) || voices[0];
-    return defaultVoice ? { voice: defaultVoice, source: `device fallback (${defaultVoice.lang})` } : null;
+
+    const exact = voices.find(v => v.lang.toLowerCase() === reqCode);
+    if (exact) return { voice: exact, source: "exact" };
+
+    const baseMatch = voices.find(v => v.lang.toLowerCase().split("-")[0] === baseCode);
+    if (baseMatch) return { voice: baseMatch, source: "regional-base" };
+
+    const fallbacks = voiceFallbacks[curLang] || [];
+    for (const fb of fallbacks) {
+      const fbVoice = voices.find(v => v.lang.toLowerCase() === fb.toLowerCase() || v.lang.toLowerCase().startsWith(fb.toLowerCase()));
+      if (fbVoice) return { voice: fbVoice, source: "family-fallback" };
+    }
+
+    const defaultVoice = voices.find(v => v.default) || voices[0];
+    return defaultVoice ? { voice: defaultVoice, source: "device-default" } : null;
+  }
+
+
+  const romanTransliterations = {
+    Assamese: {
+      "শুনক": "Shunok", "সোঁৱৰণী": "Soowaroni", "পিছলৈ": "Picholoi", "সোঁৱৰণী যোগ কৰক": "Soowaroni jog korok",
+      "সম্পূৰ্ণ": "Xampurna", "আঁতৰাওক": "Aatoraok", "সোঁৱৰণী সাঁচক": "Soowaroni xaanchok", "ঔষধ": "Oukhadh",
+      "পানী": "Paani", "কাৰ্যকলাপ": "Karyakolap", "সাক্ষাৎ": "Xakxat", "ভাষা": "Bhasha", "স্মৰণ": "Smaran",
+      "নমস্কাৰ": "Namaskar", "খেল": "Khel", "সহায়ক": "Xohayok"
+    },
+    Bengali: {
+      "শুনুন": "Shunun", "অনুস্মারক": "Anusmarok", "ফিরুন": "Phirun", "অনুস্মারক যোগ করুন": "Anusmarok jog korun",
+      "সম্পন্ন": "Somponno", "মুছুন": "Muchhun", "ওষুধ": "Oshudh", "পানি": "Paani", "কার্যকলাপ": "Karyokrom",
+      "স্মরণ": "Smaran", "নমস্কার": "Nomoshkar", "খেলা": "Khela", "সহায়ক": "Shohayok"
+    },
+    Hindi: {
+      "सुनें": "Sunen", "अनुस्मारक": "Anusmarak", "वापस": "Wapas", "पूर्ण": "Poorn",
+      "हटाएं": "Hataayein", "दवा": "Dawa", "पानी": "Paani", "गतिविधि": "Gatividhi",
+      "स्मरण": "Smaran", "नमस्ते": "Namaste", "खेल": "Khel", "साथी": "Saathi"
+    },
+    Nepali: {
+      "स्मरण": "Smaran", "नमस्ते": "Namaste", "साथी": "Saathi", "सहयोगी": "Sahayogi", "खेल": "Khel"
+    },
+    Manipuri: {
+      "স্মরণ": "Smaran", "খুরুমজরি": "Khurumjari", "খোঙলোই": "Khongloi", "লমজিংবা": "Lamjingba"
+    },
+    Bodo: {
+      "स्मरण": "Smaran", "खुलुमबाय": "Khulumbai", "लोगो": "Logo", "दैदेनगिरि": "Daodengiri"
+    }
+  };
+
+  function transliterateToPhonetic(text, lang) {
+    if (!text) return "";
+    const map = romanTransliterations[lang] || {};
+    if (map[text]) return map[text];
+    let result = text;
+    for (const [native, roman] of Object.entries(map)) {
+      if (result.includes(native)) {
+        result = result.replaceAll(native, roman);
+      }
+    }
+    return result;
+  }
+
+  function speechText(text) {
+    if (!text) return "";
+    const curLang = language();
+    const langDict = dictionary[curLang] || dictionary.English || {};
+    if (langDict[text] !== undefined) return langDict[text];
+
+    const engDict = dictionary.English || {};
+    for (const [key, val] of Object.entries(engDict)) {
+      if (val === text && langDict[key] !== undefined) {
+        return langDict[key];
+      }
+    }
+
+    const translated = t(text);
+    if (translated && translated !== text) return translated;
+
+    return text;
   }
 
   function speak(text, options = {}) {
+    if (!isVoiceEnabled() && !options.force) return false;
     if (options.autoNarration && !hasUserInteracted) {
       queuedAutoNarration = text;
       return false;
@@ -515,24 +3653,32 @@
     const selection = matchingVoice();
     if (!selection) {
       playAudioChime();
-      updateVoiceStatus("Voice: Unavailable", "Playing audio chime fallback.");
+      updateVoiceStatus("Voice: Unavailable", "Audio chime fallback.");
       return false;
     }
 
     const { voice, source } = selection;
-    let targetText = speechText(text);
     const curLang = language();
+    let targetText = speechText(text);
 
-    if (!voice.lang.toLowerCase().startsWith(curLang.toLowerCase().slice(0, 2))) {
+    // Phonetic transliteration if device voice does not support the Indic script family
+    const reqLangCode = (languageCodes[curLang] || "en").toLowerCase().slice(0, 2);
+    const voiceLangCode = (voice.lang || "").toLowerCase().slice(0, 2);
+    if (voiceLangCode !== reqLangCode && reqLangCode !== "en") {
       targetText = transliterateToPhonetic(targetText, curLang);
     }
 
     const utterance = new SpeechSynthesisUtterance(targetText);
-    utterance.lang = (voice && voice.lang) ? voice.lang : (languageCodes[curLang] || "en-IN");
-    utterance.voice = voice;
-    utterance.rate = 0.9;
-    utterance.onstart = () => { updateVoiceStatus("Voice: On", `${voice.name} (${voice.lang}) · ${source}`); };
-    utterance.onerror = () => { playAudioChime(); updateVoiceStatus("Voice: Audio Chime", "Voice error fallback chime"); };
+    utterance.lang = voice ? voice.lang : (languageCodes[curLang] || "en-IN");
+    if (voice) utterance.voice = voice;
+    utterance.rate = getSpeechRate();
+
+    utterance.onstart = () => {
+      updateVoiceStatus("Voice: On", `${voice ? voice.name : 'System'} (${utterance.lang}) · ${source}`);
+    };
+    utterance.onerror = () => {
+      updateVoiceStatus("Voice: Audio Chime", "Error on TTS, fallback audio");
+    };
 
     try {
       window.speechSynthesis.speak(utterance);
@@ -541,6 +3687,20 @@
       playAudioChime();
       return false;
     }
+  }
+
+  function stopSpeech() {
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
+    }
+  }
+
+  function testVoice() {
+    const curLang = language();
+    const sample = dictionary[curLang]?.welcomeBack || dictionary.English.welcomeBack || "Welcome";
+    speak(sample, { force: true });
   }
 
   function playAudioChime() {
@@ -564,26 +3724,288 @@
     } catch {}
   }
 
+  function updateVoiceStatus(state, detail) {
+    const value = state || ("speechSynthesis" in window && voices.length ? "Voice: On" : "Voice: Unavailable");
+    document.querySelectorAll(".smaran-voice-status").forEach(el => {
+      el.textContent = value;
+      el.title = detail || value;
+      el.setAttribute("aria-label", detail ? `${value}. ${detail}` : value);
+      el.dataset.voiceState = !isVoiceEnabled() ? "off" : value.includes("Unavailable") ? "unavailable" : "on";
+    });
+  }
+
+  // ==========================================
+  // SPEECH RECOGNITION & VOICE COMMAND ENGINE
+  // ==========================================
+  const commandIntents = {
+    go_home: ["home", "go home", "घर", "হোম", "ঘর", "गृह", "hom", "leit sha home", "in lam"],
+    open_games: ["games", "open games", "play", "खेल", "খেল", "खेलाहरू", "khelo", "lehkai", "infiam"],
+    open_progress: ["progress", "open progress", "प्रगति", "অগ্রগতি", "उन्नति", "jingiaid"],
+    open_reminders: ["reminders", "open reminders", "रिमाइंडर", "সোঁৱৰণী", "অনুস্মারক", "सम्झना", "jingkynmaw"],
+    open_family: ["family", "open family", "परिवार", "পৰিয়াল", "পরিবার", "नातेदार", "chhungte"],
+    go_back: ["back", "go back", "वापस", "পিছলৈ", "ফিরে", "फर्कनुहोस्", "phai", "kir"],
+    start_game: ["start", "start game", "play game", "शुरू", "आৰম্ভ", "শুরু", "थाल्नुहोस्", "sdang", "tan rawh"],
+    repeat_question: ["repeat", "repeat question", "again", "दोहराएँ", "पुनर", "আবার", "फेरि", "biang", "nawn"],
+    select_option_1: ["option 1", "option one", "one", "1", "विकल्प 1", "एक", "১", "বিকল্প ১", "पहिलो", "option a", "a"],
+    select_option_2: ["option 2", "option two", "two", "2", "विकल्प 2", "दो", "২", "বিকল্প ২", "दोस्रो", "option b", "b"],
+    select_option_3: ["option 3", "option three", "three", "3", "विकल्प 3", "तीन", "৩", "বিকল্প ৩", "तेस्रो", "option c", "c"],
+    select_option_4: ["option 4", "option four", "four", "4", "विकल्प 4", "चार", "৪", "বিকল্প ৪", "चौथो", "option d", "d"],
+    submit_answer: ["submit", "submit answer", "check", "जमा", "যাচাই", "जाँच", "check answer"],
+    next_question: ["next", "next question", "अगला", "পিছৰ", "পরের", "अर्को", "dawtleh"],
+    pause_game: ["pause", "pause game", "रोकें", "থামক", "থামুন", "रोक्नुहोस्", "sangeh", "chawl"],
+    resume_game: ["resume", "जारी", "চলাওক", "चालান", "जारी राख्नुहोस्", "bteng", "chhunzawm"],
+    stop_game: ["stop", "stop game", "बन्द", "बंद", "खतम", "khang", "tihtawp"],
+    speak_again: ["speak again", "read aloud", "बोलें", "पढ्नुहोस्", "kren", "sawi rawh"],
+    stop_speaking: ["stop speaking", "be quiet", "शांत", "চুপ", "shongthait"],
+    help: ["help", "सहायता", "मदद", "সহায়", "সাহায্য", "सहयोग", "jingiarap", "tanpuina"]
+  };
+
+  function matchCommandIntent(transcript) {
+    const raw = transcript.toLowerCase().trim().replace(/[.,?!।]/g, "");
+    for (const [intent, phrases] of Object.entries(commandIntents)) {
+      for (const phrase of phrases) {
+        if (raw === phrase || raw.includes(phrase)) {
+          return intent;
+        }
+      }
+    }
+    return null;
+  }
+
+  function executeVoiceIntent(intent, rawText) {
+    console.log(`[SMARAN Voice Command] Recognized intent: ${intent} ("${rawText}")`);
+
+    // Prioritize active game handler if in a game
+    if (activeGameHandlers && activeGameHandlers[intent]) {
+      activeGameHandlers[intent]();
+      return;
+    }
+
+    // Global actions
+    switch (intent) {
+      case "go_home":
+        window.location.href = "/index.html";
+        break;
+      case "open_games":
+        window.location.href = "/games/index.html";
+        break;
+      case "open_progress":
+        window.location.href = "/player/progress/index.html";
+        break;
+      case "open_reminders":
+        window.location.href = "/reminders/index.html";
+        break;
+      case "open_family":
+        window.location.href = "/games/family-memory/index.html";
+        break;
+      case "go_back":
+        window.history.back();
+        break;
+      case "stop_speaking":
+        stopSpeech();
+        break;
+      case "help":
+        speak(t("voiceCommandHelp") || "You can say: Start, Option 1, Option 2, Repeat, or Home.");
+        break;
+      default:
+        // Attempt option click if option 1-4 buttons exist on screen
+        if (intent.startsWith("select_option_")) {
+          const optNum = intent.replace("select_option_", "");
+          const btn = document.querySelector(`.mcq-choice:nth-child(${optNum}), [data-option="${optNum}"], .choices button:nth-child(${optNum})`);
+          if (btn) btn.click();
+        }
+    }
+  }
+
+  function initVoiceRecognition() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return null;
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      isListening = true;
+      updateVoiceCommandPill("listening");
+    };
+
+    recognition.onresult = event => {
+      const transcript = event.results[0][0].transcript;
+      const intent = matchCommandIntent(transcript);
+      if (intent) {
+        updateVoiceCommandPill("matched", transcript);
+        executeVoiceIntent(intent, transcript);
+      } else {
+        if (activeGameHandlers && typeof activeGameHandlers.onRawSpeech === "function") {
+          const handled = activeGameHandlers.onRawSpeech(transcript);
+          if (handled) {
+            updateVoiceCommandPill("matched", transcript);
+            return;
+          }
+        }
+        updateVoiceCommandPill("unmatched", transcript);
+        speak(t("tryAgainFeedback") || "Please try saying that command again.");
+      }
+    };
+
+    recognition.onerror = event => {
+      console.warn("Speech recognition error:", event.error);
+      isListening = false;
+      updateVoiceCommandPill("off");
+    };
+
+    recognition.onend = () => {
+      isListening = false;
+      updateVoiceCommandPill("off");
+    };
+
+    return recognition;
+  }
+
+  function startVoiceCommands() {
+    if (!recognitionInstance) {
+      recognitionInstance = initVoiceRecognition();
+    }
+    if (!recognitionInstance) {
+      if (window.SmaranNotify) {
+        window.SmaranNotify.show({ text: t("voiceUnsupported"), priority: "info" });
+      } else {
+        alert(t("voiceUnsupported"));
+      }
+      return false;
+    }
+    const curCode = languageCodes[language()] || "en-IN";
+    recognitionInstance.lang = curCode;
+    try {
+      recognitionInstance.start();
+      return true;
+    } catch (e) {
+      console.warn("Recognition already started or error:", e);
+      return false;
+    }
+  }
+
+  function stopVoiceCommands() {
+    if (recognitionInstance) {
+      try {
+        recognitionInstance.stop();
+      } catch (e) {}
+    }
+    isListening = false;
+    updateVoiceCommandPill("off");
+  }
+
+  function toggleVoiceCommands() {
+    if (isListening) stopVoiceCommands();
+    else startVoiceCommands();
+  }
+
+  function toggleVoiceControl(callback, options) {
+    if (callback && typeof callback === "function") {
+      if (isListening) {
+        stopVoiceCommands();
+        callback(false, t("voiceCommandOff") || "Voice control stopped.");
+      } else {
+        const started = startVoiceCommands();
+        callback(started, t("voiceCommandOn") || "Listening for voice commands...");
+      }
+      return isListening;
+    }
+    toggleVoiceCommands();
+    return isListening;
+  }
+
+  function registerGameCommandHandler(handlers) {
+    activeGameHandlers = handlers;
+  }
+
+  function unregisterGameCommandHandler() {
+    activeGameHandlers = null;
+  }
+
+  function updateVoiceCommandPill(status, note) {
+    const pill = document.getElementById("smaran-voice-cmd-pill");
+    if (!pill) return;
+    if (status === "listening") {
+      pill.style.background = "#dc3545";
+      pill.style.color = "#fff";
+      pill.innerHTML = `<span>🔴 ${t("voiceCommandOn")}</span>`;
+    } else if (status === "matched") {
+      pill.style.background = "#176d59";
+      pill.style.color = "#fff";
+      pill.innerHTML = `<span>✓ "${note}"</span>`;
+      setTimeout(() => updateVoiceCommandPill(isListening ? "listening" : "off"), 1500);
+    } else {
+      pill.style.background = "#fff";
+      pill.style.color = "#176d59";
+      pill.innerHTML = `<span>🎤 ${t("voiceCommandOff")}</span>`;
+    }
+  }
+
+  function mountGlobalVoiceControls() {
+    if (document.getElementById("smaran-voice-cmd-pill")) return;
+    const header = document.querySelector(".header-tools") || document.querySelector(".topbar nav") || document.querySelector("header nav") || document.querySelector("header");
+    if (!header) return;
+
+    const pill = document.createElement("button");
+    pill.id = "smaran-voice-cmd-pill";
+    pill.type = "button";
+    pill.title = t("voiceCommandHelp");
+    pill.style.cssText = "min-height:36px;padding:6px 12px;border:1.5px solid #176d59;border-radius:20px;background:#fff;color:#176d59;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin-left:8px;";
+    pill.innerHTML = `<span>🎤 ${t("voiceCommandOff")}</span>`;
+    pill.onclick = toggleVoiceCommands;
+    header.append(pill);
+  }
+
+  // ==========================================
+  // OFFLINE QUEUE & BACKEND SYNC HELPERS
+  // ==========================================
   const pendingKey = "smaran_pending_requests";
   const nativeFetch = window.fetch.bind(window);
-  function queued() { try { return JSON.parse(localStorage.getItem(pendingKey) || "[]"); } catch { return []; } }
-  function enqueue(request) { const requests = queued(); requests.push(request); localStorage.setItem(pendingKey, JSON.stringify(requests)); }
+
+  function queued() {
+    try { return JSON.parse(localStorage.getItem(pendingKey) || "[]"); } catch { return []; }
+  }
+
+  function enqueue(request) {
+    const requests = queued();
+    requests.push(request);
+    localStorage.setItem(pendingKey, JSON.stringify(requests));
+  }
+
   async function postOrQueue(path, method, body) {
     const request = { path, method, body };
     try {
-      const response = await nativeFetch(`${API}${path}`, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+      const response = await nativeFetch(`${API}${path}`, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined
+      });
       if (!response.ok) throw new Error("Server unavailable");
       return { queued: false, response };
-    } catch (error) { enqueue(request); return { queued: true, error }; }
+    } catch (error) {
+      enqueue(request);
+      return { queued: true, error };
+    }
   }
+
   async function syncPending() {
     if (!navigator.onLine) return;
-    const requests = queued(); const remaining = [];
+    const requests = queued();
+    const remaining = [];
     for (const request of requests) {
       try {
-        const response = await nativeFetch(`${API}${request.path}`, { method: request.method, headers: { "Content-Type": "application/json" }, body: request.body ? JSON.stringify(request.body) : undefined });
+        const response = await nativeFetch(`${API}${request.path}`, {
+          method: request.method,
+          headers: { "Content-Type": "application/json" },
+          body: request.body ? JSON.stringify(request.body) : undefined
+        });
         if (!response.ok) remaining.push(request);
-      } catch { remaining.push(request); }
+      } catch {
+        remaining.push(request);
+      }
     }
     localStorage.setItem(pendingKey, JSON.stringify(remaining));
   }
@@ -592,61 +4014,86 @@
     if (!document.getElementById("smaran-shared-accessibility-style")) {
       const style = document.createElement("style");
       style.id = "smaran-shared-accessibility-style";
-      style.textContent = ".smaran-unified-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:nowrap!important}.smaran-unified-header>.smaran-header-brand{flex:0 0 auto!important;margin:0!important;text-align:left!important}.smaran-unified-header>.header-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:clamp(7px,1.8vw,20px)!important;min-width:0!important;flex:1 1 auto!important;white-space:nowrap!important}.smaran-language-holder,#language{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}.smaran-language-holder::before,#language::before{content:'Language / भाषा';font:600 11px/1 Arial,sans-serif;white-space:nowrap}.language-select{min-height:40px;max-width:130px;padding:7px 9px;border:1px solid #c9ddd4;border-radius:9px;background:#fff;color:#173d36;font:inherit;font-size:14px}.smaran-voice-status{font:600 12px/1.2 Arial,sans-serif;color:#176c5b;white-space:nowrap}.smaran-voice-status[data-voice-state=unavailable]{color:#9a542d}.smaran-voice-status[data-voice-state=off]{color:#5e6b68}";
+      style.textContent = `
+        .smaran-language-holder { display: inline-flex; align-items: center; gap: 6px; }
+        .smaran-language-holder::before { content: 'Language / भाषा:'; font-size: 12px; font-weight: 600; color: #173d36; }
+        .language-select { min-height: 38px; padding: 6px 10px; border: 1.5px solid #c9ddd4; border-radius: 8px; background: #fff; color: #173d36; font-size: 14px; font-weight: 600; cursor: pointer; }
+      `;
       document.head.append(style);
     }
-    const header = document.querySelector("header.smaran-unified-header") || document.querySelector("header") || document.querySelector(".topbar") || document.querySelector("nav");
+
+    const header = document.getElementById("language") || document.querySelector(".header-tools") || document.querySelector("header nav") || document.querySelector("header") || document.querySelector(".topbar");
     if (!header) return;
-    if (header.querySelector(".language-select") || document.getElementById("language")?.querySelector("select")) {
-      syncAllLanguageDropdowns();
-      return;
+
+    if (!header.querySelector(".language-select") && !document.querySelector(".language-select")) {
+      const holder = document.createElement("span");
+      holder.className = "smaran-language-holder";
+      header.prepend(holder);
+      mountLanguageSelect(holder);
     }
-    const holder = document.createElement("span");
-    holder.className = "smaran-language-holder";
-    const container = header.querySelector(".header-actions") || header.querySelector("nav") || header;
-    container.append(holder);
-    mountLanguageSelect(holder);
     syncAllLanguageDropdowns();
+    mountGlobalVoiceControls();
   }
 
   function loadNpcGuide() {
-    if (document.querySelector('script[data-smaran-npc]')) return;
+    if (document.getElementById("smaran-guide") || document.querySelector('script[data-smaran-npc]')) return;
     const script = document.createElement("script");
-    script.src = "/npc-guide.js";
+    const sharedScript = document.querySelector('script[src*="shared.js"]');
+    if (sharedScript && sharedScript.src) {
+      script.src = sharedScript.src.replace(/shared\.js.*$/, "npc-guide.js");
+    } else {
+      script.src = "/npc-guide.js";
+    }
     script.dataset.smaranNpc = "true";
     document.head.append(script);
   }
 
   async function initInactivityTracker() {
-    const userId = localStorage.getItem("smaran_user_id") || 1;
+    if (sessionStorage.getItem("smaran_inactivity_dismissed") === "true") return;
+    const userId = localStorage.getItem("user_id") || localStorage.getItem("smaran_user_id") || 1;
     try {
       const res = await nativeFetch(`${API}/users/${userId}/inactivity-status`);
       if (!res.ok) return;
       const data = await res.json();
       if (data.inactive_24h) {
         showInactivityBanner(data.nudge_prompt);
-        speak(data.nudge_prompt);
+        if (window.SmaranNpc && window.SmaranNpc.showNotification) {
+          window.SmaranNpc.showNotification(data.nudge_prompt, 8000);
+        } else {
+          speak(data.nudge_prompt);
+        }
       }
-    } catch (err) {
-      console.warn("Inactivity tracker check failed:", err);
-    }
+    } catch (err) {}
   }
 
   function showInactivityBanner(promptText) {
+    if (sessionStorage.getItem("smaran_inactivity_dismissed") === "true") return;
     if (document.getElementById("smaran-inactivity-banner")) return;
     const banner = document.createElement("div");
     banner.id = "smaran-inactivity-banner";
-    banner.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;background:#fff8e1;color:#856404;border:2px solid #ffeeba;padding:12px 20px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.15);display:flex;align-items:center;gap:14px;max-width:90vw;font-weight:600;font-size:15px;";
+    banner.setAttribute("role", "alert");
+    banner.style.cssText = "position:relative;margin:12px auto;max-width:960px;width:calc(100% - 32px);background:#fff9e6;color:#7a5800;border:2px solid #ffe8a1;padding:12px 18px;border-radius:14px;box-shadow:0 3px 12px rgba(122,88,0,0.08);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;font-weight:600;font-size:15px;box-sizing:border-box;z-index:10;";
     banner.innerHTML = `
-      <span>🔔 <strong>Daily Activity Reminder:</strong> ${promptText}</span>
-      <a href="/games/" style="background:#176c5b;color:#fff;padding:6px 14px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:13px;">Play 15-Min Game</a>
-      <button onclick="this.parentElement.remove()" style="background:none;border:none;font-size:18px;cursor:pointer;color:#856404;">×</button>
+      <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:240px;">
+        <span style="font-size:20px;line-height:1;" aria-hidden="true">🔔</span>
+        <span><strong>${t("inactivityReminder")}:</strong> ${promptText}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a href="/games/index.html" style="background:#176c5b;color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;display:inline-block;white-space:nowrap;">${t("playActivity")}</a>
+        <button type="button" aria-label="Dismiss banner" onclick="sessionStorage.setItem('smaran_inactivity_dismissed', 'true'); this.closest('#smaran-inactivity-banner').remove();" style="background:none;border:none;font-size:22px;line-height:1;cursor:pointer;color:#7a5800;padding:4px 8px;">×</button>
+      </div>
     `;
-    document.body.prepend(banner);
+
+    const header = document.querySelector("header") || document.querySelector(".topbar");
+    const main = document.querySelector("main") || document.body;
+    if (header && header.parentNode) {
+      header.after(banner);
+    } else {
+      main.prepend(banner);
+    }
   }
 
   async function initGeofenceTracker(userId) {
-    // Only track if on a player/game page and a real player is logged in
     const isPlayerPage = location.pathname.includes("/games/") || location.pathname.includes("/player/");
     userId = userId || localStorage.getItem("user_id") || localStorage.getItem("smaran_user_id");
     if (!isPlayerPage || !userId) return;
@@ -661,16 +4108,13 @@
         if (!res.ok) return;
         const status = await res.json();
         handleGeofenceAlert(status);
-      } catch (e) {
-        console.warn("Geofence update error:", e);
-      }
+      } catch (e) {}
     };
 
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
         pos => updateLoc(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy),
         err => {
-          console.warn("Location permission denied or unavailable:", err);
           nativeFetch(`${API}/users/${userId}/location-status`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -687,86 +4131,43 @@
   }
 
   function handleGeofenceAlert(status) {
-    if (!status || !status.is_out_of_bounds) {
-      const existing = document.getElementById("smaran-geofence-alert");
-      if (existing) existing.remove();
-      return;
-    }
+    if (!status) return;
+    const bannerId = "smaran-geofence-banner";
+    let banner = document.getElementById(bannerId);
 
-    const alertLevel = status.alert_level || 1;
-    const minsOut = status.minutes_out_of_bounds || 0;
-    const voiceMsg = status.voice_alert || `Warning: Patient is ${status.distance_meters} meters away from safe zone.`;
-
-    let banner = document.getElementById("smaran-geofence-alert");
-    if (!banner) {
-      banner = document.createElement("div");
-      banner.id = "smaran-geofence-alert";
-      document.body.prepend(banner);
-    }
-
-    const isCritical = alertLevel === 3;
-    banner.style.cssText = `position:fixed;bottom:16px;right:16px;z-index:99999;background:${isCritical ? '#dc3545' : '#ffc107'};color:${isCritical ? '#fff' : '#212529'};padding:14px 20px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);max-width:380px;font-family:sans-serif;`;
-    banner.innerHTML = `
-      <div style="font-weight:bold;font-size:16px;margin-bottom:6px;">⚠️ ${status.alert_title || 'Safe Zone Perimeter Alert'}</div>
-      <div style="font-size:14px;margin-bottom:8px;">Patient is <strong>${status.distance_meters}m</strong> from home (${minsOut} mins out of bounds).</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="${status.maps_url}" target="_blank" style="background:#fff;color:#000;padding:5px 12px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:12px;">🗺️ View Live Google Maps</a>
-        ${isCritical ? `<button id="smaran-send-wa-btn" onclick="Smaran.triggerWhatsAppAlert(${status.user_id})" style="background:#25D366;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">📲 Send WhatsApp Alert</button>` : ''}
-      </div>
-    `;
-
-    if (!banner.dataset.spokenLevel || banner.dataset.spokenLevel != alertLevel) {
-      banner.dataset.spokenLevel = alertLevel;
-      speak(voiceMsg);
+    if (status.is_out_of_bounds) {
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = bannerId;
+        banner.style.cssText = "position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99999;background:#dc3545;color:#fff;padding:14px 20px;border-radius:12px;box-shadow:0 6px 20px rgba(220,53,69,0.4);display:flex;align-items:center;gap:14px;max-width:90vw;font-weight:600;font-size:15px;";
+        document.body.appendChild(banner);
+      }
+      banner.innerHTML = `
+        <span>⚠️ Safe Area Alert: Outside perimeter.</span>
+        <button onclick="Smaran.triggerWhatsAppAlert()" style="background:#25D366;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:bold;cursor:pointer;">📲 Alert Guardian</button>
+      `;
+      if (status.alert_level >= 2 && !status.whatsapp_sent) {
+        triggerWhatsAppAlert();
+      }
+    } else if (banner) {
+      banner.remove();
     }
   }
 
   async function triggerWhatsAppAlert(userId) {
+    userId = userId || localStorage.getItem("user_id") || 1;
     try {
-      const res = await nativeFetch(`${API}/users/${userId}/whatsapp-alert`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({})
-      });
+      const res = await nativeFetch(`${API}/users/${userId}/whatsapp-alert`, { method: "POST" });
       const data = await res.json();
-      const waUrl = data.wa_url;
-      const smsUrl = data.sms_url;
-
-      // Mobile: use native Web Share API (shows WhatsApp, SMS, Telegram etc.)
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: "\uD83D\uDEA8 SMARAN Emergency Alert",
-            text: data.message,
-            url: data.maps_url
-          });
-        } catch (shareErr) {
-          // User cancelled share — still open wa.me as fallback
-          if (shareErr.name !== "AbortError") window.open(waUrl, "_blank");
-        }
-      } else {
-        // Desktop/browser: open WhatsApp deep link (opens WhatsApp Web or app)
-        const opened = window.open(waUrl, "_blank");
-        // If popup blocked or WhatsApp not installed, fall back to SMS
-        if (!opened) window.location.href = smsUrl;
+      if (data.wa_url) {
+        window.open(data.wa_url, "_blank");
       }
-
-      // Update button to green "sent" state — no intrusive alert popup
-      const btn = document.getElementById("smaran-send-wa-btn");
-      if (btn) {
-        btn.textContent = "\u2705 Alert Sent";
-        btn.style.background = "#28a745";
-        btn.disabled = true;
-      }
-    } catch (err) {
-      alert("\u26A0\uFE0F Could not reach SMARAN server. Please send an alert manually.");
-    }
+    } catch (err) {}
   }
 
   async function triggerSOS(userId) {
-    userId = userId || localStorage.getItem("smaran_user_id") || 1;
-    // Play urgent voice alert immediately
-    speak("S.O.S. Emergency. Help is being notified. Please stay where you are.");
+    userId = userId || localStorage.getItem("user_id") || 1;
+    speak("S.O.S. Emergency. Help is being notified. Please stay where you are.", { force: true });
     try {
       let lat = null, lng = null;
       try {
@@ -774,7 +4175,7 @@
           navigator.geolocation.getCurrentPosition(res, rej, { timeout: 5000 }));
         lat = pos.coords.latitude;
         lng = pos.coords.longitude;
-      } catch (_) { /* use backend fallback */ }
+      } catch (_) {}
 
       const body = lat ? { lat, lng } : {};
       const res = await nativeFetch(`${API}/users/${userId}/sos`, {
@@ -783,35 +4184,47 @@
         body: JSON.stringify(body)
       });
       const data = await res.json();
-
-      // Open WhatsApp for each contact (open first immediately, others via timeout)
       if (data.wa_urls && data.wa_urls.length) {
         data.wa_urls.forEach((url, i) => {
           setTimeout(() => window.open(url, "_blank"), i * 800);
         });
-      } else if (data.wa_url) {
-        window.open(data.wa_url, "_blank");
       }
-    } catch (err) {
-      console.warn("SOS error:", err);
-    }
+    } catch (err) {}
   }
 
+  // Export Global Smaran API
   window.Smaran = {
-    t, speak, speechText, postOrQueue, syncPending, mountLanguageSelect,
-    applyLanguage, translateNode, regionalThemes, updateVoiceStatus, playAudioChime,
-    initInactivityTracker, initGeofenceTracker, handleGeofenceAlert,
-    triggerWhatsAppAlert, triggerSOS
+    t,
+    speak,
+    speechText,
+    transliterateToPhonetic,
+    stopSpeech,
+    testVoice,
+    isVoiceEnabled,
+    getSpeechRate,
+    applyLanguage,
+    translateNode,
+    mountLanguageSelect,
+    startVoiceCommands,
+    stopVoiceCommands,
+    toggleVoiceCommands,
+    toggleVoiceControl,
+    registerGameCommandHandler,
+    unregisterGameCommandHandler,
+    postOrQueue,
+    syncPending,
+    regionalThemes,
+    updateVoiceStatus,
+    playAudioChime,
+    initInactivityTracker,
+    initGeofenceTracker,
+    handleGeofenceAlert,
+    triggerWhatsAppAlert,
+    triggerSOS,
+    supportedLanguages: Object.keys(dictionary)
   };
 
   window.addEventListener("online", syncPending);
-  window.addEventListener("storage", event => {
-    if (event.key === "smaran_language") {
-      applyLanguage();
-      window.dispatchEvent(new Event("smaran-language"));
-    }
-  });
-
   window.addEventListener("DOMContentLoaded", () => {
     mountGlobalLanguageSelect();
     applyLanguage();
@@ -820,11 +4233,8 @@
     initInactivityTracker();
     initGeofenceTracker();
 
-    // PWA Service Worker Registration
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("/sw.js").catch(err => {
-        console.warn("ServiceWorker registration failed:", err);
-      });
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
   });
 })();

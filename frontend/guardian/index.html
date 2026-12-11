@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SMARAN | Guardian</title><link rel="stylesheet" href="style.css">
+  <title>SMARAN | Guardian</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="v2/guardian-v2.css">
   <link rel="manifest" href="../manifest.json">
   <meta name="theme-color" content="#176d59">
@@ -46,12 +46,23 @@
           <label for="geoRadius">Safe Radius: <strong id="radiusLabel">250</strong>m</label>
           <input id="geoRadius" type="range" min="50" max="1000" value="250" step="10"
                  oninput="updateMapRadius(this.value)" style="width:100%;margin-bottom:10px;">
-          <input id="geoLat" type="hidden" value="26.1445">
-          <input id="geoLng" type="hidden" value="91.7362">
+          
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 6px;">
+            <div>
+              <label for="geoLat" style="margin-top:0;font-size:14px;color:#315c52;">Home Latitude</label>
+              <input id="geoLat" type="number" step="any" placeholder="26.1445" style="padding:10px;font-size:15px;" oninput="onManualCoordinateChange()">
+            </div>
+            <div>
+              <label for="geoLng" style="margin-top:0;font-size:14px;color:#315c52;">Home Longitude</label>
+              <input id="geoLng" type="number" step="any" placeholder="91.7362" style="padding:10px;font-size:15px;" oninput="onManualCoordinateChange()">
+            </div>
+          </div>
 
-          <!-- FEATURE 4: Multiple Guardian Alert Contacts -->
-          <label for="geoPhone">Primary Alert WhatsApp Number</label>
-          <input id="geoPhone" type="tel" placeholder="e.g. +91 9876543210">
+          <!-- Multiple Guardian Alert Contacts -->
+          <label for="geoPhone" style="font-weight:750;color:#173d36;">Primary Emergency WhatsApp Number <span style="color:#c5221f;">*</span></label>
+          <input id="geoPhone" type="tel" required placeholder="e.g. +91 9876543210" style="padding:12px;font-size:16px;font-weight:600;">
+          <p style="font-size:12px;color:#557067;margin:4px 0 10px;">Required: Out-of-bounds geofence alerts and patient SOS will be sent to this WhatsApp contact.</p>
+
           <label for="alertContact1" style="margin-top:6px;">Extra Contact 1 <span style="color:#999;font-size:12px;">(optional)</span></label>
           <input id="alertContact1" type="tel" placeholder="e.g. +91 9876543211">
           <label for="alertContact2" style="margin-top:6px;">Extra Contact 2 <span style="color:#999;font-size:12px;">(optional)</span></label>

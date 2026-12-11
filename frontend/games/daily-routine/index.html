@@ -1,1 +1,47 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Routine Recall | SMARAN</title><link rel="stylesheet" href="style.css"></head><body><header><a href="../index.html">Back</a><strong>SMARAN</strong><button id="listen" type="button">Listen</button></header><main><p class="tag">NER FAMILIAR ROUTINES</p><h1>Daily Routine Recall</h1><p class="intro">Put familiar moments of the day in order. Take your time; there is no rush.</p><p class="note">Routines can be different in every home. These gentle examples include tea, meals, family, and everyday care.</p><section class="game"><div class="stats"><span>Level <b id="level">1</b></span><span>Steps <b id="steps">3</b></span><span>Score <b id="score">0</b></span></div><div id="prompt" class="prompt">Press Start when you feel ready.</div><div id="answer" class="answer" aria-live="polite"></div><div id="choices" class="choices"></div><p id="result" class="result" role="status" aria-live="polite"></p><button id="start" class="primary" type="button">Start routine</button><button id="check" class="secondary hidden" type="button">Check my order</button></section></main><script src="../../shared.js"></script><script src="game.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>SMARAN - Daily Routine Recall</title>
+    <link rel="stylesheet" href="../../style.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <a href="../index.html" class="back-link" data-i18n="back">Back</a>
+        <strong style="font-size:20px;letter-spacing:1px;">SMARAN</strong>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <button id="listen" type="button" data-i18n="listen">Listen</button>
+            <a href="../../player/progress/index.html" class="progress-link" data-i18n="progress" style="margin-left:8px;">Progress</a>
+        </div>
+    </header>
+
+    <main>
+        <p class="tag" data-i18n="familiarRoutines">FAMILIAR ROUTINES</p>
+        <h1 data-i18n="dailyRoutineRecall">Daily Routine Recall</h1>
+        <p class="intro" data-i18n="routineIntro">Put familiar moments of the day in order. Take your time; there is no rush.</p>
+        <p class="note" data-i18n="routineNote">Routines can be different in every home. These gentle examples include tea, meals, family, and everyday care.</p>
+
+        <section class="game">
+            <div class="stats">
+                <span><span data-i18n="level">Level</span> <b id="level">1</b></span>
+                <span><span data-i18n="round">Round</span> <b id="round">1 / 4</b></span>
+                <span><span data-i18n="score">Score</span> <b id="score">0</b></span>
+            </div>
+
+            <div id="prompt" class="prompt" aria-live="polite" data-i18n="pressStart">Press Start when you feel ready.</div>
+
+            <!-- 4 Clear MCQ choice cards -->
+            <div id="choices" class="routine-mcq-grid" role="group" aria-label="Multiple choice options"></div>
+
+            <p id="result" class="result" role="status" aria-live="polite"></p>
+
+            <button id="start" class="primary" type="button" data-i18n="startRoutine">Start routine</button>
+        </section>
+    </main>
+
+    <script src="../../shared.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

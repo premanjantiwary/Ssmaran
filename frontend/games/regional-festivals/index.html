@@ -40,10 +40,9 @@
         </select>
       </div>
 
-      <!-- Action Toolbar (Listen Question & Toggle Type Mode) -->
-      <div class="game-toolbar" style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+      <!-- Action Toolbar (Listen Question) -->
+      <div class="game-toolbar" style="display:flex; justify-content:flex-start; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
         <button id="btn-listen" class="listen-btn" type="button" style="background:#e8f3ed; color:#167660; border:1px solid #167660; padding:10px 18px; border-radius:10px; font-weight:700; cursor:pointer; font-size:14px;" data-i18n="listenQuestion">🔊 Listen Question</button>
-        <button id="btn-toggle-mode" class="mode-toggle-btn" type="button" style="background:#fff; color:#173d36; border:1px solid #b5d5c8; padding:10px 18px; border-radius:10px; font-weight:600; cursor:pointer; font-size:14px;" data-i18n="switchToWriteMode">✍️ Type Answer Mode</button>
       </div>
 
       <div id="question-card" class="question-card">
@@ -52,15 +51,6 @@
         
         <!-- Multiple Choice Options Grid (MCQ Mode) -->
         <div id="options-grid" class="options-grid"></div>
-
-        <!-- Write Answer Mode -->
-        <div id="write-container" class="write-container hidden" style="margin-top:16px;">
-          <label for="writeInput" style="display:block; font-weight:700; margin-bottom:8px; color:#173d36;" data-i18n="writeAnswerLabel">Type or speak your answer:</label>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <input id="writeInput" type="text" style="flex:1; min-width:200px; padding:12px; border:2px solid #167660; border-radius:10px; font-size:16px;" placeholder="e.g. Rongali Bihu">
-            <button id="btn-check-write" class="btn-check-write" type="button" style="background:#167660; color:#fff; border:none; padding:12px 24px; border-radius:10px; font-weight:700; cursor:pointer;" data-i18n="checkAnswer">Check Answer</button>
-          </div>
-        </div>
       </div>
 
       <div id="feedback-card" class="feedback-card hidden">

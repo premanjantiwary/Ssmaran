@@ -31,11 +31,11 @@ window.GuardianV2 = {
     nav.id = "gv2-nav";
     nav.className = "gv2-tab-nav";
     nav.innerHTML = `
-      <button class="gv2-tab-btn active" data-tab="tab-overview">Overview</button>
-      <button class="gv2-tab-btn" data-tab="tab-progress">Progress & Analytics</button>
-      <button class="gv2-tab-btn" data-tab="tab-safezone">Safe Zone Map</button>
-      <button class="gv2-tab-btn" data-tab="tab-routines">Routines & Reminders</button>
-      <button class="gv2-tab-btn" data-tab="tab-players">Players & Family</button>
+      <button class="gv2-tab-btn active" data-tab="tab-overview" data-i18n="overviewTab">Overview</button>
+      <button class="gv2-tab-btn" data-tab="tab-progress" data-i18n="progressTab">Progress & Analytics</button>
+      <button class="gv2-tab-btn" data-tab="tab-safezone" data-i18n="safeZoneMapTab">Safe Zone Map</button>
+      <button class="gv2-tab-btn" data-tab="tab-routines" data-i18n="routinesTab">Routines & Reminders</button>
+      <button class="gv2-tab-btn" data-tab="tab-players" data-i18n="playersTab">Players & Family</button>
     `;
 
     const summaryGrid = container.querySelector(".summary-grid");
@@ -49,6 +49,11 @@ window.GuardianV2 = {
         GuardianV2.switchSection(tab);
       };
     });
+
+    if (window.Smaran && Smaran.translateNode) {
+      Smaran.translateNode(nav);
+      window.addEventListener("smaran-language", () => Smaran.translateNode(nav));
+    }
   },
 
   switchSection: function(tabName) {
@@ -68,6 +73,14 @@ window.GuardianV2 = {
         card.style.display = card.classList.contains("records-card") ? "block" : "none";
       }
     });
+
+    if (tabName === "tab-safezone") {
+      if (window.smaranMap) {
+        setTimeout(() => {
+          try { window.smaranMap.invalidateSize(); } catch(e){}
+        }, 150);
+      }
+    }
   }
 };
 

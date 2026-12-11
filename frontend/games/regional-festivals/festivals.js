@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   let playerRegion = localStorage.getItem("smaran_player_region") || "All Regions";
-  let isWriteMode = false;
+  let sessionStartTime = Date.now();
 
   const user = window.Smaran ? Smaran.getUser() : null;
   if (user && user.user_id) {
@@ -325,16 +325,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   const mcqBadge = document.getElementById("mcq-badge");
   const questionTitle = document.getElementById("question-title");
   const optionsGrid = document.getElementById("options-grid");
-  const writeContainer = document.getElementById("write-container");
-  const writeInput = document.getElementById("writeInput");
-  const btnCheckWrite = document.getElementById("btn-check-write");
   const feedbackCard = document.getElementById("feedback-card");
   const feedbackTitle = document.getElementById("feedback-title");
   const feedbackDesc = document.getElementById("feedback-desc");
   const btnNext = document.getElementById("btn-next");
   const btnRestart = document.getElementById("btn-restart");
   const btnListen = document.getElementById("btn-listen");
-  const btnToggleMode = document.getElementById("btn-toggle-mode");
 
   function filterQuestionsForRegion(region) {
     let filtered = [];
@@ -392,14 +388,54 @@ document.addEventListener("DOMContentLoaded", async () => {
     const badges = ["A", "B", "C", "D"];
     item.shuffledOptions.forEach((optText, i) => {
       const btn = document.createElement("button");
-      btn.className = "option-btn";
+      btn.className = "option-btn mcq-choice";
+      btn.dataset.option = String(i + 1);
       btn.innerHTML = `<span class="mcq-badge">${badges[i]}</span><span>${optText}</span>`;
       btn.addEventListener("click", () => handleAnswer(i, btn));
       optionsGrid.appendChild(btn);
     });
-
-    if (writeInput) writeInput.value = "";
   }
+
+  function chooseOptionByVoice(idx) {
+    const btns = optionsGrid.querySelectorAll(".option-btn");
+    if (btns && btns[idx] && !btns[idx].disabled) {
+      btns[idx].click();
+    }
+  }
+
+  function registerVoiceHandlers() {
+    if (window.Smaran && Smaran.registerGameCommandHandler) {
+      Smaran.registerGameCommandHandler({
+        select_option_1: () => chooseOptionByVoice(0),
+        select_option_2: () => chooseOptionByVoice(1),
+        select_option_3: () => chooseOptionByVoice(2),
+        select_option_4: () => chooseOptionByVoice(3),
+        next_question: () => btnNext?.click(),
+        repeat_question: () => btnListen?.click(),
+        start_game: () => btnRestart?.click(),
+        onRawSpeech: (transcript) => {
+          const item = regionQuestions[currentIndex];
+          if (!item || !item.shuffledOptions) return false;
+          const clean = (transcript || "").toLowerCase().trim();
+          for (let i = 0; i < item.shuffledOptions.length; i++) {
+            const opt = item.shuffledOptions[i].toLowerCase();
+            if (clean.includes(opt) || opt.includes(clean)) {
+              chooseOptionByVoice(i);
+              return true;
+            }
+          }
+          return false;
+        }
+      });
+    }
+  }
+
+  registerVoiceHandlers();
+  window.addEventListener("beforeunload", () => {
+    if (window.Smaran && Smaran.unregisterGameCommandHandler) {
+      Smaran.unregisterGameCommandHandler();
+    }
+  });
 
   function startNewGameSession(newRegion) {
     playerRegion = newRegion || "All Regions";
@@ -407,6 +443,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     regionQuestions = filterQuestionsForRegion(playerRegion);
     currentIndex = 0;
     score = 0;
+    sessionStartTime = Date.now();
     loadQuestion(0);
   }
 
@@ -420,20 +457,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const item = regionQuestions[currentIndex];
     if (item && window.Smaran && Smaran.speak) {
       Smaran.speak(getPrompt(item));
-    }
-  });
-
-  btnToggleMode?.addEventListener("click", () => {
-    isWriteMode = !isWriteMode;
-    if (isWriteMode) {
-      optionsGrid.classList.add("hidden");
-      writeContainer.classList.remove("hidden");
-      btnToggleMode.textContent = Smaran.t("switchToOptionMode") || "🔘 Click Option Mode";
-      writeInput.focus();
-    } else {
-      writeContainer.classList.add("hidden");
-      optionsGrid.classList.remove("hidden");
-      btnToggleMode.textContent = Smaran.t("switchToWriteMode") || "✍️ Type Answer Mode";
     }
   });
 
@@ -462,27 +485,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     feedbackCard.classList.remove("hidden");
   }
 
-  function checkWriteAnswer() {
-    const item = regionQuestions[currentIndex];
-    if (!item) return;
-    const userTyped = (writeInput.value || "").trim().toLowerCase();
-    const correctAnswer = item.correctAnswerText.toLowerCase();
-
-    if (!userTyped) return;
-
-    if (userTyped.includes(correctAnswer) || correctAnswer.includes(userTyped) || (userTyped.length >= 3 && correctAnswer.includes(userTyped.slice(0, 3)))) {
-      handleAnswer(item.correctIndex, null);
-    } else {
-      handleAnswer(-1, null);
-    }
-  }
-
-  btnCheckWrite?.addEventListener("click", checkWriteAnswer);
-  writeInput?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") checkWriteAnswer();
-  });
-
-  btnNext.addEventListener("click", () => {
+  btnNext?.addEventListener("click", () => {
     currentIndex++;
     if (currentIndex < regionQuestions.length) {
       loadQuestion(currentIndex);
@@ -491,35 +494,66 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  btnRestart.addEventListener("click", () => {
+  btnRestart?.addEventListener("click", () => {
     startNewGameSession(playerRegion);
   });
 
   async function finishGame() {
-    questionTitle.textContent = Smaran.t("activityComplete") || "🎉 Cultural Recall Complete!";
-    optionsGrid.innerHTML = `<p style="font-size:20px; font-weight:bold; color:#173d36;">You accurately recalled ${score} out of ${regionQuestions.length} traditions from ${playerRegion}!</p>`;
-    writeContainer.classList.add("hidden");
-    optionsGrid.classList.remove("hidden");
+    const completedText = Smaran.t("activityComplete") || "🎉 Cultural Recall Complete!";
+    questionTitle.textContent = completedText;
+    const recalledMsg = `${Smaran.t("wellDone") || "Well done!"} ${score} / ${regionQuestions.length} (${playerRegion})`;
+    optionsGrid.innerHTML = `<p style="font-size:20px; font-weight:bold; color:#173d36; text-align:center; padding:20px 0;">${recalledMsg}</p>`;
     feedbackCard.classList.add("hidden");
 
+    const timeTaken = Math.max(5, Math.round((Date.now() - sessionStartTime) / 1000));
+    const mistakes = regionQuestions.length - score;
+    const acc = Math.round((score / regionQuestions.length) * 100);
+    const currentLevel = parseInt(localStorage.getItem("smaran_festivals_level") || "1", 10);
+    const sessionBody = {
+      user_id: user ? user.user_id : null,
+      game_name: "Regional Festivals",
+      score: acc,
+      accuracy: acc,
+      time_taken: timeTaken,
+      mistakes: mistakes,
+      difficulty_level: currentLevel
+    };
+
     try {
-      const API = location.origin;
-      const acc = Math.round((score / regionQuestions.length) * 100);
-      await fetch(`${API}/game-sessions`, {
+      if (window.Smaran && Smaran.postOrQueue) {
+        await Smaran.postOrQueue("/game-sessions", "POST", sessionBody);
+      } else {
+        await fetch(`${location.origin}/game-sessions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(sessionBody)
+        });
+      }
+    } catch(e) {
+      console.warn("Could not save game session:", e);
+    }
+
+    try {
+      const adaptRes = await fetch(`${location.origin}/adaptive/recommend`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          user_id: user ? user.user_id : null,
-          game_name: "Regional Festivals",
-          score: acc,
           accuracy: acc,
-          time_taken: 30,
-          mistakes: regionQuestions.length - score,
-          difficulty_level: 1
+          mistakes: mistakes,
+          time_taken: timeTaken,
+          score: acc,
+          current_level: currentLevel,
+          game_name: "Regional Festivals"
         })
       });
-    } catch(e) {
-      console.warn("Could not save game session:", e);
+      if (adaptRes.ok) {
+        const adaptData = await adaptRes.json();
+        if (adaptData.recommended_level) {
+          localStorage.setItem("smaran_festivals_level", adaptData.recommended_level);
+        }
+      }
+    } catch(err) {
+      console.warn("Adaptive difficulty recommendation error:", err);
     }
   }
 
@@ -529,7 +563,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (item) {
         const promptText = getPrompt(item);
         questionTitle.textContent = promptText;
+        if (mcqBadge) {
+          mcqBadge.textContent = `MCQ Question ${currentIndex + 1} of ${regionQuestions.length} · ${item.region}`;
+        }
       }
+    }
+    if (window.Smaran && Smaran.translateNode) {
+      Smaran.translateNode(document.body);
     }
   });
 

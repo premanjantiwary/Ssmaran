@@ -13,10 +13,26 @@
     sideRailWidth: 116,
     centerExclusionZone: { left: 0.33, right: 0.67, top: 0.25, bottom: 0.72 }
   });
-  const tips = { home: "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.", player: "Enter your name, then tap Continue to activities. You can also try as a guest.", guardian: "Guardian space helps you follow activity, reminders, and gentle progress insights.", games: "Choose a game to play. Take your time; every completed round is saved to your progress.", visual: "Visual Memory: remember the pictures, then find each matching pair.", sequence: "Sequence Recall: watch the numbers, then repeat them in the same order.", family: "Family Memory: use familiar family photos to make memory practice feel personal.", pattern: "Pattern Focus: look carefully and choose the shape that is different.", routine: "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.", reminders: "Reminders can help with medicines, water, activities, and appointments.", progress: "Your progress shows completed activities and gentle performance trends." };
+  const tips = {
+    home: "Welcome to SMARAN. Tap Start now to begin a gentle daily activity.",
+    player: "Enter your name, then tap Continue to activities. You can also try as a guest.",
+    guardian: "Guardian space helps you follow activity, reminders, and gentle progress insights.",
+    games: "Choose a game to play. Take your time; every completed round is saved to your progress.",
+    visual: "Visual Memory: remember the pictures, then find each matching pair.",
+    sequence: "Sequence Recall: watch the numbers, then repeat them in the same order.",
+    family: "Family Memory: use familiar family photos to make memory practice feel personal.",
+    pattern: "Pattern Focus: look carefully and choose the shape that is different.",
+    routine: "Daily Routine Recall: place familiar moments, such as tea, medicine, and meals, in order.",
+    sur: "Sur-Smaran: listen to the melody and play the matching notes.",
+    festivals: "Regional Festivals: answer questions about our cherished cultural festivals.",
+    reminders: "Reminders can help with medicines, water, activities, and appointments.",
+    progress: "Your progress shows completed activities and gentle performance trends."
+  };
 
   function pageTip() {
     const path = location.pathname.toLowerCase();
+    if (path.includes("sur-smaran")) return tips.sur;
+    if (path.includes("regional-festivals")) return tips.festivals;
     if (path.includes("daily-routine")) return tips.routine;
     if (path.includes("visual-memory")) return tips.visual;
     if (path.includes("sequence-recall")) return tips.sequence;
@@ -158,7 +174,20 @@
     try { const saved = JSON.parse(localStorage.getItem(positionKey)); if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) point = saved; else if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) point = { x: saved.left, y: saved.top }; } catch {}
     point = clamp(point.x, point.y); render(false); labels(); showTip(true, true); scheduleWalk(11000);
 
-    function startVoiceCommand() { cooldownUntil = Date.now() + 5000; stopWalking(); const greeting = "Hello! I am your SMARAN companion. What would you like to do today?"; showBubble(text(greeting), 7000); if (!muted && window.Smaran && Smaran.speak) Smaran.speak(greeting); window.Smaran.toggleVoiceControl((listening, message) => { showBubble(text(message), listening ? 5000 : 3000); guide.classList.toggle("is-talking", listening); }, { wakeWord: false }); }
+    function startVoiceCommand() {
+      cooldownUntil = Date.now() + 5000;
+      stopWalking();
+      const greeting = "Hello! I am your SMARAN companion. What would you like to do today?";
+      showBubble(text(greeting), 7000);
+      if (!muted && window.Smaran && Smaran.speak) Smaran.speak(greeting);
+      const voiceToggle = (window.Smaran && (window.Smaran.toggleVoiceControl || window.Smaran.toggleVoiceCommands));
+      if (voiceToggle) {
+        voiceToggle((listening, message) => {
+          showBubble(text(message || (listening ? "Listening for voice commands..." : "Voice control stopped.")), listening ? 5000 : 3000);
+          guide.classList.toggle("is-talking", listening);
+        }, { wakeWord: false });
+      }
+    }
     avatar.addEventListener("click", () => { if (!moved) startVoiceCommand(); moved = false; });
     avatar.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); startVoiceCommand(); } });
     avatar.addEventListener("focus", () => { focused = true; stopWalking(); });
@@ -178,9 +207,9 @@
     window.addEventListener("resize", () => { point = clamp(point.x, point.y); render(false); });
     window.addEventListener("smaran-language", () => showTip(true));
     reducedMotion.addEventListener("change", () => { stopWalking(); if (!reducedMotion.matches) scheduleWalk(10000); });
-  }
-  
+
     window.SmaranNpc = {
+      isAvailable: () => true,
       showNotification: (msg, duration = 9000) => {
         stopWalking();
         guide.classList.add("is-talking");
@@ -188,9 +217,27 @@
         labels();
         if (!muted && window.Smaran && Smaran.speak) window.Smaran.speak(msg);
         clearTimeout(talkingTimer);
-        talkingTimer = setTimeout(() => { guide.classList.remove("is-talking"); scheduleWalk(); }, duration);
+        talkingTimer = setTimeout(() => {
+          guide.classList.remove("is-talking");
+          scheduleWalk();
+        }, duration);
+      },
+      speak: (msg, duration = 6000) => {
+        stopWalking();
+        guide.classList.add("is-talking");
+        showBubble(text(msg), duration);
+        if (!muted && window.Smaran && Smaran.speak) window.Smaran.speak(msg);
+        clearTimeout(talkingTimer);
+        talkingTimer = setTimeout(() => {
+          guide.classList.remove("is-talking");
+          scheduleWalk();
+        }, duration);
+      },
+      showTip: (speakOut = true) => {
+        showTip(speakOut, false);
       }
     };
+  }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountGuide); else mountGuide();
 })();

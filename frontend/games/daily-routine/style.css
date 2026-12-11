@@ -1,1 +1,85 @@
 :root{--ink:#173d36;--green:#167660;--paper:#fffdfa;--muted:#56736a}*{box-sizing:border-box}body{margin:0;background:#f1f7f2;color:var(--ink);font-family:Arial,sans-serif}header{min-height:72px;padding:12px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;background:var(--paper);border-bottom:1px solid #d7e5dd}header a,header button{color:var(--green);font-weight:700;text-decoration:none;background:none;border:0;font:inherit;cursor:pointer}main{max-width:780px;margin:auto;padding:55px 22px}.tag{font-weight:800;font-size:12px;letter-spacing:.14em;color:var(--green)}h1{font:clamp(40px,7vw,62px)/1.05 Georgia,serif;margin:9px 0}.intro,.note{font-size:18px;line-height:1.55;color:var(--muted)}.note{padding:14px 16px;border-left:4px solid #e3a745;background:#fff8e9;border-radius:8px;font-size:16px}.game{margin-top:28px;padding:28px;border-radius:22px;background:var(--paper);box-shadow:0 12px 30px #173d3612}.stats{display:flex;justify-content:space-around;text-align:center;padding-bottom:22px}.stats span{color:var(--muted)}.stats b{display:block;font-size:28px;color:var(--ink)}.prompt{text-align:center;font:25px/1.35 Georgia,serif;margin:12px auto 22px}.answer,.choices{display:grid;gap:11px}.answer{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));min-height:55px;margin-bottom:18px}.routine-step{display:flex;align-items:flex-start;gap:11px;min-width:0;padding:14px 16px;border-radius:12px;background:#e7f3eb;border:1px solid #b9d8c4;font-size:17px;font-weight:700;line-height:1.35}.step-number{display:grid;flex:0 0 28px;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-size:15px}.step-label{min-width:0;overflow-wrap:anywhere}.choice{width:100%;padding:16px;border:2px solid #c8ddd0;border-radius:12px;background:#fff;text-align:left;color:var(--ink);font:700 18px/1.35 Arial;overflow-wrap:anywhere;cursor:pointer}.choice:hover,.choice:focus{border-color:var(--green);background:#eff8f1}.primary,.secondary{width:100%;min-height:57px;margin-top:18px;border:0;border-radius:12px;background:var(--green);color:#fff;font:700 18px Arial;cursor:pointer}.secondary{background:#39665b}.result{min-height:28px;text-align:center;font-weight:bold;font-size:18px}.hidden{display:none!important}@media(max-width:600px){.answer{grid-template-columns:1fr}.routine-step{font-size:16px}}@media(max-width:520px){main{padding:35px 16px}.game{padding:20px}.stats b{font-size:23px}}
+
+
+/* Daily Routine 4-Choice MCQ Styles */
+.routine-mcq-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 20px 0;
+    width: 100%;
+}
+
+.routine-mcq-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    background: #ffffff;
+    border: 2.5px solid #c8ddd0;
+    border-radius: 16px;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    min-height: 72px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    transition: all 0.2s ease;
+    text-align: left;
+}
+
+.routine-mcq-card:hover:not(:disabled) {
+    border-color: var(--green);
+    background: #eff8f1;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(22,118,96,0.12);
+}
+
+.routine-mcq-card:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 3px;
+}
+
+.rt-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #e7f3eb;
+    color: var(--green);
+    font-weight: 800;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.rt-text {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.4;
+}
+
+.routine-mcq-card.correct {
+    background: #d8f3e5;
+    border-color: #137333;
+    color: #0d5925;
+}
+
+.routine-mcq-card.wrong {
+    background: #fde8e8;
+    border-color: #c5221f;
+    color: #791210;
+}
+
+@media (max-width: 600px) {
+    .routine-mcq-card {
+        padding: 12px 16px;
+        min-height: 64px;
+        font-size: 17px;
+    }
+    .rt-text {
+        font-size: 17px;
+    }
+}

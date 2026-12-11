@@ -1,7 +1,12 @@
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
-from adaptive import recommend_difficulty
+from adaptive import (
+    recommend_difficulty,
+    recommend_difficulty_details,
+    ewma_smooth_performance,
+    apply_comfort_bias
+)
 from datetime import datetime, timedelta
 import os
 import json
@@ -27,9 +32,11 @@ BASE = os.path.dirname(os.path.dirname(__file__))
 FRONTEND = os.path.join(BASE, "frontend")
 DATA = os.path.join(BASE, "data")
 UPLOADS = os.path.join(BASE, "uploads", "family")
+AUDIO_UPLOADS = os.path.join(BASE, "uploads", "audio")
 
 os.makedirs(DATA, exist_ok=True)
 os.makedirs(UPLOADS, exist_ok=True)
+os.makedirs(AUDIO_UPLOADS, exist_ok=True)
 
 FILES = {
     "users": os.path.join(DATA, "users.json"),
@@ -227,48 +234,58 @@ def calculate_mmse_moca_index(user_id):
 
     for s in sessions:
         name = str(s.get("game_name", "")).lower()
-        acc = float(s.get("accuracy", 0))
+        lvl = max(1, min(4, int(s.get("difficulty_level") or 1)))
+        acc = min(100.0, float(s.get("accuracy", 0)) * (0.9 + (lvl - 1) * 0.05))
         if "routine" in name:
             domain_scores["orientation_routine"].append(acc)
         elif "sequence" in name:
             domain_scores["working_memory"].append(acc)
-        elif "family" in name:
+        elif "family" in name or "sur" in name or "festival" in name:
             domain_scores["personal_reminiscence"].append(acc)
         else:
             domain_scores["visual_attention"].append(acc)
 
-    overall_avg = sum(float(s.get("accuracy", 0)) for s in sessions) / len(sessions)
-    
-    avg_routine = sum(domain_scores["orientation_routine"]) / len(domain_scores["orientation_routine"]) if domain_scores["orientation_routine"] else overall_avg
-    avg_seq = sum(domain_scores["working_memory"]) / len(domain_scores["working_memory"]) if domain_scores["working_memory"] else overall_avg
-    avg_visual = sum(domain_scores["visual_attention"]) / len(domain_scores["visual_attention"]) if domain_scores["visual_attention"] else overall_avg
-    avg_fam = sum(domain_scores["personal_reminiscence"]) / len(domain_scores["personal_reminiscence"]) if domain_scores["personal_reminiscence"] else overall_avg
+    def _dom_pts(values, max_pts):
+        if not values:
+            return None
+        return round((sum(values) / len(values) / 100.0) * max_pts, 1)
 
-    pts_routine = round((avg_routine / 100.0) * 6, 1)
-    pts_seq = round((avg_seq / 100.0) * 6, 1)
-    pts_visual = round((avg_visual / 100.0) * 10, 1)
-    pts_fam = round((avg_fam / 100.0) * 8, 1)
+    pts_routine = _dom_pts(domain_scores["orientation_routine"], 6)
+    pts_seq = _dom_pts(domain_scores["working_memory"], 6)
+    pts_visual = _dom_pts(domain_scores["visual_attention"], 10)
+    pts_fam = _dom_pts(domain_scores["personal_reminiscence"], 8)
 
-    total_pts = round(pts_routine + pts_seq + pts_visual + pts_fam, 1)
-
-    if total_pts >= 26:
-        stage = "Normal Cognitive Function"
-        classification = "Performance aligns with expected baseline (26-30 / 30)."
-    elif total_pts >= 18:
-        stage = "Mild Cognitive Impairment (MCI)"
-        classification = "Slight reduction in short-term recall or routine sequencing (18-25 / 30). Recommended for regular practice."
-    elif total_pts >= 10:
-        stage = "Moderate Cognitive Decline"
-        classification = "Noticeable decrease across memory and orientation domains (10-17 / 30). Caregiver assistance suggested."
+    scored_domains = [
+        (pts, mx) for pts, mx in [
+            (pts_routine, 6), (pts_seq, 6), (pts_visual, 10), (pts_fam, 8)
+        ] if pts is not None
+    ]
+    if scored_domains:
+        earned = sum(p for p, _ in scored_domains)
+        possible = sum(m for _, m in scored_domains)
+        total_pts = round((earned / possible) * 30.0, 1)
     else:
-        stage = "Severe Cognitive Impairment"
-        classification = "Significant difficulty across all cognitive activities (<10 / 30). Intensive support recommended."
+        total_pts = None
+
+    if total_pts is None:
+        stage = "No Activity Yet"
+        classification = "Complete a few activities to build a personal activity baseline."
+    elif total_pts >= 24:
+        stage = "Steady & Engaged"
+        classification = "Activity aligns comfortably with personal baseline (24-30 / 30). Non-diagnostic summary."
+    elif total_pts >= 16:
+        stage = "Gentle Support Helpful"
+        classification = "Moderate variation in recall or pacing (16-23.9 / 30). Familiar routines and calm practice help."
+    else:
+        stage = "Extra Care Recommended"
+        classification = "Noticeable difficulty across recent activities (<16 / 30). Consider comforting, familiar sessions."
 
     return {
         "estimated_score": total_pts,
         "max_score": 30,
         "stage": stage,
         "clinical_classification": classification,
+        "disclaimer": "SMARAN Activity Index reflects game practice only and is not a medical diagnosis.",
         "domains": {
             "orientation_and_routine": {"score": pts_routine, "max": 6},
             "working_memory_and_sequence": {"score": pts_seq, "max": 6},
@@ -348,11 +365,13 @@ def progress_analytics(user_id, days=14):
     today, start = datetime.now().date(), datetime.now().date() - timedelta(days=days - 1)
     daily = {str(start + timedelta(days=i)): {"date": str(start + timedelta(days=i)), "sessions": 0, "score": 0, "accuracy_total": 0} for i in range(days)}
     games = {}
+    user_sessions = []
     for item in load("games"):
         if int(item.get("user_id", 0)) != int(user_id): continue
+        user_sessions.append(item)
         try: played = datetime.fromisoformat(item.get("created_at", ""))
         except (TypeError, ValueError): continue
-        if played.date() < start: continue
+        if played.date() < start or played.date() > today: continue
         score, accuracy, name = float(item.get("score", 0)), float(item.get("accuracy", 0)), str(item.get("game_name") or "Activity")
         point = daily[played.date().isoformat()]; point["sessions"] += 1; point["score"] += score; point["accuracy_total"] += accuracy
         bucket = games.setdefault(name, {"game": name, "sessions": 0, "score_total": 0, "accuracy_total": 0, "best_score": 0, "daily": {key: {"sessions": 0, "accuracy_total": 0} for key in daily}})
@@ -755,16 +774,37 @@ def adaptive():
         }), 400
 
     try:
-        level = recommend_difficulty(
-            float(data["accuracy"]),
-            int(data["mistakes"]),
-            float(data["time_taken"]),
-            float(data["score"]),
-            int(data["current_level"])
+        history = []
+        if data.get("user_id") is not None:
+            uid = int(data["user_id"])
+            gname = str(data.get("game_name") or "").lower()
+            history = [
+                g for g in load("games")
+                if int(g.get("user_id", 0)) == uid and (not gname or str(g.get("game_name", "")).lower() == gname)
+            ]
+
+        smoothed_acc, smoothed_mst, smoothed_tt = ewma_smooth_performance(
+            history,
+            data["accuracy"],
+            data["mistakes"],
+            data["time_taken"]
         )
 
+        details = recommend_difficulty_details(
+            accuracy=smoothed_acc,
+            mistakes=smoothed_mst,
+            time_taken=smoothed_tt,
+            score=float(data["score"]),
+            current_level=int(data["current_level"]),
+            game_name=data.get("game_name")
+        )
+        final_level = apply_comfort_bias(details["recommended_level"], data.get("comfort_bias", "balanced"))
+
         return jsonify({
-            "recommended_level": int(level)
+            "recommended_level": int(final_level),
+            "smoothed_accuracy": smoothed_acc,
+            "reason": details["reason"],
+            "parameters": details["parameters"]
         })
 
     except Exception as e:
@@ -801,7 +841,9 @@ def add_family():
         "user_id": int(user_id),
         "name": name,
         "relationship": relation,
-        "photo_path": data.get("photo_path")
+        "context_note": str(data.get("context_note", "")).strip()[:250],
+        "photo_path": data.get("photo_path"),
+        "voice_note_url": str(data.get("voice_note_url", "")).strip()
     }
 
     family.append(member)
@@ -860,6 +902,17 @@ def family_upload():
 
     photo.save(os.path.join(UPLOADS, filename))
 
+    voice_note_url = ""
+    voice_file = request.files.get("voice_note")
+    if voice_file and voice_file.filename:
+        v_name = secure_filename(voice_file.filename)
+        if v_name.lower().endswith((".mp3", ".wav", ".webm", ".ogg", ".m4a")):
+            v_saved = f"{user_id}_{int(datetime.now().timestamp())}_{v_name}"
+            voice_file.save(os.path.join(AUDIO_UPLOADS, v_saved))
+            voice_note_url = f"/family-audio/{v_saved}"
+
+    context_note = str(request.form.get("context_note", "")).strip()[:250]
+
     family = load("family")
 
     member = {
@@ -867,7 +920,9 @@ def family_upload():
         "user_id": int(user_id),
         "name": name,
         "relationship": relation,
-        "photo_path": "uploads/family/" + filename
+        "context_note": context_note,
+        "photo_path": "uploads/family/" + filename,
+        "voice_note_url": voice_note_url
     }
 
     family.append(member)
@@ -877,13 +932,20 @@ def family_upload():
         "message": "Family member saved!",
         "family_id": member["family_id"],
         "photo_path": member["photo_path"],
-        "photo_url": f"/family-photos/{filename}"
+        "photo_url": f"/family-photos/{filename}",
+        "voice_note_url": voice_note_url,
+        "context_note": context_note
     }), 201
 
 
 @app.route("/family-photos/<filename>")
 def family_photo(filename):
     return send_from_directory(UPLOADS, filename)
+
+
+@app.route("/family-audio/<filename>")
+def family_audio(filename):
+    return send_from_directory(AUDIO_UPLOADS, filename)
 
 
 @app.route("/family-members/<int:family_id>", methods=["DELETE"])
@@ -1213,7 +1275,11 @@ def add_reminder():
         "title": title,
         "reminder_type": reminder_type,
         "reminder_time": reminder_time.replace("T", " "),
+        "context_hint": str(data.get("context_hint", "")).strip()[:200],
+        "recurring": str(data.get("recurring", "none")).strip().lower() if str(data.get("recurring", "none")).strip().lower() in {"none", "daily"} else "none",
         "completed": 0,
+        "completed_at": None,
+        "snoozed_count": 0,
         "created_at": datetime.now().isoformat()
     }
 
@@ -1246,16 +1312,37 @@ def reminders(user_id):
 @app.route("/reminders/<int:reminder_id>", methods=["PATCH"])
 def complete_reminder(reminder_id):
 
+    body = request.get_json(silent=True) or {}
     reminders = load("reminders")
 
     for r in reminders:
         if int(r.get("reminder_id", 0)) == reminder_id:
+            snooze_mins = body.get("snooze_minutes")
+            if snooze_mins is not None:
+                try:
+                    mins = max(5, min(120, int(snooze_mins)))
+                except (TypeError, ValueError):
+                    mins = 15
+                try:
+                    cur_dt = datetime.fromisoformat(str(r.get("reminder_time", "")).replace(" ", "T"))
+                except ValueError:
+                    cur_dt = datetime.now()
+                new_dt = max(cur_dt, datetime.now()) + timedelta(minutes=mins)
+                r["reminder_time"] = new_dt.strftime("%Y-%m-%d %H:%M")
+                r["snoozed_count"] = int(r.get("snoozed_count", 0)) + 1
+                save("reminders", reminders)
+                return jsonify({
+                    "message": f"Reminder snoozed by {mins} minutes",
+                    "reminder_time": r["reminder_time"]
+                })
 
             r["completed"] = 1
+            r["completed_at"] = datetime.now().isoformat()
             save("reminders", reminders)
 
             return jsonify({
-                "message": "Reminder completed!"
+                "message": "Reminder completed!",
+                "completed_at": r["completed_at"]
             })
 
     return jsonify({
@@ -1290,8 +1377,10 @@ def delete_reminder(reminder_id):
 # =========================
 
 @app.route("/api/guardians/custom-routines", methods=["GET", "POST"])
+@require_guardian_session
 def manage_custom_routines():
     routines = load("custom_routines")
+    gid = request.guardian_id
 
     if request.method == "POST":
         body = request.get_json() or {}
@@ -1305,6 +1394,7 @@ def manage_custom_routines():
 
         new_item = {
             "id": next_id(routines, "id"),
+            "guardian_id": gid,
             "title": title,
             "time_slot": time_slot or "10:00 AM",
             "category": category,
@@ -1315,17 +1405,28 @@ def manage_custom_routines():
         save("custom_routines", routines)
         return jsonify({"message": "Routine created", "routine": new_item}), 201
 
-    return jsonify(routines)
+    scoped = [
+        r for r in routines
+        if r.get("guardian_id") == gid or (r.get("guardian_id") is None and gid == 1)
+    ]
+    return jsonify(scoped)
 
 
 @app.route("/api/guardians/custom-routines/<int:routine_id>", methods=["DELETE"])
+@require_guardian_session
 def delete_custom_routine(routine_id):
     routines = load("custom_routines")
-    updated = [r for r in routines if int(r.get("id", 0)) != routine_id]
-
-    if len(updated) == len(routines):
+    gid = request.guardian_id
+    target = next((r for r in routines if int(r.get("id", 0)) == routine_id), None)
+    if not target:
         return jsonify({"error": "Routine not found"}), 404
+    owner = target.get("guardian_id")
+    if owner is not None and int(owner) != gid:
+        return jsonify({"error": "You cannot delete another guardian's routine"}), 403
+    if owner is None and gid != 1:
+        return jsonify({"error": "You cannot delete this routine"}), 403
 
+    updated = [r for r in routines if int(r.get("id", 0)) != routine_id]
     save("custom_routines", updated)
     return jsonify({"message": "Routine deleted"})
 
@@ -1400,9 +1501,19 @@ def get_user_geofence(user_id):
         records.append(rec)
         save("geofence", records)
 
-    cur_lat = rec.get("current_lat") or 26.1445
-    cur_lng = rec.get("current_lng") or 91.7362
-    rec["maps_url"] = f"https://maps.google.com/?q={cur_lat},{cur_lng}"
+    cur_lat = rec.get("current_lat")
+    cur_lng = rec.get("current_lng")
+    rec["maps_url"] = f"https://maps.google.com/?q={cur_lat},{cur_lng}" if (cur_lat is not None and cur_lng is not None) else None
+
+    last_seen_str = rec.get("last_seen_at") or rec.get("updated_at")
+    mins_since_fix = None
+    if last_seen_str and cur_lat is not None:
+        try:
+            mins_since_fix = round(max(0.0, (datetime.now() - datetime.fromisoformat(last_seen_str)).total_seconds() / 60.0), 1)
+        except Exception:
+            mins_since_fix = None
+    rec["minutes_since_last_fix"] = mins_since_fix
+    rec["lost_contact"] = bool(mins_since_fix is not None and mins_since_fix > 30.0)
     return jsonify(rec)
 
 
@@ -1411,13 +1522,16 @@ def set_home_location(user_id):
     if not user_exists(user_id):
         return jsonify({"error": "User not found"}), 404
 
-    body = request.get_json() or {}
+    body = request.get_json(silent=True) or {}
     try:
-        home_lat = float(body.get("home_lat"))
-        home_lng = float(body.get("home_lng"))
-        radius = float(body.get("safe_radius_meters", 250))
+        home_lat = float(body.get("home_lat") if body.get("home_lat") is not None else body.get("latitude"))
+        home_lng = float(body.get("home_lng") if body.get("home_lng") is not None else body.get("longitude"))
+        radius = float(body.get("safe_radius_meters") if body.get("safe_radius_meters") is not None else body.get("radius", 250))
     except (TypeError, ValueError):
         return jsonify({"error": "Valid latitude and longitude required to set safe zone"}), 400
+
+    if not (-90.0 <= home_lat <= 90.0) or not (-180.0 <= home_lng <= 180.0):
+        return jsonify({"error": "Latitude must be between -90 and 90, and longitude between -180 and 180"}), 400
 
     if home_lat == 0.0 and home_lng == 0.0:
         return jsonify({"error": "Invalid coordinates (0, 0)"}), 400
@@ -1435,22 +1549,31 @@ def set_home_location(user_id):
     rec["home_lat"] = home_lat
     rec["home_lng"] = home_lng
     rec["safe_radius_meters"] = radius
-    rec["guardian_phone"] = phone
+    if phone:
+        rec["guardian_phone"] = phone
     rec["alert_contacts"] = alert_contacts
     rec["home_set"] = True
     rec["home_set_at"] = datetime.now().isoformat()
     rec["home_source"] = body.get("home_source", "manual_confirm")
 
-    # Re-evaluate current location distance if present
-    cur_lat = rec.get("current_lat", home_lat)
-    cur_lng = rec.get("current_lng", home_lng)
-    dist = haversine_distance(home_lat, home_lng, cur_lat, cur_lng)
-    rec["distance_meters"] = round(dist, 1)
-    rec["is_out_of_bounds"] = dist > radius
-    rec["updated_at"] = datetime.now().isoformat()
+    # Evaluate distance only if actual patient location is present
+    has_patient = rec.get("current_lat") is not None and rec.get("current_lng") is not None
+    rec["has_patient_location"] = has_patient
 
+    if has_patient:
+        cur_lat = rec.get("current_lat")
+        cur_lng = rec.get("current_lng")
+        dist = haversine_distance(home_lat, home_lng, cur_lat, cur_lng)
+        rec["distance_meters"] = round(dist, 1)
+        rec["is_out_of_bounds"] = dist > radius
+        rec["maps_url"] = f"https://maps.google.com/?q={cur_lat},{cur_lng}"
+    else:
+        rec["distance_meters"] = None
+        rec["is_out_of_bounds"] = False
+        rec["maps_url"] = f"https://maps.google.com/?q={home_lat},{home_lng}"
+
+    rec["updated_at"] = datetime.now().isoformat()
     save("geofence", records)
-    rec["maps_url"] = f"https://maps.google.com/?q={cur_lat},{cur_lng}"
     return jsonify({"message": "Home safe zone & WhatsApp number saved successfully", "geofence": rec}), 200
 
 
@@ -1469,7 +1592,13 @@ def set_whatsapp_number(user_id):
     rec = next((g for g in records if int(g.get("user_id", 0)) == user_id), None)
 
     if not rec:
-        rec = {"user_id": user_id, "home_lat": 26.1445, "home_lng": 91.7362, "safe_radius_meters": 250}
+        rec = {
+            "user_id": user_id,
+            "home_set": False,
+            "home_lat": None,
+            "home_lng": None,
+            "safe_radius_meters": 250
+        }
         records.append(rec)
 
     rec["guardian_phone"] = phone
@@ -1488,8 +1617,12 @@ def update_user_location(user_id):
     try:
         cur_lat = float(body.get("current_lat"))
         cur_lng = float(body.get("current_lng"))
+        accuracy = float(body.get("accuracy") if body.get("accuracy") is not None else 25.0)
     except (TypeError, ValueError):
         return jsonify({"error": "Valid current_lat and current_lng required"}), 400
+
+    if not (-90.0 <= cur_lat <= 90.0) or not (-180.0 <= cur_lng <= 180.0) or (cur_lat == 0.0 and cur_lng == 0.0):
+        return jsonify({"error": "Coordinates out of valid range"}), 400
 
     records = load("geofence")
     rec = next((g for g in records if int(g.get("user_id", 0)) == user_id), None)
@@ -1498,47 +1631,95 @@ def update_user_location(user_id):
         rec = {
             "user_id": user_id,
             "home_set": False,
+            "home_lat": None,
+            "home_lng": None,
             "current_lat": cur_lat,
             "current_lng": cur_lng,
             "safe_radius_meters": 250,
+            "consecutive_out_pings": 0,
             "whatsapp_sent": False
         }
         records.append(rec)
 
-    home_lat = rec.get("home_lat")
-    home_lng = rec.get("home_lng")
-    radius = float(rec.get("safe_radius_meters", 250))
-
-    if home_lat is not None and home_lng is not None:
-        dist = haversine_distance(home_lat, home_lng, cur_lat, cur_lng)
-    else:
-        dist = 0.0
+    now_iso = datetime.now().isoformat()
     rec["current_lat"] = cur_lat
     rec["current_lng"] = cur_lng
+    rec["gps_accuracy_m"] = round(accuracy, 1)
+    rec["last_seen_at"] = now_iso
+
+    home_lat = rec.get("home_lat")
+    home_lng = rec.get("home_lng")
+    home_is_set = (home_lat is not None and home_lng is not None and rec.get("home_set", True) is not False)
+    radius = float(rec.get("safe_radius_meters", 250))
+
+    if not home_is_set:
+        rec["distance_meters"] = 0.0
+        rec["is_out_of_bounds"] = False
+        rec["out_of_bounds_since"] = None
+        rec["minutes_out_of_bounds"] = 0
+        rec["alert_level"] = 0
+        rec["alert_title"] = "Safe Zone Not Set"
+        rec["voice_alert"] = ""
+        rec["jitter_filtered"] = False
+        rec["updated_at"] = now_iso
+        trail = rec.get("location_trail", [])
+        trail.append({"lat": cur_lat, "lng": cur_lng, "accuracy": round(accuracy, 1), "ts": now_iso})
+        rec["location_trail"] = trail[-50:]
+        save("geofence", records)
+        rec["maps_url"] = f"https://maps.google.com/?q={cur_lat},{cur_lng}"
+        return jsonify(rec)
+
+    dist = haversine_distance(home_lat, home_lng, cur_lat, cur_lng)
     rec["distance_meters"] = round(dist, 1)
 
-    is_out = dist > radius
+    # Low-accuracy GPS gate (>100m): record last seen, but don't update smoothed boundary state
+    if accuracy > 100.0:
+        rec["jitter_filtered"] = True
+        rec["updated_at"] = now_iso
+        save("geofence", records)
+        rec["maps_url"] = f"https://maps.google.com/?q={cur_lat},{cur_lng}"
+        return jsonify(rec)
 
-    # Feature 5: Check if inside any registered Safe Place (hospital, temple, etc.)
+    rec["jitter_filtered"] = False
+
+    # Sliding-window median coordinate smoothing (last 3 valid GPS fixes) to suppress multipath spikes
+    recent_fixes = rec.get("recent_valid_fixes", [])
+    recent_fixes.append({"lat": cur_lat, "lng": cur_lng})
+    recent_fixes = recent_fixes[-3:]
+    rec["recent_valid_fixes"] = recent_fixes
+    smoothed_lat = sorted(f["lat"] for f in recent_fixes)[len(recent_fixes) // 2]
+    smoothed_lng = sorted(f["lng"] for f in recent_fixes)[len(recent_fixes) // 2]
+
+    dist = haversine_distance(home_lat, home_lng, smoothed_lat, smoothed_lng)
+    rec["distance_meters"] = round(dist, 1)
+
+    # Check if inside any registered Safe Place (hospital, temple, etc.)
     safe_places = [p for p in load("safe_places") if int(p.get("user_id", -1)) == user_id]
     in_safe_place = None
     for sp in safe_places:
-        sp_dist = haversine_distance(sp.get("lat", 0), sp.get("lng", 0), cur_lat, cur_lng)
+        sp_dist = haversine_distance(sp.get("lat", 0), sp.get("lng", 0), smoothed_lat, smoothed_lng)
         if sp_dist <= float(sp.get("radius", 100)):
             in_safe_place = sp
             break
 
+    was_out = bool(rec.get("is_out_of_bounds"))
     if in_safe_place:
         is_out = False
         rec["in_safe_place"] = in_safe_place.get("name")
     else:
         rec["in_safe_place"] = None
+        if was_out:
+            # Return inside at <= 90% of radius to prevent boundary flip-flopping
+            is_out = dist > (radius * 0.9)
+        else:
+            is_out = dist > radius
 
     rec["is_out_of_bounds"] = is_out
+    radius_label = int(round(radius))
 
     if is_out:
         if not rec.get("out_of_bounds_since"):
-            rec["out_of_bounds_since"] = datetime.now().isoformat()
+            rec["out_of_bounds_since"] = now_iso
 
         try:
             since_dt = datetime.fromisoformat(rec["out_of_bounds_since"])
@@ -1560,19 +1741,19 @@ def update_user_location(user_id):
         t1 = 5 if is_night else 35    # Tier 2 threshold (minutes)
         t2 = 10 if is_night else 45   # Tier 3 threshold (minutes)
 
-        # 3-tier Alert System (night-sensitive)
+        # 3-tier Alert System (night-sensitive, dynamic radius, calm wording)
         if mins_out >= t2:
             rec["alert_level"] = 3
             rec["alert_title"] = "🌙 NIGHT EMERGENCY ALERT" if is_night else "CRITICAL EMERGENCY ALERT"
-            rec["voice_alert"] = "Critical Alert: Patient is over 250 meters away from home."
+            rec["voice_alert"] = f"Care alert: outside the {radius_label}m home safe zone for {int(round(mins_out))} minutes."
         elif mins_out >= t1:
             rec["alert_level"] = 2
             rec["alert_title"] = "SAFE ZONE WARNING"
-            rec["voice_alert"] = "Warning: Patient has been outside the safe zone."
+            rec["voice_alert"] = f"Safety check: outside the {radius_label}m safe zone."
         else:
             rec["alert_level"] = 1
             rec["alert_title"] = "SAFE ZONE NOTICE"
-            rec["voice_alert"] = "Notice: Patient is outside the 250m safe perimeter."
+            rec["voice_alert"] = f"Notice: stepped beyond the {radius_label}m home perimeter."
 
         rec["night_mode_active"] = is_night
     else:
@@ -1586,7 +1767,7 @@ def update_user_location(user_id):
 
     # Feature 6: Append to walk trail (keep last 50 points for 24h history map)
     trail = rec.get("location_trail", [])
-    trail.append({"lat": cur_lat, "lng": cur_lng, "ts": datetime.now().isoformat()})
+    trail.append({"lat": cur_lat, "lng": cur_lng, "accuracy": round(accuracy, 1), "ts": now_iso})
     rec["location_trail"] = trail[-50:]
 
     rec["updated_at"] = datetime.now().isoformat()
@@ -1602,16 +1783,20 @@ def send_whatsapp_alert(user_id):
         return jsonify({"error": "User not found"}), 404
 
     import urllib.parse
-    body = request.get_json() or {}
+    body = request.get_json(silent=True) or {}
     records = load("geofence")
     rec = next((g for g in records if int(g.get("user_id", 0)) == user_id), None)
 
-    # Get guardian phone from saved record or body fallback
-    phone_raw = str(body.get("guardian_phone",
-                   (rec.get("guardian_phone") if rec else None) or "+919876543210")).strip()
-
-    # Strip to digits only for wa.me URL (country code included, no +/spaces)
+    # Get guardian phone from saved record or body (must be explicitly configured)
+    phone_raw = str(body.get("guardian_phone") or (rec.get("guardian_phone") if rec else "") or "").strip()
     phone_digits = re.sub(r"[^\d]", "", phone_raw)
+
+    if not phone_digits or len(phone_digits) < 10:
+        return jsonify({
+            "error": "Guardian WhatsApp phone number is not configured. Please set your mobile number in the Guardian Dashboard under Safe Zone & Emergency Contact.",
+            "phone_not_configured": True,
+            "status": "phone_missing"
+        }), 400
 
     # Get live location from saved geofence record
     cur_lat = rec.get("current_lat", 26.1445) if rec else 26.1445
@@ -1635,11 +1820,11 @@ def send_whatsapp_alert(user_id):
     wa_urls = []
     for c in all_contacts:
         d = re.sub(r"[^\d]", "", c)
-        if d:
+        if d and len(d) >= 10:
             wa_urls.append(f"https://wa.me/{d}?text={encoded_msg}")
 
     # SMS fallback deep link (when WhatsApp not installed)
-    sms_url = f"sms:{phone_raw}?body={urllib.parse.quote(alert_text)}"
+    sms_url = f"sms:{phone_digits}?body={urllib.parse.quote(alert_text)}"
 
     # Mark whatsapp_sent in geofence record
     if rec:
@@ -1670,9 +1855,19 @@ def patient_sos(user_id):
         return jsonify({"error": "User not found"}), 404
 
     import urllib.parse
-    body = request.get_json() or {}
+    body = request.get_json(silent=True) or {}
     records = load("geofence")
     rec = next((g for g in records if int(g.get("user_id", 0)) == user_id), None)
+
+    phone_raw = str(body.get("guardian_phone") or (rec.get("guardian_phone") if rec else "") or "").strip()
+    phone_digits = re.sub(r"[^\d]", "", phone_raw)
+
+    if not phone_digits or len(phone_digits) < 10:
+        return jsonify({
+            "error": "Guardian emergency phone number is not configured. Please set your mobile number in the Guardian Dashboard.",
+            "phone_not_configured": True,
+            "status": "phone_missing"
+        }), 400
 
     cur_lat = float(body.get("lat", rec.get("current_lat", 26.1445) if rec else 26.1445))
     cur_lng = float(body.get("lng", rec.get("current_lng", 91.7362) if rec else 91.7362))
@@ -1691,8 +1886,6 @@ def patient_sos(user_id):
     )
 
     # Build wa.me URL for primary guardian
-    phone_raw = (rec.get("guardian_phone", "+919876543210") if rec else "+919876543210")
-    phone_digits = re.sub(r"[^\d]", "", phone_raw)
     wa_url = f"https://wa.me/{phone_digits}?text={urllib.parse.quote(sos_text)}"
 
     # Build wa.me URLs for all alert contacts too
@@ -1700,7 +1893,7 @@ def patient_sos(user_id):
     wa_urls = []
     for c in all_contacts:
         d = re.sub(r"[^\d]", "", c)
-        if d:
+        if d and len(d) >= 10:
             wa_urls.append(f"https://wa.me/{d}?text={urllib.parse.quote(sos_text)}")
 
     if rec:

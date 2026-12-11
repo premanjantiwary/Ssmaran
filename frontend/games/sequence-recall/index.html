@@ -1,1 +1,54 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SMARAN - Sequence Recall</title><link rel="stylesheet" href="style.css"></head><body><main class="game"><header><a href="../index.html">Back</a><button class="listen" onclick="listenGuide()">Listen</button><a href="../../player/progress/index.html">Progress</a></header><p class="tag">COGNITIVE ACTIVITY</p><h1>Sequence Recall</h1><p class="sub">Watch the numbers. Then type them in the same order.</p><div class="stats"><div><small>LEVEL</small><b id="level">1</b></div><div><small>SEQUENCE</small><b id="length">3</b></div><div><small>SCORE</small><b id="score">0</b></div></div><p id="message" class="message" aria-live="polite">Press Start when you are ready.</p><div id="sequence" class="sequence" aria-live="polite"></div><section id="answerArea" class="answer-area"><label for="answer">Write your number sequence</label><input id="answer" type="text" inputmode="numeric" autocomplete="off" aria-describedby="answerHelp" placeholder="Example: 123" disabled><p id="answerHelp">Watch first. The writing space will open automatically when it is your turn.</p><div class="answer-actions"><button id="clearButton" type="button" class="clear" onclick="clearAnswer()" disabled>Clear</button><button id="checkButton" type="button" class="check" onclick="checkAnswer()" disabled>Check my answer</button></div></section><p id="result" class="result" aria-live="polite"></p><button id="start" class="start" onclick="startGame()">Start Game</button></main><script src="../../shared.js"></script><script src="game.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SMARAN - Sequence Recall</title>
+    <link rel="stylesheet" href="../../style.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="game">
+        <header>
+            <a href="../index.html" class="back-link" data-i18n="back">Back</a>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="listen" onclick="listenGuide()" data-i18n="listen">Listen</button>
+                <a href="../../player/progress/index.html" class="progress-link" data-i18n="progress">Progress</a>
+            </div>
+        </header>
+
+        <p class="tag" data-i18n="cognitiveActivity">COGNITIVE ACTIVITY</p>
+        <h1 data-i18n="sequenceRecall">Sequence Recall</h1>
+        <p class="sub" data-i18n="sequenceGuide">Watch the numbers. Then choose the matching card.</p>
+
+        <div class="stats">
+            <div>
+                <small data-i18n="level">LEVEL</small>
+                <b id="level">1</b>
+            </div>
+            <div>
+                <small data-i18n="round">ROUND</small>
+                <b id="round">1 / 4</b>
+            </div>
+            <div>
+                <small data-i18n="score">SCORE</small>
+                <b id="score">0</b>
+            </div>
+        </div>
+
+        <p id="message" class="message" aria-live="polite" data-i18n="pressStart">Press Start when you are ready.</p>
+
+        <div id="sequence" class="sequence" aria-live="polite"></div>
+
+        <!-- 4 Clear MCQ choice cards for elderly players -->
+        <div id="mcqChoices" class="sequence-mcq-grid" role="group" aria-label="Multiple choice options"></div>
+
+        <p id="result" class="result" aria-live="polite"></p>
+
+        <button id="start" class="start" onclick="startGame()" data-i18n="startGame">Start Game</button>
+    </main>
+
+    <script src="../../shared.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

@@ -252,6 +252,10 @@ async function loadGeofenceStatus() {
     updatePatientMarker(status);
 
     const isSos = !!status.sos_active;
+    if (isSos && status.sos_triggered_at && status.sos_triggered_at !== lastSosAnnouncedAt) {
+      lastSosAnnouncedAt = status.sos_triggered_at;
+      playGuardianSosAlarm();
+    }
     const isOut = status.is_out_of_bounds, lvl = status.alert_level || 0;
     const isCritical = lvl === 3 || isSos;
     const isNight = !!status.night_mode_active;
@@ -274,14 +278,31 @@ async function loadGeofenceStatus() {
   }
 }
 
+let lastSosAnnouncedAt = null;
+function playGuardianSosAlarm() {
+  try {
+    if (window.Smaran && Smaran.playAudioChime) Smaran.playAudioChime();
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification("SMARAN SOS Alert", { body: "Help button pressed! Open Guardian Dashboard immediately." });
+    }
+  } catch (_) {}
+}
+
 async function acknowledgeSos(userId) {
   try {
     await post(`/users/${userId}/sos/ack`, {}, true);
+    lastSosAnnouncedAt = null;
     loadGeofenceStatus();
   } catch (err) {
     alert(err.message || "Could not acknowledge SOS.");
   }
 }
+
+setInterval(() => {
+  if (localStorage.getItem("guardian_token") && $("dashboard") && !$("dashboard").classList.contains("hidden")) {
+    loadGeofenceStatus();
+  }
+}, 10000);
 
 // ── FEATURE 5: Safe Places Management ──
 async function addSafePlace() {

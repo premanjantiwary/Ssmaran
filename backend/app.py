@@ -1891,7 +1891,7 @@ def _normalize_phone_digits(phone_raw):
 
 
 def _dispatch_sos_background(guardian_email, phone_digits_list, patient_name, sos_text):
-    """Best-effort server-side SOS delivery via Gmail and optional Twilio SMS/WhatsApp."""
+    """Best-effort server-side SOS delivery via Gmail, Telegram, Fast2SMS, Meta WhatsApp Cloud, and Twilio."""
     import threading
     import urllib.request
     import urllib.parse
@@ -1916,7 +1916,61 @@ def _dispatch_sos_background(guardian_email, phone_digits_list, patient_name, so
             except Exception:
                 pass
 
-        # 2. Optional automated SMS & WhatsApp via Twilio if configured in .env
+        # 2. Free Telegram Bot push alert (zero-cost instant notification)
+        tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+        tg_chat = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+        if tg_token and tg_chat:
+            try:
+                tg_url = f"https://api.telegram.org/bot{tg_token}/sendMessage"
+                payload = json.dumps({"chat_id": tg_chat, "text": sos_text}).encode("utf-8")
+                req = urllib.request.Request(tg_url, data=payload, headers={"Content-Type": "application/json"})
+                urllib.request.urlopen(req, timeout=10).read()
+            except Exception:
+                pass
+
+        # 3. Fast2SMS (India quick SMS gateway)
+        fast2sms_key = os.getenv("FAST2SMS_API_KEY", "").strip()
+        if fast2sms_key:
+            ten_digit_nums = [d[-10:] for d in phone_digits_list if len(d) >= 10]
+            if ten_digit_nums:
+                try:
+                    payload = json.dumps({
+                        "route": "q",
+                        "message": sos_text[:160],
+                        "numbers": ",".join(ten_digit_nums)
+                    }).encode("utf-8")
+                    req = urllib.request.Request(
+                        "https://www.fast2sms.com/dev/bulkV2",
+                        data=payload,
+                        headers={"authorization": fast2sms_key, "Content-Type": "application/json"}
+                    )
+                    urllib.request.urlopen(req, timeout=10).read()
+                except Exception:
+                    pass
+
+        # 4. Meta WhatsApp Cloud API (Official WhatsApp Business Cloud)
+        wa_cloud_token = os.getenv("WHATSAPP_CLOUD_TOKEN", "").strip()
+        wa_phone_id = os.getenv("WHATSAPP_PHONE_ID", "").strip()
+        if wa_cloud_token and wa_phone_id:
+            wa_api_url = f"https://graph.facebook.com/v19.0/{wa_phone_id}/messages"
+            for digits in phone_digits_list:
+                try:
+                    payload = json.dumps({
+                        "messaging_product": "whatsapp",
+                        "to": digits,
+                        "type": "text",
+                        "text": {"body": sos_text}
+                    }).encode("utf-8")
+                    req = urllib.request.Request(
+                        wa_api_url,
+                        data=payload,
+                        headers={"Authorization": f"Bearer {wa_cloud_token}", "Content-Type": "application/json"}
+                    )
+                    urllib.request.urlopen(req, timeout=10).read()
+                except Exception:
+                    pass
+
+        # 5. Optional automated SMS & WhatsApp via Twilio if configured in .env
         sid = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
         token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
         sms_from = os.getenv("TWILIO_SMS_FROM", "").strip()

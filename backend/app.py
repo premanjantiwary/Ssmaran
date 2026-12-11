@@ -7,6 +7,7 @@ from adaptive import (
     ewma_smooth_performance,
     apply_comfort_bias
 )
+from storage import load_collection, save_collection
 from datetime import datetime, timedelta
 import os
 import json
@@ -48,42 +49,35 @@ FILES = {
     "recall_checkins": os.path.join(DATA, "recall_checkins.json"),
     "custom_routines": os.path.join(DATA, "custom_routines.json"),
     "geofence": os.path.join(DATA, "geofence.json"),
-    "safe_places": os.path.join(DATA, "safe_places.json")
+    "safe_places": os.path.join(DATA, "safe_places.json"),
+    "guardian_sessions": os.path.join(DATA, "guardian_sessions.json")
 }
 
 app = Flask(__name__, static_folder=FRONTEND)
-CORS(app)
+_allowed_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+CORS(app, origins=_allowed_origins or "*")
 
-# OTPs are short-lived and deliberately not stored in the JSON records.
-# Codes are short-lived, server-side only, and delivered by email.
+# OTPs are short-lived and deliberately not stored in persistent records.
 OTP_CODES = {}
 OTP_LAST_SENT = {}
-# Browser sessions are intentionally kept server-side.  They expire when the
-# server restarts, which is appropriate for this small JSON-backed app.
+# Cache of active guardian sessions; persisted to SQLite via guardian_sessions collection.
 GUARDIAN_SESSIONS = {}
 
 
 # =========================
-# JSON FUNCTIONS
+# SQLITE-BACKED STORAGE
 # =========================
 
+def _db_path():
+    return os.path.join(os.path.dirname(FILES["users"]), "smaran.db")
+
+
 def load(name):
-    path = FILES[name]
-
-    if not os.path.exists(path):
-        save(name, [])
-
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            return data if isinstance(data, list) else []
-    except Exception:
-        return []
+    return load_collection(_db_path(), name, FILES.get(name))
 
 
 def save(name, data):
-    with open(FILES[name], "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+    save_collection(_db_path(), name, data)
 
 
 def next_id(data, key):
@@ -471,7 +465,36 @@ def consume_otp(email, purpose, code):
 def create_guardian_session(guardian_id):
     token = secrets.token_urlsafe(32)
     GUARDIAN_SESSIONS[token] = guardian_id
+    sessions = load("guardian_sessions")
+    sessions.append({
+        "token": token,
+        "guardian_id": int(guardian_id),
+        "created_at": datetime.now().isoformat()
+    })
+    save("guardian_sessions", sessions[-200:])
     return token
+
+
+def _resolve_guardian_session(token):
+    if not token:
+        return None
+    if token in GUARDIAN_SESSIONS:
+        return GUARDIAN_SESSIONS[token]
+    for row in load("guardian_sessions"):
+        if row.get("token") == token and row.get("guardian_id") is not None:
+            gid = int(row["guardian_id"])
+            GUARDIAN_SESSIONS[token] = gid
+            return gid
+    return None
+
+
+def _require_player_owned(user_id):
+    player = get_user(user_id)
+    if not player:
+        return None, (jsonify({"error": "User not found"}), 404)
+    if int(player.get("guardian_id") or 0) != int(getattr(request, "guardian_id", -1)):
+        return None, (jsonify({"error": "You cannot access another guardian's player."}), 403)
+    return player, None
 
 
 def require_guardian_session(view):
@@ -479,7 +502,7 @@ def require_guardian_session(view):
     def wrapped(*args, **kwargs):
         authorization = request.headers.get("Authorization", "")
         token = authorization.removeprefix("Bearer ").strip()
-        guardian_id = GUARDIAN_SESSIONS.get(token)
+        guardian_id = _resolve_guardian_session(token)
         if not guardian_id:
             return jsonify({"error": "Please log in as a guardian."}), 401
         requested_id = kwargs.get("guardian_id")
@@ -595,8 +618,9 @@ def create_user():
 
 
 @app.route("/users")
+@require_guardian_session
 def all_users():
-    return jsonify(load("users"))
+    return jsonify([u for u in load("users") if int(u.get("guardian_id") or 0) == request.guardian_id])
 
 
 @app.route("/users/<int:user_id>")
@@ -688,8 +712,10 @@ def save_game():
 
 
 @app.route("/game-sessions")
+@require_guardian_session
 def all_games():
-    games = load("games")
+    owned_ids = {int(u.get("user_id", 0)) for u in load("users") if int(u.get("guardian_id") or 0) == request.guardian_id}
+    games = [g for g in load("games") if int(g.get("user_id", 0)) in owned_ids]
     return jsonify(sorted(
         games,
         key=lambda x: int(x.get("session_id", 0)),
@@ -1451,8 +1477,9 @@ def inactivity_status(user_id):
     minutes_inactive = max(0.0, diff_seconds / 60.0)
     hours_inactive = minutes_inactive / 60.0
 
-    # Flag 24h inactivity or query parameter force check
-    force_inactive = request.args.get("simulate_inactive") == "true"
+    # Flag 24h inactivity (query simulate_inactive allowed only in development)
+    is_dev = os.getenv("APP_ENV", "").strip().lower() == "development"
+    force_inactive = is_dev and (request.args.get("simulate_inactive") == "true")
     inactive_24h = hours_inactive >= 24.0 or force_inactive
 
     soft_alert = "Gentle reminder: Ready for a 15-minute activity to keep your brain active?" if inactive_24h else "Activity on track today."
@@ -1474,9 +1501,11 @@ def inactivity_status(user_id):
 # =========================
 
 @app.route("/users/<int:user_id>/geofence", methods=["GET"])
+@require_guardian_session
 def get_user_geofence(user_id):
-    if not user_exists(user_id):
-        return jsonify({"error": "User not found"}), 404
+    _, err = _require_player_owned(user_id)
+    if err:
+        return err
 
     records = load("geofence")
     rec = next((g for g in records if int(g.get("user_id", 0)) == user_id), None)
@@ -1518,9 +1547,11 @@ def get_user_geofence(user_id):
 
 
 @app.route("/users/<int:user_id>/home-location", methods=["POST"])
+@require_guardian_session
 def set_home_location(user_id):
-    if not user_exists(user_id):
-        return jsonify({"error": "User not found"}), 404
+    _, err = _require_player_owned(user_id)
+    if err:
+        return err
 
     body = request.get_json(silent=True) or {}
     try:
@@ -1578,9 +1609,11 @@ def set_home_location(user_id):
 
 
 @app.route("/users/<int:user_id>/whatsapp-number", methods=["POST"])
+@require_guardian_session
 def set_whatsapp_number(user_id):
-    if not user_exists(user_id):
-        return jsonify({"error": "User not found"}), 404
+    _, err = _require_player_owned(user_id)
+    if err:
+        return err
 
     body = request.get_json() or {}
     phone = str(body.get("guardian_phone", "")).strip()
@@ -1727,8 +1760,8 @@ def update_user_location(user_id):
             since_dt = datetime.now()
 
         mins_out = max(0.0, (datetime.now() - since_dt).total_seconds() / 60.0)
-        # Allow simulate parameter in query string
-        if request.args.get("simulate_mins"):
+        # Allow simulate_mins only in development environment
+        if os.getenv("APP_ENV", "").strip().lower() == "development" and request.args.get("simulate_mins"):
             try:
                 mins_out = float(request.args.get("simulate_mins"))
             except ValueError:
@@ -1778,9 +1811,11 @@ def update_user_location(user_id):
 
 
 @app.route("/users/<int:user_id>/whatsapp-alert", methods=["POST"])
+@require_guardian_session
 def send_whatsapp_alert(user_id):
-    if not user_exists(user_id):
-        return jsonify({"error": "User not found"}), 404
+    _, err = _require_player_owned(user_id)
+    if err:
+        return err
 
     import urllib.parse
     body = request.get_json(silent=True) or {}
@@ -2014,8 +2049,9 @@ def patient_sos(user_id):
 @app.route("/users/<int:user_id>/sos/ack", methods=["POST"])
 @require_guardian_session
 def acknowledge_sos(user_id):
-    if not user_exists(user_id):
-        return jsonify({"error": "User not found"}), 404
+    _, err = _require_player_owned(user_id)
+    if err:
+        return err
     records = load("geofence")
     rec = next((g for g in records if int(g.get("user_id", 0)) == user_id), None)
     if rec:
@@ -2030,16 +2066,20 @@ def acknowledge_sos(user_id):
 # =========================
 
 @app.route("/users/<int:user_id>/safe-places", methods=["GET"])
+@require_guardian_session
 def get_safe_places(user_id):
-    if not user_exists(user_id):
-        return jsonify({"error": "User not found"}), 404
+    _, err = _require_player_owned(user_id)
+    if err:
+        return err
     places = [p for p in load("safe_places") if int(p.get("user_id", -1)) == user_id]
     return jsonify(places)
 
 @app.route("/users/<int:user_id>/safe-places", methods=["POST"])
+@require_guardian_session
 def add_safe_place(user_id):
-    if not user_exists(user_id):
-        return jsonify({"error": "User not found"}), 404
+    _, err = _require_player_owned(user_id)
+    if err:
+        return err
     body = request.get_json() or {}
     name = str(body.get("name", "Safe Place")).strip()
     try:
@@ -2068,9 +2108,11 @@ def add_safe_place(user_id):
     return jsonify({"message": f"Safe place '{name}' added", "place": place}), 201
 
 @app.route("/users/<int:user_id>/safe-places/<int:place_id>", methods=["DELETE"])
+@require_guardian_session
 def delete_safe_place(user_id, place_id):
-    if not user_exists(user_id):
-        return jsonify({"error": "User not found"}), 404
+    _, err = _require_player_owned(user_id)
+    if err:
+        return err
     places = load("safe_places")
     before = len(places)
     places = [p for p in places if not (int(p.get("user_id", -1)) == user_id and int(p.get("id", -1)) == place_id)]
@@ -2090,7 +2132,7 @@ def health():
         "status": "online",
         "project": "SMARAN",
         "login": "guardian OTP and player name",
-        "storage": "JSON",
+        "storage": "SQLite",
         "ai": "adaptive"
     })
 
@@ -2105,24 +2147,18 @@ if __name__ == "__main__":
     print("==============================")
     print("URL: http://127.0.0.1:5000")
     print("Player Login: NAME ONLY")
-    print("Storage: JSON")
+    print("Storage: SQLite")
     print("AI: ENABLED")
     print("==============================\n")
 
-
-
-
-    import webbrowser
-    from threading import Timer
-
-    Timer(
-        1,
-        lambda: webbrowser.open("http://127.0.0.1:5000")
-    ).start()
+    if os.getenv("APP_ENV", "").strip().lower() == "development":
+        import webbrowser
+        from threading import Timer
+        Timer(1, lambda: webbrowser.open("http://127.0.0.1:5000")).start()
 
     app.run(
-        host="0.0.0.0",
-        port=5000,
-        debug=True,
+        host=os.getenv("HOST", "0.0.0.0"),
+        port=int(os.getenv("PORT", "5000")),
+        debug=os.getenv("FLASK_DEBUG", "false").strip().lower() == "true",
         use_reloader=False
     )

@@ -54,6 +54,7 @@ window.GuardianV2 = {
       Smaran.translateNode(nav);
       window.addEventListener("smaran-language", () => Smaran.translateNode(nav));
     }
+    this.switchSection("tab-overview");
   },
 
   switchSection: function(tabName) {

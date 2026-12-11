@@ -4050,7 +4050,8 @@
 
   async function initInactivityTracker() {
     if (sessionStorage.getItem("smaran_inactivity_dismissed") === "true") return;
-    const userId = localStorage.getItem("user_id") || localStorage.getItem("smaran_user_id") || 1;
+    const userId = localStorage.getItem("user_id") || localStorage.getItem("smaran_user_id");
+    if (!userId) return;
     try {
       const res = await nativeFetch(`${API}/users/${userId}/inactivity-status`);
       if (!res.ok) return;

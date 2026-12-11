@@ -175,7 +175,7 @@ async function saveHomeGeofence() {
       safe_radius_meters: radius,
       guardian_phone: phone,
       alert_contacts: contacts
-    });
+    }, true);
     msg.textContent = `✅ Safe Zone & WhatsApp (${phone}) saved successfully!`;
     msg.style.color = "#137333";
     if (homeMarker) homeMarker.setLatLng([lat, lng]);
@@ -211,7 +211,7 @@ function useCurrentLocationForHome() {
 async function testWhatsAppNotification() {
   const userId = getActiveGuardianPlayerId(), msg = $("geoMsg");
   try {
-    const res = await post(`/users/${userId}/whatsapp-alert`, {});
+    const res = await post(`/users/${userId}/whatsapp-alert`, {}, true);
     if (res.wa_url) {
       const opened = window.open(res.wa_url, "_blank");
       if (!opened && res.sms_url) window.location.href = res.sms_url;
@@ -227,9 +227,7 @@ async function loadGeofenceStatus() {
   if (!container) return;
   const userId = getActiveGuardianPlayerId();
   try {
-    const res = await fetch(API + `/users/${userId}/geofence`);
-    if (!res.ok) return;
-    const status = await res.json();
+    const status = await authGet(`/users/${userId}/geofence`);
 
     if ($("geoLat") && !$("geoLat").value && status.home_lat) {
       $("geoLat").value = status.home_lat;
@@ -296,7 +294,7 @@ async function addSafePlace() {
     return;
   }
   try {
-    await post(`/users/${userId}/safe-places`, { name, lat, lng, radius: 100 });
+    await post(`/users/${userId}/safe-places`, { name, lat, lng, radius: 100 }, true);
     $("safePlaceName").value = $("safePlaceLat").value = $("safePlaceLng").value = "";
     loadSafePlaces();
   } catch (err) {
@@ -309,9 +307,7 @@ async function loadSafePlaces() {
   if (!list) return;
   const userId = getActiveGuardianPlayerId();
   try {
-    const res = await fetch(API + `/users/${userId}/safe-places`);
-    if (!res.ok) return;
-    const places = await res.json();
+    const places = await authGet(`/users/${userId}/safe-places`);
 
     safePlaceCircles.forEach(c => { try { c.remove(); } catch(e){} });
     safePlaceCircles = [];
@@ -349,7 +345,11 @@ async function loadSafePlaces() {
 async function deleteSafePlace(id) {
   const userId = getActiveGuardianPlayerId();
   try {
-    await fetch(API + `/users/${userId}/safe-places/${id}`, { method: "DELETE" });
+    const token = localStorage.getItem("guardian_token");
+    await fetch(API + `/users/${userId}/safe-places/${id}`, {
+      method: "DELETE",
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    });
     loadSafePlaces();
   } catch (e) {
     console.warn(e);

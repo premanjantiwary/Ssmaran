@@ -1848,9 +1848,71 @@ def send_whatsapp_alert(user_id):
 # FEATURE 2: SOS PANIC BUTTON
 # =========================
 
+def _normalize_phone_digits(phone_raw):
+    digits = re.sub(r"[^\d]", "", str(phone_raw or ""))
+    if len(digits) == 10:
+        return "91" + digits
+    return digits
+
+
+def _dispatch_sos_background(guardian_email, phone_digits_list, patient_name, sos_text):
+    """Best-effort server-side SOS delivery via Gmail and optional Twilio SMS/WhatsApp."""
+    import threading
+    import urllib.request
+    import urllib.parse
+    import base64
+
+    def _run():
+        # 1. Email alert to guardian (reuses Gmail config if set)
+        sender = os.getenv("GMAIL_ADDRESS", "").strip()
+        app_password = os.getenv("GMAIL_APP_PASSWORD", "").replace(" ", "")
+        if guardian_email and sender and app_password and not sender.startswith("your_"):
+            try:
+                msg = EmailMessage()
+                msg["Subject"] = f"SOS EMERGENCY ALERT — {patient_name}"
+                msg["From"] = f"SMARAN SOS <{sender}>"
+                msg["To"] = guardian_email
+                msg.set_content(sos_text)
+                verify_tls = os.getenv("GMAIL_TLS_VERIFY", "true").strip().lower() not in {"0", "false", "no"}
+                ctx = ssl.create_default_context(cafile=certifi.where()) if verify_tls else ssl._create_unverified_context()
+                with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx, timeout=12) as smtp:
+                    smtp.login(sender, app_password)
+                    smtp.send_message(msg)
+            except Exception:
+                pass
+
+        # 2. Optional automated SMS & WhatsApp via Twilio if configured in .env
+        sid = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
+        token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
+        sms_from = os.getenv("TWILIO_SMS_FROM", "").strip()
+        wa_from = os.getenv("TWILIO_WHATSAPP_FROM", "").strip()
+        if sid and token and (sms_from or wa_from):
+            auth_b64 = base64.b64encode(f"{sid}:{token}".encode("utf-8")).decode("ascii")
+            url = f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json"
+            for digits in phone_digits_list:
+                to_e164 = f"+{digits}"
+                if sms_from:
+                    try:
+                        payload = urllib.parse.urlencode({"From": sms_from, "To": to_e164, "Body": sos_text}).encode("utf-8")
+                        req = urllib.request.Request(url, data=payload, headers={"Authorization": f"Basic {auth_b64}"})
+                        urllib.request.urlopen(req, timeout=10).read()
+                    except Exception:
+                        pass
+                if wa_from:
+                    try:
+                        wa_sender = wa_from if wa_from.startswith("whatsapp:") else f"whatsapp:{wa_from}"
+                        payload = urllib.parse.urlencode({"From": wa_sender, "To": f"whatsapp:{to_e164}", "Body": sos_text}).encode("utf-8")
+                        req = urllib.request.Request(url, data=payload, headers={"Authorization": f"Basic {auth_b64}"})
+                        urllib.request.urlopen(req, timeout=10).read()
+                    except Exception:
+                        pass
+
+    threading.Thread(target=_run, daemon=True).start()
+
+
 @app.route("/users/<int:user_id>/sos", methods=["POST"])
 def patient_sos(user_id):
-    """Immediate SOS alert — bypasses all cooldowns, fires to all alert contacts."""
+    """Immediate SOS alert — generates WhatsApp, SMS & Call links and dispatches guardian alerts."""
     if not user_exists(user_id):
         return jsonify({"error": "User not found"}), 404
 
@@ -1860,7 +1922,7 @@ def patient_sos(user_id):
     rec = next((g for g in records if int(g.get("user_id", 0)) == user_id), None)
 
     phone_raw = str(body.get("guardian_phone") or (rec.get("guardian_phone") if rec else "") or "").strip()
-    phone_digits = re.sub(r"[^\d]", "", phone_raw)
+    phone_digits = _normalize_phone_digits(phone_raw)
 
     if not phone_digits or len(phone_digits) < 10:
         return jsonify({
@@ -1869,46 +1931,98 @@ def patient_sos(user_id):
             "status": "phone_missing"
         }), 400
 
-    cur_lat = float(body.get("lat", rec.get("current_lat", 26.1445) if rec else 26.1445))
-    cur_lng = float(body.get("lng", rec.get("current_lng", 91.7362) if rec else 91.7362))
-    maps_link = f"https://maps.google.com/?q={cur_lat},{cur_lng}"
+    raw_lat = body.get("lat") if body.get("lat") is not None else (rec.get("current_lat") if rec else None)
+    raw_lng = body.get("lng") if body.get("lng") is not None else (rec.get("current_lng") if rec else None)
+    cur_lat = None
+    cur_lng = None
+    try:
+        if raw_lat is not None and raw_lng is not None:
+            cur_lat = float(raw_lat)
+            cur_lng = float(raw_lng)
+    except (TypeError, ValueError):
+        cur_lat = cur_lng = None
 
-    # Get patient name
+    maps_link = f"https://maps.google.com/?q={cur_lat},{cur_lng}" if (cur_lat is not None and cur_lng is not None) else None
+
     users = load("users")
     user_rec = next((u for u in users if int(u.get("user_id", -1)) == user_id), None)
-    patient_name = user_rec.get("name", "the patient") if user_rec else "the patient"
+    patient_name = user_rec.get("name", "Your family member") if user_rec else "Your family member"
+    guardian_rec = get_guardian(user_rec.get("guardian_id")) if user_rec and user_rec.get("guardian_id") else None
+    guardian_email = guardian_rec.get("email") if guardian_rec else None
 
+    loc_line = f"Live Location: {maps_link}" if maps_link else "Live Location: GPS not available on device"
     sos_text = (
-        f"\U0001f198 SOS EMERGENCY — {patient_name} pressed the panic button!\n"
-        f"Immediate assistance required.\n"
-        f"Live Location: {maps_link}\n"
+        f"\U0001f198 SOS EMERGENCY — {patient_name} pressed the help button!\n"
+        f"Immediate assistance requested.\n"
+        f"{loc_line}\n"
         f"— SMARAN SOS System"
     )
 
-    # Build wa.me URL for primary guardian
-    wa_url = f"https://wa.me/{phone_digits}?text={urllib.parse.quote(sos_text)}"
-
-    # Build wa.me URLs for all alert contacts too
+    encoded_msg = urllib.parse.quote(sos_text)
     all_contacts = [phone_raw] + (rec.get("alert_contacts", []) if rec else [])
+    digits_list = []
     wa_urls = []
+    sms_urls = []
     for c in all_contacts:
-        d = re.sub(r"[^\d]", "", c)
-        if d and len(d) >= 10:
-            wa_urls.append(f"https://wa.me/{d}?text={urllib.parse.quote(sos_text)}")
+        d = _normalize_phone_digits(c)
+        if d and len(d) >= 10 and d not in digits_list:
+            digits_list.append(d)
+            wa_urls.append(f"https://wa.me/{d}?text={encoded_msg}")
+            sms_urls.append(f"sms:+{d}?body={encoded_msg}")
 
-    if rec:
-        rec["sos_triggered_at"] = datetime.now().isoformat()
-        save("geofence", records)
+    wa_url = wa_urls[0] if wa_urls else f"https://wa.me/{phone_digits}?text={encoded_msg}"
+    sms_url = sms_urls[0] if sms_urls else f"sms:+{phone_digits}?body={encoded_msg}"
+    tel_url = f"tel:+{phone_digits}"
+
+    now_iso = datetime.now().isoformat()
+    if not rec:
+        rec = {
+            "user_id": user_id,
+            "home_set": False,
+            "home_lat": None,
+            "home_lng": None,
+            "safe_radius_meters": 250,
+            "guardian_phone": phone_raw
+        }
+        records.append(rec)
+
+    rec["sos_active"] = True
+    rec["sos_triggered_at"] = now_iso
+    if cur_lat is not None and cur_lng is not None:
+        rec["current_lat"] = cur_lat
+        rec["current_lng"] = cur_lng
+    save("geofence", records)
+
+    _dispatch_sos_background(guardian_email, digits_list, patient_name, sos_text)
 
     return jsonify({
         "status": "sos_triggered",
         "patient": patient_name,
         "wa_url": wa_url,
         "wa_urls": wa_urls,
+        "sms_url": sms_url,
+        "sms_urls": sms_urls,
+        "tel_url": tel_url,
         "maps_url": maps_link,
         "message": sos_text,
-        "timestamp": datetime.now().isoformat()
+        "email_dispatched": bool(guardian_email and os.getenv("GMAIL_ADDRESS")),
+        "twilio_configured": bool(os.getenv("TWILIO_ACCOUNT_SID") and os.getenv("TWILIO_AUTH_TOKEN")),
+        "timestamp": now_iso
     }), 200
+
+
+@app.route("/users/<int:user_id>/sos/ack", methods=["POST"])
+@require_guardian_session
+def acknowledge_sos(user_id):
+    if not user_exists(user_id):
+        return jsonify({"error": "User not found"}), 404
+    records = load("geofence")
+    rec = next((g for g in records if int(g.get("user_id", 0)) == user_id), None)
+    if rec:
+        rec["sos_active"] = False
+        rec["sos_acknowledged_at"] = datetime.now().isoformat()
+        save("geofence", records)
+    return jsonify({"message": "SOS acknowledged", "sos_active": False}), 200
 
 
 # =========================

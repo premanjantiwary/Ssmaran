@@ -4165,8 +4165,39 @@
     } catch (err) {}
   }
 
+  function showSosPanel(data, isError) {
+    let box = document.getElementById("smaran-sos-panel");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "smaran-sos-panel";
+      box.setAttribute("role", "alertdialog");
+      box.setAttribute("aria-live", "assertive");
+      box.style.cssText = "position:fixed;inset:0;background:rgba(15,35,30,0.62);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+      document.body.appendChild(box);
+    }
+    const esc = v => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    if (isError) {
+      box.innerHTML = `<div style="background:#fff;color:#173d36;max-width:420px;width:100%;border-radius:16px;padding:22px;border:2px solid #dc3545;box-shadow:0 12px 36px rgba(0,0,0,0.28);">
+        <h3 style="margin:0 0 8px;color:#b0202e;font-size:20px;">SOS Setup Needed</h3>
+        <p style="margin:0 0 16px;font-size:16px;line-height:1.5;">${esc(data.error || "Guardian phone number is not set yet.")}</p>
+        <button type="button" onclick="document.getElementById('smaran-sos-panel').remove()" style="width:100%;padding:12px;border-radius:10px;border:0;background:#176d59;color:#fff;font-size:16px;font-weight:700;cursor:pointer;">Close</button>
+      </div>`;
+      return;
+    }
+    box.innerHTML = `<div style="background:#fff;color:#173d36;max-width:440px;width:100%;border-radius:16px;padding:22px;border:3px solid #dc3545;box-shadow:0 12px 36px rgba(0,0,0,0.28);">
+      <h3 style="margin:0 0 8px;color:#b0202e;font-size:21px;">🆘 SOS Alert Ready</h3>
+      <p style="margin:0 0 14px;font-size:16px;line-height:1.5;">Your guardian has been alerted on SMARAN${data.email_dispatched ? " and by email" : ""}. Tap below to send immediately via WhatsApp, SMS, or Phone Call:</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${data.wa_url ? `<a href="${esc(data.wa_url)}" target="_blank" rel="noopener" style="display:block;text-align:center;padding:13px 16px;border-radius:10px;background:#25D366;color:#fff;font-weight:700;font-size:16px;text-decoration:none;">💬 Send WhatsApp SOS</a>` : ""}
+        ${data.sms_url ? `<a href="${esc(data.sms_url)}" style="display:block;text-align:center;padding:13px 16px;border-radius:10px;background:#1a73e8;color:#fff;font-weight:700;font-size:16px;text-decoration:none;">📩 Send SMS SOS</a>` : ""}
+        ${data.tel_url ? `<a href="${esc(data.tel_url)}" style="display:block;text-align:center;padding:13px 16px;border-radius:10px;background:#dc3545;color:#fff;font-weight:700;font-size:16px;text-decoration:none;">📞 Call Guardian Now</a>` : ""}
+        <button type="button" onclick="document.getElementById('smaran-sos-panel').remove()" style="padding:11px;border-radius:10px;border:1px solid #c9ddd4;background:#f4f8f5;color:#173d36;font-size:15px;font-weight:600;cursor:pointer;">Close</button>
+      </div>
+    </div>`;
+  }
+
   async function triggerSOS(userId) {
-    userId = userId || localStorage.getItem("user_id") || 1;
+    userId = userId || localStorage.getItem("user_id") || localStorage.getItem("smaran_user_id") || 1;
     speak("S.O.S. Emergency. Help is being notified. Please stay where you are.", { force: true });
     try {
       let lat = null, lng = null;
@@ -4177,19 +4208,24 @@
         lng = pos.coords.longitude;
       } catch (_) {}
 
-      const body = lat ? { lat, lng } : {};
+      const body = (lat !== null && lng !== null) ? { lat, lng } : {};
       const res = await nativeFetch(`${API}/users/${userId}/sos`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
       });
       const data = await res.json();
-      if (data.wa_urls && data.wa_urls.length) {
-        data.wa_urls.forEach((url, i) => {
-          setTimeout(() => window.open(url, "_blank"), i * 800);
-        });
+      if (!res.ok) {
+        showSosPanel(data, true);
+        return;
       }
-    } catch (err) {}
+      showSosPanel(data, false);
+      if (data.wa_url) {
+        try { window.open(data.wa_url, "_blank"); } catch (_) {}
+      }
+    } catch (err) {
+      showSosPanel({ error: "Could not reach server. Please call your guardian directly." }, true);
+    }
   }
 
   // Export Global Smaran API

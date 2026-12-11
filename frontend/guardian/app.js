@@ -253,24 +253,35 @@ async function loadGeofenceStatus() {
     }
     updatePatientMarker(status);
 
+    const isSos = !!status.sos_active;
     const isOut = status.is_out_of_bounds, lvl = status.alert_level || 0;
-    const isCritical = lvl === 3;
+    const isCritical = lvl === 3 || isSos;
     const isNight = !!status.night_mode_active;
-    container.style.background = isOut ? (isCritical ? '#f8d7da' : '#fff3cd') : '#e8f5e9';
-    container.style.color = isOut ? (isCritical ? '#721c24' : '#856404') : '#1b5e20';
+    container.style.background = (isOut || isSos) ? (isCritical ? '#f8d7da' : '#fff3cd') : '#e8f5e9';
+    container.style.color = (isOut || isSos) ? (isCritical ? '#721c24' : '#856404') : '#1b5e20';
 
     const contactsList = [status.guardian_phone, ...(status.alert_contacts || [])].filter(Boolean);
     container.innerHTML = `
+      ${isSos ? `<div style="padding:8px 10px;margin-bottom:8px;background:#dc3545;color:#fff;border-radius:6px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span>🆘 SOS HELP BUTTON PRESSED (${esc((status.sos_triggered_at || "").slice(11, 19))})</span><button type="button" onclick="acknowledgeSos(${userId})" style="background:#fff;color:#b0202e;border:0;padding:4px 10px;border-radius:4px;font-weight:700;cursor:pointer;">Acknowledge SOS</button></div>` : ''}
       <div style="font-weight:bold;">${isOut ? '⚠️ OUT OF SAFE PERIMETER' : '✅ Inside Safe Perimeter'} ${isNight ? '🌙 (Night Mode Sensitivity Active)' : ''}</div>
-      <div>Home Base: <b>${status.home_lat}, ${status.home_lng}</b> (Radius: ${status.safe_radius_meters || 250}m)</div>
-      <div>Active Alert Recipient(s): <b>${contactsList.length ? contactsList.join(', ') : 'Not Configured'}</b></div>
+      <div>Home Base: <b>${status.home_lat || 'Not Set'}, ${status.home_lng || ''}</b> (Radius: ${status.safe_radius_meters || 250}m)</div>
+      <div>Active Alert Recipient(s): <b>${contactsList.length ? contactsList.map(esc).join(', ') : 'Not Configured'}</b></div>
       <div>Current Distance: <b>${status.distance_meters}m</b> (${status.minutes_out_of_bounds || 0} mins out)</div>
       <div style="margin-top:6px;">
-        <a href="${status.maps_url}" target="_blank" style="color:#0d6efd;font-weight:bold;text-decoration:underline;">📍 Open Live Google Maps Location</a>
+        ${status.maps_url ? `<a href="${status.maps_url}" target="_blank" style="color:#0d6efd;font-weight:bold;text-decoration:underline;">📍 Open Live Google Maps Location</a>` : '<span>📍 Location not reported yet</span>'}
         ${isOut ? `<button onclick="Smaran.triggerWhatsAppAlert(${userId})" style="margin-left:8px;background:#25D366;color:#fff;border:none;padding:4px 10px;border-radius:4px;font-weight:bold;cursor:pointer;">📲 Send Emergency WhatsApp</button>` : ''}
       </div>`;
   } catch (err) {
     container.textContent = "Could not connect to geofence service.";
+  }
+}
+
+async function acknowledgeSos(userId) {
+  try {
+    await post(`/users/${userId}/sos/ack`, {}, true);
+    loadGeofenceStatus();
+  } catch (err) {
+    alert(err.message || "Could not acknowledge SOS.");
   }
 }
 
